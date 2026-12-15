@@ -6,6 +6,16 @@
 window.SaveLoadUI = (function() {
     'use strict';
 
+    let previousFocus = null;
+    let deleteFocus = null;
+
+    function escape(value) {
+        const field = document.createElement('span');
+        field.textContent = String(value ?? '');
+        return field.innerHTML;
+    }
+
+
     /**
      * Initialize save/load system
      */
@@ -30,6 +40,33 @@ window.SaveLoadUI = (function() {
         // Bind modal controls
         bindSaveModalControls();
 
+        // The five-minute timer is too long for a short session. Preserve
+        // changed studios when leaving the page, including pending decisions.
+        let changed = false;
+        let opening = false;
+        ['game:started', 'game:loaded'].forEach(name => window.EventBus?.on(name, () => {
+            changed = false;
+            opening = true;
+        }));
+        // Loading renders the desk once without changing the studio. Later
+        // decisions (e.g. a free final cut) also need to survive a refresh.
+        window.EventBus?.on('state:changed', () => {
+            if (!opening) changed = true;
+            opening = false;
+        });
+        ['time:advanced', 'financial:updated', 'film:released', 'film:greenlit'].forEach(name =>
+            window.EventBus?.on(name, () => { changed = true; }));
+        function checkpoint() {
+            const state = window.HollywoodMogul?.getGameState();
+            if (changed && state?.gameStarted && !state.gameEnded && window.SaveLoadSystem?.autoSave(state)) {
+                changed = false;
+            }
+        }
+        window.addEventListener('pagehide', checkpoint);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') checkpoint();
+        });
+
         // Start auto-save
         if (window.SaveLoadSystem && window.SaveLoadSystem.startAutoSave) {
             window.SaveLoadSystem.startAutoSave();
@@ -40,27 +77,25 @@ window.SaveLoadUI = (function() {
     /**
      * Show save/load modal
      */
-    function showSaveModal(initialTab) {
+    function showSaveModal(initialTab = 'save') {
         const modal = document.getElementById('save-load-modal');
         if (!modal) return;
-
-        // Update title
-        const title = document.getElementById('save-load-title');
-        if (title) {
-            title.textContent = initialTab === 'save' ? 'SAVE GAME' : 'LOAD GAME';
+        const state = window.HollywoodMogul?.getGameState();
+        const canSave = state?.gameStarted && !state.gameEnded;
+        const saveTab = modal.querySelector('[data-tab="save"]');
+        if (saveTab) saveTab.hidden = !canSave;
+        const toggle = document.getElementById('ironman-mode-toggle');
+        if (toggle) {
+            toggle.checked = window.SaveLoadSystem.isIronmanMode();
+            toggle.disabled = !canSave;
         }
-
-        // Switch to appropriate tab
-        switchSaveTab(initialTab);
-
-        // Populate save slots
-        populateSaveSlots();
-
-        // Update storage info
+        if (modal.classList.contains('hidden')) previousFocus = document.activeElement;
+        modal.style.zIndex = '11000';
+        switchSaveTab(!canSave && initialTab === 'save' ? 'load' : initialTab);
         updateStorageInfo();
-
-        // Show modal
         modal.classList.remove('hidden');
+        modal.querySelector('.save-tab.active')?.focus();
+        modal.querySelector('.modal-content')?.scrollTo?.(0, 0);
     }
 
     /**
@@ -68,8 +103,16 @@ window.SaveLoadUI = (function() {
      */
     function closeSaveModal() {
         const modal = document.getElementById('save-load-modal');
-        if (modal) {
+        if (modal && !modal.classList.contains('hidden')) {
             modal.classList.add('hidden');
+            closeDeleteConfirmModal();
+            if (document.querySelector('#main-menu')) {
+                // Importing or deleting a slot can change the Continue target.
+                window.MainMenu.show();
+            } else if (previousFocus?.isConnected) {
+                previousFocus.focus?.({ preventScroll: true });
+            }
+            previousFocus = null;
         }
     }
 
@@ -79,9 +122,30 @@ window.SaveLoadUI = (function() {
     function bindSaveModalControls() {
         // Close button
         const closeBtn = document.getElementById('close-save-modal');
+        document.getElementById('ironman-mode-toggle')?.setAttribute('aria-label', 'Ironman mode');
         if (closeBtn) {
+            closeBtn.setAttribute('aria-label', 'Close saved games');
             closeBtn.addEventListener('click', closeSaveModal);
         }
+
+        const overlay = document.getElementById('save-load-modal');
+        overlay?.addEventListener('click', event => {
+            if (event.target === overlay) closeSaveModal();
+        });
+        overlay?.addEventListener('keydown', event => {
+            if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.save-slot[tabindex]')) {
+                event.preventDefault();
+                event.stopPropagation();
+                event.target.click();
+            }
+        });
+        document.getElementById('delete-confirm-modal')?.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                closeDeleteConfirmModal();
+            }
+        });
 
         // Tab buttons
         const tabButtons = document.querySelectorAll('.save-tab');
@@ -144,6 +208,9 @@ window.SaveLoadUI = (function() {
      * Switch between save/load tabs
      */
     function switchSaveTab(tabName) {
+        const title = document.getElementById('save-load-title');
+        if (title) title.textContent = { save: 'SAVE GAME', load: 'LOAD GAME', manage: 'MANAGE SAVES' }[tabName];
+        if (tabName === 'manage') updateStorageInfo();
         // Update tab buttons
         const tabButtons = document.querySelectorAll('.save-tab');
         tabButtons.forEach(btn => {
@@ -185,6 +252,7 @@ window.SaveLoadUI = (function() {
 
         // Populate save slots
         if (saveContainer) {
+            saveContainer.closest('.option-section')?.toggleAttribute('hidden', window.SaveLoadSystem.isIronmanMode());
             saveContainer.innerHTML = slots.map(slot => createSaveSlotHTML(slot, 'save')).join('');
             // Bind click events
             saveContainer.querySelectorAll('.save-slot').forEach((el, idx) => {
@@ -210,24 +278,16 @@ window.SaveLoadUI = (function() {
             });
         }
 
-        // Populate auto-save slot
         if (autoSaveContainer) {
-            const autoSaveResult = window.SaveLoadSystem.loadAutoSave();
-            if (autoSaveResult.success && autoSaveResult.saveInfo) {
-                const autoSaveSlot = {
-                    slot: 'Auto',
-                    exists: true,
-                    name: autoSaveResult.saveInfo.name,
-                    date: new Date(autoSaveResult.saveInfo.date),
-                    gameDate: autoSaveResult.saveInfo.gameDate,
-                    cash: autoSaveResult.saveInfo.cash,
-                    year: autoSaveResult.saveInfo.year
-                };
-                autoSaveContainer.innerHTML = createSaveSlotHTML(autoSaveSlot, 'autosave');
-                autoSaveContainer.querySelector('.save-slot').addEventListener('click', handleLoadAutoSave);
-            } else {
-                autoSaveContainer.innerHTML = '<div class="empty-slot-text">No auto-save available</div>';
-            }
+            const special = window.SaveLoadSystem.getSavedStudios().filter(s => typeof s.slot === 'string');
+            autoSaveContainer.className = 'slots-container';
+            autoSaveContainer.innerHTML = special.map(descriptor => createSaveSlotHTML({
+                ...descriptor, exists: true, name: descriptor.studioName,
+                slot: descriptor.slot === 'ironman' ? 'Ironman' : 'Auto'
+            }, 'autosave')).join('') || '<p class="empty-slot-text">No automatic save yet</p>';
+            autoSaveContainer.querySelectorAll('.save-slot').forEach((el, i) => {
+                el.addEventListener('click', () => handleLoadAutoSave(special[i].slot));
+            });
         }
     }
 
@@ -236,27 +296,28 @@ window.SaveLoadUI = (function() {
      */
     function createSaveSlotHTML(slot, slotType) {
         if (!slot.exists) {
-            return '<div class="save-slot empty" data-slot="' + slot.slot + '">' +
+            const control = slotType === 'save' ? ' role="button" tabindex="0"' : '';
+            return '<div class="save-slot empty"' + control + ' data-slot="' + slot.slot + '">' +
                 '<div class="slot-header">' +
                 '<span class="slot-number">SLOT ' + slot.slot + '</span>' +
                 '</div>' +
-                '<div class="empty-slot-text">Empty Slot - Click to ' + (slotType === 'save' ? 'Save' : 'No Save') + '</div>' +
+                '<div class="empty-slot-text">' + (slotType === 'save' ? 'Save here' : 'Empty') + '</div>' +
                 '</div>';
         }
 
         const deleteBtn = slotType === 'load' ? '<button class="slot-delete" title="Delete Save">×</button>' : '';
         const slotLabel = typeof slot.slot === 'number' ? 'SLOT ' + slot.slot : slot.slot;
 
-        return '<div class="save-slot" data-slot="' + slot.slot + '">' +
+        return '<div class="save-slot" tabindex="0" role="button" data-slot="' + slot.slot + '">' +
             '<div class="slot-header">' +
             '<span class="slot-number">' + slotLabel + '</span>' +
             deleteBtn +
             '</div>' +
-            '<div class="slot-name">' + (slot.name || slot.studioName || 'Unnamed Save') + '</div>' +
+            '<div class="slot-name">' + escape(slot.name || slot.studioName || 'Unnamed Save') + '</div>' +
             '<div class="slot-info">' +
-            '<div><strong>Year:</strong> ' + (slot.year || 'N/A') + '</div>' +
-            '<div><strong>Cash:</strong> $' + ((slot.cash || 0).toLocaleString()) + '</div>' +
-            '<div><strong>Films:</strong> ' + (slot.filmsProduced || 0) + '</div>' +
+            '<div><strong>Date:</strong> ' + escape(slot.gameDate || slot.year || 'N/A') + '</div>' +
+            '<div><strong>Cash:</strong> $' + Number(slot.cash || 0).toLocaleString() + '</div>' +
+            '<div><strong>Films:</strong> ' + Number(slot.filmsProduced || 0) + '</div>' +
             '</div>' +
             '<div class="slot-date">' + (slot.date ? new Date(slot.date).toLocaleString() : 'N/A') + '</div>' +
             '</div>';
@@ -311,6 +372,8 @@ window.SaveLoadUI = (function() {
         if (!window.HollywoodMogul || !window.SaveLoadSystem) return;
 
         const gameState = window.HollywoodMogul.getGameState();
+        if (!gameState.gameStarted || gameState.gameEnded || window.SaveLoadSystem.isIronmanMode()) return;
+        if (!confirmOverwrite(slotNumber)) return;
         const result = window.SaveLoadSystem.saveGame(slotNumber, gameState);
 
         if (result.success) {
@@ -355,10 +418,16 @@ window.SaveLoadUI = (function() {
     /**
      * Handle load auto-save
      */
-    function handleLoadAutoSave() {
+    function confirmOverwrite(slot) {
+        const existing = window.SaveLoadSystem.getSaveSlotInfo()[slot - 1];
+        return !existing?.exists || confirm('Replace “' + existing.name + '” in slot ' + slot + '?');
+    }
+
+    function handleLoadAutoSave(slot) {
         if (!window.SaveLoadSystem) return;
 
-        const result = window.SaveLoadSystem.loadAutoSave();
+        const result = slot === 'ironman' ? window.SaveLoadSystem.loadIronmanSave() :
+            window.SaveLoadSystem.loadAutoSave();
 
         if (result.success) {
             applyLoadedGameState(result.gameState);
@@ -384,10 +453,6 @@ window.SaveLoadUI = (function() {
         // object's identity is preserved for systems holding references)
         window.SaveLoadSystem.applyLoadedState(gameState);
 
-        // Refresh all UI components
-        if (window.DashboardUI && window.DashboardUI.updateDashboard) {
-            window.DashboardUI.updateDashboard();
-        }
 
     }
 
@@ -425,12 +490,18 @@ window.SaveLoadUI = (function() {
         const slotSelect = document.getElementById('import-slot-select');
         const targetSlot = parseInt(slotSelect.value);
 
+        if (!confirmOverwrite(targetSlot)) {
+            event.target.value = '';
+            return;
+        }
+
         window.SaveLoadSystem.importSave(file, targetSlot).then(result => {
             if (result.success) {
                 if (window.DashboardUI && window.DashboardUI.showNotification) {
                     window.DashboardUI.showNotification('Import Successful', result.message, 'success');
                 }
                 populateSaveSlots();
+                updateStorageInfo();
             } else {
                 if (window.DashboardUI && window.DashboardUI.showNotification) {
                     window.DashboardUI.showNotification('Import Failed', result.message, 'error');
@@ -451,9 +522,16 @@ window.SaveLoadUI = (function() {
         const enabled = event.target.checked;
 
         if (enabled) {
-            if (confirm('Enable Ironman Mode? This will create a single save slot with auto-save on every action. This cannot be undone!')) {
+            if (confirm('Use a single automatic Ironman slot? This will replace any earlier Ironman studio.')) {
                 const result = window.SaveLoadSystem.enableIronmanMode();
                 if (result.success) {
+                    const write = window.SaveLoadSystem.ironmanSave(window.HollywoodMogul.getGameState());
+                    if (!write.success) {
+                        window.SaveLoadSystem.disableIronmanMode();
+                        event.target.checked = false;
+                        window.DashboardUI?.showNotification?.('Save failed', write.message, 'error');
+                        return;
+                    }
                     if (window.DashboardUI && window.DashboardUI.showNotification) {
                         window.DashboardUI.showNotification('Ironman Mode', 'Ironman mode enabled', 'warning');
                     }
@@ -484,6 +562,10 @@ window.SaveLoadUI = (function() {
 
         message.textContent = 'Are you sure you want to delete the save in Slot ' + slotNumber + '? This action cannot be undone.';
 
+        deleteFocus = document.activeElement;
+        modal.setAttribute('aria-label', 'Delete saved game');
+        modal.setAttribute('aria-describedby', 'delete-confirm-message');
+        modal.style.zIndex = '11001';
         modal.classList.remove('hidden');
 
         // Remove old listeners
@@ -499,6 +581,7 @@ window.SaveLoadUI = (function() {
         });
 
         newCancelBtn.addEventListener('click', closeDeleteConfirmModal);
+        newCancelBtn.focus();
     }
 
     /**
@@ -506,8 +589,11 @@ window.SaveLoadUI = (function() {
      */
     function closeDeleteConfirmModal() {
         const modal = document.getElementById('delete-confirm-modal');
-        if (modal) {
+        if (modal && !modal.classList.contains('hidden')) {
             modal.classList.add('hidden');
+            if (deleteFocus?.isConnected) deleteFocus.focus({ preventScroll: true });
+            else document.querySelector('.save-tab.active')?.focus();
+            deleteFocus = null;
         }
     }
 
@@ -575,7 +661,7 @@ window.SaveLoadUI = (function() {
         if (storageInfo.available) {
             const percentUsed = storageInfo.percentUsed;
             storageBar.style.width = percentUsed + '%';
-            storageText.textContent = 'Using ' + percentUsed + '% of available localStorage (~' + Math.round(storageInfo.usedSpace / 1024) + 'KB used)';
+            storageText.textContent = 'About ' + Math.round(storageInfo.usedSpace / 1024) + ' KB saved in this browser';
         } else {
             storageText.textContent = 'Storage unavailable: ' + storageInfo.error;
         }
@@ -587,6 +673,7 @@ window.SaveLoadUI = (function() {
     return {
         init: init,
         showSaveModal: showSaveModal,
+        showLoadModal: () => showSaveModal('load'),
         closeSaveModal: closeSaveModal
     };
 })();

@@ -1,0 +1,183 @@
+/* The studio vault and the decision slips share ink, type and ruled stock. */
+#save-load-modal,#delete-confirm-modal {
+    padding: 12px;
+    background: rgba(7,20,16,.86);
+    backdrop-filter: blur(5px);
+}
+#save-load-modal .modal-content::before,#save-load-modal .modal-content::after,
+#delete-confirm-modal .modal-content::before,#delete-confirm-modal .modal-content::after,
+#save-load-modal::before,#save-load-modal::after,
+#delete-confirm-modal::before,#delete-confirm-modal::after {display:none}
+#save-load-modal .save-load-modal, #delete-confirm-modal .confirm-modal {
+    position: relative;
+    box-sizing: border-box;
+    width: min(810px,100%);
+    max-width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(15px,3vw,38px);
+    border: 1px solid #d5aa61;
+    border-radius: 2px;
+    color: #132821;
+    background: #f6efda;
+    font: 16px/1.45 Lato,sans-serif;
+    box-shadow: 0 20px 60px #070e0c88;
+}
+#delete-confirm-modal .confirm-modal {width:min(480px,100%)}
+#save-load-modal :is(.modal-header,.slot-header,.modal-footer),
+#delete-confirm-modal :is(.modal-header,.modal-actions) {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    border:0;
+    margin:0 0 10px;
+    background:none;
+    padding:0;
+    flex-wrap:wrap;
+}
+#save-load-modal .modal-body, #delete-confirm-modal .modal-body {padding:0;overflow:visible;max-height:none}
+#save-load-modal .modal-footer {margin:14px 0 0}
+#save-load-modal .modal-close {
+    color:#132821;
+    width:42px;
+    height:42px;
+    transform:none;
+    border:1px solid #13282166;
+    font:28px/1 Lato,sans-serif;
+    position:static;
+}
+#save-load-modal :is(h2,h3,h4), #delete-confirm-modal h2 {
+    margin:0;
+    text-shadow:none;
+    color:#132821;
+    letter-spacing:.01em;
+    font:900 clamp(1.4rem,4vw,2.1rem)/1.2 "Playfair Display", Georgia, serif;
+}
+#save-load-modal h3,#save-load-modal h4 {font-size:1.1rem;margin-bottom:8px}
+#save-load-modal :is(.option-description,.ironman-info p,.storage-text,.keyboard-shortcuts,.slot-info,.empty-slot-text,.slot-date),#delete-confirm-modal p {
+    font:14px/1.45 Lato,sans-serif;
+    color:#47574f;
+    text-transform:none;
+    letter-spacing:0;
+    margin:0;
+    opacity:1;
+}
+#save-load-modal .keyboard-shortcuts {font-size:12px}
+#save-load-modal .option-description,#delete-confirm-modal p {margin-bottom:12px}
+#save-load-modal .save-tabs {flex-direction:row;gap:0;border:1px solid #132821;margin:0 0 16px}
+#save-load-modal .save-tab {
+    color:#132821;
+    padding:12px 4px;
+    font:700 .82rem Lato,sans-serif;
+    letter-spacing:.09em;
+    border:0;
+}
+#save-load-modal .save-tab.active {background:#132821;color:#f6efda}
+#save-load-modal .option-section {
+    margin:0;
+    padding:14px 0;
+    background:none;
+    border-radius:0;
+    border:0;
+    border-bottom:1px solid #13282133;
+}
+#save-load-modal .option-section:first-child {padding-top:0}
+#save-load-modal .slots-container {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(202px,100%),1fr));gap:9px}
+#save-load-modal .save-slot {
+    padding:14px;
+    background:#fffcf0;
+    border:1px solid #857e68;
+    border-radius:0;
+    min-width:0;
+    overflow-wrap:anywhere;
+    text-align:left;
+    transform:none;
+}
+#save-load-modal .empty-slot-text {padding:0;text-align:left}
+#save-load-modal .save-slot.empty .slot-header {margin:0}
+#save-load-modal .save-slot.empty {padding:10px 12px;border-style:dashed;background:transparent}
+#save-load-modal .save-slot.empty:not([tabindex]) {cursor:default}
+#save-load-modal .save-slot[tabindex]:hover {background:#fff5ce;border-color:#ae3927}
+#save-load-modal .slot-number {color:#ae3927;font:bold .75rem Lato,sans-serif;text-transform:uppercase;letter-spacing:.11em}
+#save-load-modal .slot-name {font:700 17px/1.2 "Playfair Display",Georgia,serif;color:#132821}
+#save-load-modal .slot-date {font-size:12px;margin-top:6px}
+#save-load-modal .slot-delete {opacity:1;width:36px;height:36px;margin:-8px -8px 0 0;color:#ae3927;transform:none}
+#save-load-modal .slot-delete:hover {color:white;background:#ae3927}
+#save-load-modal .ironman-toggle, #save-load-modal .import-export-controls {display:flex;flex-direction:row;flex-wrap:wrap;gap:14px}
+#save-load-modal .ironman-info, #save-load-modal .export-section,#save-load-modal .import-section {
+    min-width:0;
+    padding:0;
+    background:none;
+    border:0;
+    flex:1 1 210px;
+}
+#save-load-modal .slot-select {background:#fffcf0;color:#132821;border:1px solid #857e68;border-radius:0;font-size:16px;margin:5px 0 12px}
+#save-load-modal label {color:#132821}
+#save-load-modal .action-btn,#delete-confirm-modal .action-btn {
+    border-radius:1px;
+    min-height:43px;
+    padding:12px 16px;
+    letter-spacing:.06em;
+    font:bold .83rem/1.25 Lato,sans-serif;
+    background:#132821;
+    color:#f6efda;
+    border:1px solid #132821;
+    box-shadow:none;
+}
+#save-load-modal .danger,#delete-confirm-modal .danger {background:#ae3927;color:white;border-color:#ae3927}
+#save-load-modal :focus-visible,#delete-confirm-modal :focus-visible {outline:3px solid #ae3927;outline-offset:2px}
+#save-load-modal [hidden] {display:none}
+#save-load-modal .action-btn:hover,#delete-confirm-modal .action-btn:hover {background:#344e43;border-color:#344e43}
+#save-load-modal .storage-info {background:none;padding:0;border:0}
+#save-load-modal .ironman-info .warning-text {color:#943423}
+#save-load-modal .toggle-switch:focus-within {outline:3px solid #ae3927;outline-offset:2px}
+#save-load-modal .storage-fill {background:#ae3927}
+#save-load-modal .storage-bar {background:#d4c7a9;height:5px}
+#save-load-modal .tab-content {padding:0}
+@media(max-width:575px) {
+    #save-load-modal .keyboard-shortcuts {display:none}
+    #save-load-modal .slot-info {display:flex;gap:0 10px;flex-wrap:wrap}
+    #save-load-modal .slot-header {margin-bottom:4px}
+    #save-load-modal .slot-info div {margin:0}
+}
+
+.mogul #modal-content:has(.career-slip) {
+    padding:0;
+    width:min(630px,100%);
+    border-radius:0;
+    border:1px solid #d5aa61;
+    background:#f6efda;
+}
+#modal-content .career-slip {
+    box-sizing:border-box;
+    width:min(630px,100%);
+    color:#132821;
+    background:#f6efda;
+    font:17px/1.5 Lato,sans-serif;
+    padding:clamp(17px,3vw,40px);
+    text-align:left;
+}
+#modal-content .career-slip small {font:bold 12px/1.4 Lato,sans-serif;color:#943423;text-transform:uppercase;letter-spacing:.12em}
+#modal-content .career-slip h2 {font:900 clamp(25px,4vw,37px)/1.1 "Playfair Display",Georgia,serif;color:#132821;margin:10px 0 12px}
+#modal-content .career-slip p {font-size:17px;line-height:1.45;color:#132821;margin:0 0 20px}
+#modal-content .career-slip button {
+    width:100%;
+    padding:14px 16px;
+    text-align:left;
+    color:#132821;
+    cursor:pointer;
+    display:block;
+    font:17px/1.35 Lato,sans-serif;
+    margin-top:8px;
+    border:1px solid #827962;
+    background:#fffcef;
+    border-radius:0;
+}
+#modal-content .career-slip button span {display:block;font-size:14px;margin-top:5px;color:#5c584c}
+#modal-content .career-slip button:disabled {opacity:.5;cursor:default}
+#modal-content .career-slip button:enabled:is(:focus-visible,:hover) {border-color:#ae3927;background:#ffefb8}
+#modal-content .career-slip > div {display:flex;justify-content:space-between;gap:12px;border-top:1px solid #13282144;padding:10px 0;flex-wrap:wrap}
+#modal-content .career-slip > div + p {margin-top:18px}

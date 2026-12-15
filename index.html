@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOGUL - Hollywood Tycoon (1933-1949)</title>
+    <title>Hollywood Mogul · Studio Edition</title>
+    <meta name="theme-color" content="#102d28">
+    <link rel="icon" href="data:,">
     
     <!-- CSS Files - Design System -->
     <link rel="stylesheet" href="css/design-tokens.css">
@@ -24,20 +26,28 @@
     
     <!-- Self-hosted typography (offline-safe; audit SHIP-001) -->
     <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/office.css">
+    <link rel="stylesheet" href="css/packaging.css">
+    <link rel="stylesheet" href="css/release.css">
+    <link rel="stylesheet" href="css/screening.css">
+    <link rel="stylesheet" href="css/career.css">
 </head>
-<body>
+<body class="mogul">
     <div id="game-container">
         <!-- Game Header -->
         <header id="game-header">
             <div class="studio-logo">
                 <h1>MOGUL PICTURES</h1>
-                <div class="studio-tagline">Est. 1933</div>
+                <div class="studio-tagline">Hollywood · California</div>
             </div>
             <div class="game-date">
                 <time id="current-date" datetime="1933-01-01">January 1933</time>
                 <span id="current-era" class="era-indicator">Pre-Code Era</span>
             </div>
             <div class="audio-controls">
+                <button data-office="guide">Guide</button>
+                <button id="save-game">Save</button>
+                <button id="load-game">Load</button>
                 <button id="audio-mute-toggle" class="audio-btn" title="Mute/Unmute Audio" aria-label="Mute or unmute audio">
                     🔊
                 </button>
@@ -64,122 +74,35 @@
             </div>
         </header>
 
-        <!-- Financial Dashboard -->
-        <section id="financial-dashboard" class="dashboard-panel">
-            <div class="dashboard-grid">
-                <div class="finance-card cash-card">
-                    <div class="card-header">CASH ON HAND</div>
-                    <div class="card-value" id="current-cash">$600,000</div>
-                </div>
 
-                <div class="finance-card burn-card">
-                    <div class="card-header">MONTHLY BURN</div>
-                    <div class="card-value negative" id="monthly-burn">-$20,000</div>
-                </div>
-
-                <div class="finance-card runway-card">
-                    <div class="card-header">RUNWAY</div>
-                    <div class="card-value" id="cash-runway">120 weeks</div>
-                </div>
-            </div>
+        <nav id="game-navigation" aria-label="Studio departments">
+            <button class="nav-button" data-section="dashboard">Office</button>
+            <button class="nav-button" data-section="scripts">Scripts</button>
+            <button class="nav-button" data-section="talent">Talent</button>
+            <button class="nav-button" data-section="archive">Pictures</button>
+            <button class="nav-button" data-section="finances">Books</button>
+            <button class="nav-button" data-section="studio">Lot</button>
+            <button class="nav-button" data-section="timeline">History</button>
+            <button class="nav-button" data-section="achievements">Awards</button>
+        </nav>
+        <section id="financial-dashboard" aria-label="Studio accounts">
+            <div>Cash <b id="current-cash"></b></div>
+            <div>Overhead <b id="monthly-burn"></b></div>
+            <div>Runway <b id="cash-runway"></b></div>
+            <div>Reputation <b id="office-reputation"></b></div>
+            <div class="office-change" id="cash-delta"></div>
         </section>
-
         <!-- Main Game Area -->
         <main id="game-main">
-            <!-- Dashboard Section (Default) -->
             <section id="dashboard-section" class="game-section active">
-                <!-- Active Productions Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">FILMS IN PRODUCTION</h2>
-                    <div id="films-in-production" class="films-list">
-                        <div class="no-content">
-                            <p>No films currently in production</p>
-                            <button id="btn-new-script" class="action-btn primary">REVIEW SCRIPTS</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Box Office Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">IN THEATERS</h2>
-                    <div id="films-in-theaters" class="films-list">
-                        <div class="no-content">No films currently in theaters</div>
-                    </div>
-                </div>
-
-                <!-- Alerts Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">ALERTS</h2>
-                    <div id="alerts-section" class="alerts-list">
-                        <div class="alert-item tutorial">
-                            <div class="alert-icon">📋</div>
-                            <div class="alert-text">Welcome to Mogul Pictures! Review available scripts to begin production.</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Recent Events Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">RECENT EVENTS</h2>
-                    <div id="events-log" class="events-list">
-                        <div class="no-content">No recent events</div>
-                    </div>
-                </div>
-
-                <!-- Content Regulation Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">CONTENT REGULATION</h2>
-                    <div id="regulation-panel">
-                        <div class="no-content">Loading...</div>
-                    </div>
-                </div>
-
-                <!-- Technology Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">TECHNOLOGY</h2>
-                    <div id="technology-panel">
-                        <div class="no-content">No technologies available yet</div>
-                    </div>
-                </div>
-
-                <!-- Franchise Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">FRANCHISES</h2>
-                    <div id="franchise-panel">
-                        <div class="no-content">No franchises yet</div>
-                    </div>
-                </div>
-
-                <!-- Industry News Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">INDUSTRY NEWS</h2>
-                    <div id="industry-news" class="news-list">
-                        <div class="no-content">No industry news yet</div>
-                    </div>
-                </div>
-
-                <!-- Studio Status Panel -->
-                <div class="game-panel">
-                    <h2 class="panel-title">STUDIO STATUS</h2>
-                    <div id="studio-status" class="studio-status-display">
-                        <div class="status-item"><span class="status-label">Reputation:</span> <span id="reputation-display">50</span>/100</div>
-                        <div class="status-item"><span class="status-label">Films Produced:</span> <span id="films-produced-display">0</span></div>
-                        <div class="status-item"><span class="status-label">Total Box Office:</span> <span id="total-box-office-display">$0</span></div>
-                    </div>
-                </div>
+                <div id="front-office"></div>
             </section>
-
-            <!-- Scripts Section -->
             <section id="scripts-section" class="game-section">
-                <div class="section-header">
-                    <h2>AVAILABLE SCRIPTS</h2>
-                    <p class="section-description">Select a script to greenlight and begin production</p>
-                </div>
-                <div id="available-scripts" class="scripts-grid">
-                    <!-- Script cards will be dynamically generated -->
-                </div>
+                <div id="available-scripts"></div>
             </section>
-
+            <section id="archive-section" class="game-section">
+                <div id="film-library"></div>
+            </section>
             <!-- Talent Section -->
             <section id="talent-section" class="game-section">
                 <div class="section-header">
@@ -212,11 +135,7 @@
 
             <!-- Finances Section -->
             <section id="finances-section" class="game-section">
-                <div class="section-header">
-                    <h2>FINANCIAL MANAGEMENT</h2>
-                    <p class="section-description">Monitor cash flow, loans, and studio financial health</p>
-                </div>
-                <div id="financial-details" class="financial-overview">
+                <div id="financial-details" class="office-books">
                     <!-- Financial details will be dynamically generated -->
                 </div>
             </section>
@@ -225,10 +144,11 @@
             <section id="studio-section" class="game-section">
                 <div class="section-header">
                     <h2>STUDIO LOT</h2>
-                    <p class="section-description">Manage your studio facilities and infrastructure</p>
+                    <p class="section-description">Add stages, build standing sets and invest in new technology.</p>
                 </div>
+                <div id="technology-panel"></div>
                 <div id="studio-management" class="studio-grid">
-                    <div class="no-content">Studio management coming soon...</div>
+                    <div class="no-content">Loading your facilities…</div>
                 </div>
             </section>
 
@@ -236,7 +156,7 @@
             <section id="timeline-section" class="game-section">
                 <div class="section-header">
                     <h2>HOLLYWOOD HISTORY TIMELINE</h2>
-                    <p class="section-description">Track your journey through Hollywood history (1933-2010)</p>
+                    <p class="section-description">Track your journey through Hollywood history (1933–1949)</p>
                 </div>
                 <div id="timeline-visualization" class="timeline-container">
                     <!-- Timeline will be dynamically generated -->
@@ -276,44 +196,11 @@
             </section>
         </main>
 
-        <!-- Navigation -->
-        <nav id="game-navigation">
-            <button class="nav-button active" data-section="dashboard">
-                <span class="nav-icon">🏢</span>
-                <span class="nav-label">DASHBOARD</span>
-            </button>
-            <button class="nav-button" data-section="scripts">
-                <span class="nav-icon">📜</span>
-                <span class="nav-label">SCRIPTS</span>
-            </button>
-            <button class="nav-button" data-section="talent">
-                <span class="nav-icon">⭐</span>
-                <span class="nav-label">TALENT</span>
-            </button>
-            <button class="nav-button" data-section="studio">
-                <span class="nav-icon">🎬</span>
-                <span class="nav-label">STUDIO</span>
-            </button>
-            <button class="nav-button" data-section="finances">
-                <span class="nav-icon">💰</span>
-                <span class="nav-label">FINANCES</span>
-            </button>
-            <button class="nav-button" data-section="timeline">
-                <span class="nav-icon">📅</span>
-                <span class="nav-label">TIMELINE</span>
-            </button>
-            <button class="nav-button" data-section="achievements">
-                <span class="nav-icon">🏆</span>
-                <span class="nav-label">ACHIEVEMENTS</span>
-            </button>
-        </nav>
-
-        <!-- Time Controls -->
         <div id="time-controls">
-            <button id="btn-advance-week" class="time-btn">ADVANCE 1 WEEK</button>
-            <button id="btn-advance-month" class="time-btn">ADVANCE 1 MONTH</button>
-            <button id="save-game" class="utility-btn">SAVE</button>
-            <button id="load-game" class="utility-btn">LOAD</button>
+            <span id="week-label"></span>
+            <button id="btn-advance-week" class="time-btn">1 week</button>
+            <button id="btn-advance-month" class="time-btn">1 month</button>
+            <button id="btn-next" class="time-btn">Next decision →</button>
         </div>
     </div>
 
@@ -394,8 +281,8 @@
                             </label>
                             <div class="ironman-info">
                                 <h4>Ironman Mode</h4>
-                                <p>Single save slot with auto-save on every major action. No manual saves. For hardcore players only!</p>
-                                <p class="warning-text">Warning: Cannot be disabled once enabled for a save</p>
+                                <p>One dedicated save on each time advance. Quick Save also writes here.</p>
+                                <p class="warning-text">Loading another studio exits this mode.</p>
                             </div>
                         </div>
                     </div>
@@ -485,7 +372,9 @@
             <h1 id="game-over-title">THE END</h1>
             <div id="game-over-message"></div>
             <div id="final-stats"></div>
-            <button id="btn-restart" class="action-btn primary">START NEW STUDIO</button>
+            <div class="o-actions"><button class="o-btn" data-retrospective>Studio retrospective</button>
+            <button id="btn-replay" class="o-link">Replay this start</button>
+            <button id="btn-restart" class="o-link">Start a new studio</button></div>
         </div>
     </div>
 
@@ -499,7 +388,7 @@
             <div class="loading-bar">
                 <div class="loading-progress"></div>
             </div>
-            <p class="loading-text">Establishing Studio Empire...</p>
+            <p class="loading-text">Threading the projector…</p>
         </div>
     </div>
 
@@ -543,20 +432,20 @@
     <!-- UI Components -->
     <script src="js/ui/keyboard-shortcuts.js"></script>
     <script src="js/ui/save-load-ui.js"></script>
+    <script src="js/data/preview.js"></script>
     <script src="js/ui/menu.js"></script>
     <script src="js/ui/scenario-ui.js"></script>
     <script src="js/ui/dashboard.js"></script>
-    <script src="js/ui/dashboard-visuals.js"></script>
-    <script src="js/ui/dashboard-rival-extensions.js"></script>
     <script src="js/ui/dashboard-talent-addon.js"></script>
-    <script src="js/ui/tutorial.js"></script>
-    <script src="js/ui/help.js"></script>
-    <script src="js/ui/tutorial-integration.js"></script>
     <script src="js/ui/timeline.js"></script>
     <script src="js/ui/studio-ui-helpers.js"></script>
 
-    <script src="js/ui/visual-enhancements-integration.js"></script>
     <!-- Integration (must load last) -->
+    <script src="js/ui/honors.js"></script>
+    <script src="js/ui/packaging.js"></script>
+    <script src="js/systems/letters.js"></script>
+    <script src="js/systems/screening.js"></script>
+    <script src="js/ui/release.js"></script>
     <script src="js/core/integration.js"></script>
 
     <!-- Main Game Initialization -->

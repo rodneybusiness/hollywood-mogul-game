@@ -81,8 +81,10 @@ window.Integration = (function() {
 
         boundDelegationHandler = function(e) {
             // Greenlight script buttons
-            if (e.target.classList.contains('greenlight-btn') && e.target.dataset.scriptId) {
-                handleScriptGreenlight(e.target.dataset.scriptId);
+            var button = e.target.closest('.greenlight-btn[data-script-id]');
+            if (button && !button.disabled) {
+                if (window.Packaging?.open) window.Packaging.open(button.dataset.scriptId);
+                else handleScriptGreenlight(button.dataset.scriptId);
             }
 
             // Distribution and loan clicks are owned by DashboardUI
@@ -125,13 +127,6 @@ window.Integration = (function() {
         window.EventBus.on('month:processed', function(data) {
             var gameState = window.HollywoodMogul.getGameState();
 
-            // Newspaper
-            if (window.NewspaperSystem && window.NewspaperSystem.showNewspaper) {
-                setTimeout(function() {
-                    window.NewspaperSystem.showNewspaper(gameState);
-                }, 300);
-            }
-
             // Monthly loan/investment processing. The exported name is
             // processMonthlyFinances — the old processMonthlyLoans guard
             // never matched anything, so loans were interest-free for the
@@ -156,18 +151,10 @@ window.Integration = (function() {
             showEraTransitionModal(data);
         });
 
-        // A finished film needs a distribution decision — route to the
-        // one distribution modal (DashboardUI); production.js no longer
-        // owns a competing flow (CODE-015/DESIGN-009).
-        window.EventBus.on('film:readyForDistribution', function(data) {
-            if (window.DashboardUI && window.DashboardUI.showDistributionModal) {
-                window.DashboardUI.showDistributionModal(data.filmId);
-            }
-        });
-
-        // Game end handling
-        window.EventBus.on('game:ended', function(data) {
-        });
+        // The desk presents ready films and the monthly newspaper on demand.
+        // Both can coincide with an urgent production choice or a new era.
+        window.EventBus.on('game:loaded', function() { pendingIntegrationGreenlight = null; });
+        window.EventBus.on('game:started', function() { pendingIntegrationGreenlight = null; });
     }
 
     /**

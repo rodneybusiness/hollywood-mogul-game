@@ -35,7 +35,7 @@ window.ScenarioSystem = (function() {
             },
 
             victoryConditions: {
-                description: 'Build a successful studio across Hollywood history (1933-2010)',
+                description: 'Finish five films with at least $250,000 in cash and 40 reputation.',
                 cash: 250000,
                 reputation: 40,
                 films: 5
@@ -86,10 +86,8 @@ window.ScenarioSystem = (function() {
             },
 
             specialRules: [
-                'Cannot greenlight films over $75,000 until reputation reaches 40',
-                'Production time reduced by 20%',
-                'B-movie revenue bonus: +15%',
-                'Maximum budget increases as reputation grows'
+                'A picture can cost at most $75,000 until reputation reaches 40.',
+                'The crew works 20% faster. Pictures costing $75,000 or less get a 15% draw bonus.'
             ],
 
             startingScripts: ['b_movie_western', 'b_movie_horror', 'b_movie_adventure', 'b_movie_mystery'],
@@ -128,17 +126,15 @@ window.ScenarioSystem = (function() {
             },
 
             victoryConditions: {
-                description: 'Pay off the $500,000 debt while maintaining reputation above 60',
+                description: 'Pay off the $500,000 estate debt with a reputation of at least 60.',
                 cash: 0, // Just survive
                 reputation: 60,
                 debtFree: true
             },
 
             specialRules: [
-                'Debt payment of $50,000 due every 6 months',
-                'If reputation drops below 50, lose prestige bonus',
-                'High-quality films essential to maintain reputation',
-                'Bank will foreclose if debt grows above $700,000'
+                'The estate pays $50,000 every 26 weeks for five years.',
+                'New loans are separate from the inherited debt.'
             ],
 
             startingScripts: ['prestige_drama', 'romantic_epic', 'historical_drama'],
@@ -177,20 +173,17 @@ window.ScenarioSystem = (function() {
             },
 
             victoryConditions: {
-                description: 'Survive WWII, transition to peacetime, and produce 10+ films with 3 patriotic',
+                description: 'Reach 1946 and finish ten pictures, including three in the War genre.',
                 cash: 300000,
                 reputation: 50,
                 films: 10,
+                peacetime: 1946,
                 patrioticFilms: 3
             },
 
             specialRules: [
-                'Government contracts available for war-themed films',
-                'Reduced availability of male actors (draft)',
-                'Patriotic films receive +25% box office bonus',
-                'Material shortages: +10% production costs 1942-1945',
-                'Censorship: all films must support war effort',
-                'Post-1945: transition bonus for peacetime films'
+                'Each completed picture in the War genre counts toward your target of three.',
+                'War films draw an extra 25% while the country is at war through 1945.'
             ],
 
             startingScripts: ['war_drama', 'home_front_story', 'combat_film', 'musical_morale'],
@@ -229,7 +222,7 @@ window.ScenarioSystem = (function() {
             },
 
             victoryConditions: {
-                description: 'Navigate the Red Scare while maintaining moral integrity',
+                description: 'Keep integrity at 50 or higher while running the studio through the Red Scare.',
                 cash: 200000,
                 reputation: 40,
                 films: 5,
@@ -237,13 +230,8 @@ window.ScenarioSystem = (function() {
             },
 
             specialRules: [
-                'Random talent may be called before HUAC',
-                'Choice events: cooperate, resist, or stay neutral',
-                'Cooperation damages integrity but protects reputation',
-                'Resistance damages reputation but maintains integrity',
-                'Blacklisted talent cannot work on films',
-                'Public opinion affects box office based on choices',
-                'Multiple endings based on integrity vs success balance'
+                'Your testimony and your response to an accusation affect integrity.',
+                'Naming names raises the cost of recruiting artists and can cost you Academy votes.'
             ],
 
             startingScripts: ['social_drama', 'film_noir', 'safe_musical', 'western'],
@@ -283,7 +271,7 @@ window.ScenarioSystem = (function() {
             },
 
             victoryConditions: {
-                description: 'Win 3 Oscars with your director before they leave',
+                description: 'Make eight films with Orson Wexler and win three Oscars as a studio.',
                 cash: 200000,
                 reputation: 55,
                 oscarWins: 3,
@@ -291,13 +279,8 @@ window.ScenarioSystem = (function() {
             },
 
             specialRules: [
-                'Legendary Director starts under exclusive contract',
-                'Director demands: +30% budget, final cut, hand-picked cast',
-                'Director bonus: +20 quality to all their films',
-                'Random events: director tantrums, walk-offs, brilliance',
-                'Must make at least 1 film per year with director or they leave',
-                'Director leaves if reputation drops below 35',
-                'High Oscar potential on all director films'
+                'Orson Wexler is under contract for ten years. Pick him from the director list.',
+                'Budget 30% more for a Wexler production. His films gain 20 quality.'
             ],
 
             startingScripts: ['auteur_drama', 'artistic_vision', 'character_study'],
@@ -355,13 +338,7 @@ window.ScenarioSystem = (function() {
             },
 
             specialRules: [
-                'All costs increased by 15%',
-                'No starting contracts or scripts',
-                'Lower quality scripts available initially',
-                'Slower reputation gains',
-                'Actors demand higher salaries',
-                'Banks charge higher interest rates',
-                'Achievement unlocked for completing this mode'
+                'Base production costs and studio overhead are 15% higher.'
             ],
 
             startingScripts: [], // Must acquire scripts the hard way
@@ -448,6 +425,17 @@ window.ScenarioSystem = (function() {
 
         // Apply special scenario logic
         applyScenarioSpecials(scenario, gameState);
+
+        // A late start inherits the world at that date, including the
+        // October hearings. Do not interrupt with years of old headlines.
+        if (scenario.startYear > 1933 && window.HistoricalEvents?.applyEventEffects) {
+            for (const event of window.HistoricalEvents.HISTORICAL_EVENTS || []) {
+                if (event.year < scenario.startYear ||
+                    (event.year === scenario.startYear && event.month <= scenario.startMonth + 1)) {
+                    window.HistoricalEvents.applyEventEffects(event, gameState);
+                }
+            }
+        }
 
         // Generate starting scripts
         generateStartingScripts(scenario, gameState);
@@ -545,61 +533,35 @@ window.ScenarioSystem = (function() {
     /**
      * Check victory conditions for current scenario
      */
-    function checkVictoryConditions(gameState) {
-        if (!gameState.scenario || !gameState.scenario.victoryConditions) {
-            return false;
-        }
-
-        const conditions = gameState.scenario.victoryConditions;
-        const stats = gameState.stats || {};
-
-        // Check each condition
-        const checks = {
-            cash: !conditions.cash || gameState.cash >= conditions.cash,
-            reputation: !conditions.reputation || gameState.reputation >= conditions.reputation,
-            films: !conditions.films || stats.filmsProduced >= conditions.films,
-            debtFree: !conditions.debtFree || !gameState.debt || gameState.debt <= 0,
-            oscarWins: !conditions.oscarWins || stats.oscarsWon >= conditions.oscarWins,
-            integrityScore: !conditions.integrityScore || (gameState.integrityScore || 0) >= conditions.integrityScore
-        };
-
-        return Object.values(checks).every(check => check === true);
+    function checkVictoryConditions(state) {
+        const progress = getVictoryProgress(state);
+        return !!progress && Object.values(progress).every(row => row.met);
     }
 
-    /**
-     * Get victory progress for UI display
-     */
-    function getVictoryProgress(gameState) {
-        if (!gameState.scenario || !gameState.scenario.victoryConditions) {
-            return null;
-        }
-
-        const conditions = gameState.scenario.victoryConditions;
-        const stats = gameState.stats || {};
-
+    function getVictoryProgress(state) {
+        const goals = state.scenario?.victoryConditions;
+        if (!goals) return null;
+        const films = state.completedFilms || [];
+        const stats = state.stats || {};
+        const criterion = (current, required = 0) => ({ current, required, met: current >= required });
         return {
-            cash: {
-                current: gameState.cash,
-                required: conditions.cash || 0,
-                met: !conditions.cash || gameState.cash >= conditions.cash
-            },
-            reputation: {
-                current: gameState.reputation,
-                required: conditions.reputation || 0,
-                met: !conditions.reputation || gameState.reputation >= conditions.reputation
-            },
-            films: {
-                current: stats.filmsProduced || 0,
-                required: conditions.films || 0,
-                met: !conditions.films || stats.filmsProduced >= conditions.films
-            },
-            debtFree: {
-                current: gameState.debt || 0,
-                required: 0,
-                met: !conditions.debtFree || !gameState.debt || gameState.debt <= 0
-            }
+            cash: criterion(state.cash, goals.cash),
+            reputation: criterion(state.reputation, goals.reputation),
+            films: criterion(stats.filmsProduced || 0, goals.films),
+            debtFree: { current: state.debt || 0, required: 0, met: !goals.debtFree || !(state.debt > 0) },
+            integrityScore: criterion(state.integrityScore || 0, goals.integrityScore),
+            oscarWins: criterion(stats.oscarsWon || 0, goals.oscarWins),
+            directorFilms: criterion(films.filter(f => f.director?.isLegendary).length, goals.directorFilms),
+            patrioticFilms: criterion(films.filter(f => f.genre === 'war').length, goals.patrioticFilms),
+            peacetime: criterion(state.gameYear, goals.peacetime)
         };
     }
+
+    window.EventBus?.on('film:greenlit', ({ film, gameState }) => {
+        if (gameState?.scenario?.id === 'war_effort' && gameState.gameYear <= 1945 && film?.genre === 'war') {
+            film.boxOfficeMultiplier = (film.boxOfficeMultiplier || 1) * 1.25;
+        }
+    });
 
     /**
      * Show scenario selection modal

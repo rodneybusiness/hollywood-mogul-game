@@ -1,24 +1,10 @@
-#!/bin/bash
-
-# Hollywood Mogul - Launch Script
-# Opens the game in your default web browser
-
-echo "=========================================="
-echo "   HOLLYWOOD MOGUL - LAUNCH SCRIPT"
-echo "=========================================="
-echo ""
-echo "Opening Hollywood Mogul in your browser..."
-echo ""
-
-# Open the game
-open index.html
-
-echo "✓ Game launched!"
-echo ""
-echo "If the game didn't open, manually open:"
-echo "  /Users/newuser/hollywood-mogul-game/index.html"
-echo ""
-echo "For instructions, see: HOW-TO-PLAY.md"
-echo ""
-echo "🎬 Good luck, and may your studio prosper! 🎬"
-echo ""
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+if command -v open >/dev/null 2>&1; then
+  open "$PWD/index.html"
+elif command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "$PWD/index.html"
+else
+  printf 'Open %s/index.html in a web browser.\n' "$PWD"
+fi

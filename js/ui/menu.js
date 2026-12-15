@@ -1,159 +1,122 @@
-/**
- * HOLLYWOOD MOGUL - MAIN MENU
- * The first five minutes (ROADMAP P5.4, audit SHIP-002): title screen with
- * Continue / New Studio (with naming) / Load / Settings / Credits.
- * Self-contained overlay; leans on the design-token palette.
- */
-
+/* The studio gate. One route into a new career, independent of the save picker. */
 window.MainMenu = (function () {
     'use strict';
-
-    let overlay = null;
-    let pendingName = null;
-
+    let overlay, pendingName;
+    const money = n => '$' + n.toLocaleString('en-US');
     function sanitizeName(raw) {
-        // First real text input in the game (security.md): strip markup,
-        // collapse whitespace, cap length, never empty.
-        const clean = String(raw || '')
-            .replace(/[<>&"'`]/g, '')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .slice(0, 28);
-        return clean || 'Mogul Pictures';
+        return String(raw || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0,28) || 'Mogul Pictures';
     }
-
-    function el(tag, css, text) {
-        const node = document.createElement(tag);
-        if (css) node.style.cssText = css;
-        if (text) node.textContent = text;
-        return node;
+    function hide() {
+        overlay?.remove();
+        overlay = null;
+        document.getElementById('game-container')?.removeAttribute('inert');
     }
-
-    function button(label, onClick, primary) {
-        const b = el('button',
-            'display:block;width:280px;margin:10px auto;padding:14px 0;cursor:pointer;' +
-            'font-family:Cinzel,Georgia,serif;font-size:16px;letter-spacing:3px;' +
-            (primary
-                ? 'background:#c9a227;color:#1a1712;border:none;font-weight:bold;'
-                : 'background:transparent;color:#f5e9d0;border:1px solid #8a7a55;'),
-            label);
-        b.addEventListener('click', onClick);
-        return b;
-    }
-
-    function latestSaveSlot() {
-        try {
-            if (!window.SaveLoadSystem || !window.SaveLoadSystem.getSaveSlots) return null;
-            const slots = window.SaveLoadSystem.getSaveSlots();
-            const used = (slots || []).filter(s => s && !s.isEmpty && s.slot !== undefined);
-            if (!used.length) return null;
-            used.sort((a, b) => new Date(b.savedAt || 0) - new Date(a.savedAt || 0));
-            return used[0].slot;
-        } catch (e) { return null; }
-    }
-
     function show() {
         hide();
-        overlay = el('div',
-            'position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;' +
-            'background:radial-gradient(ellipse at center, #241f16 0%, #12100b 75%);');
+        document.getElementById('game-container')?.setAttribute('inert','');
+        overlay = document.createElement('div');
         overlay.id = 'main-menu';
-        overlay.setAttribute('role', 'dialog');
-
-        const panel = el('div', 'text-align:center;color:#f5e9d0;max-width:440px;padding:24px;');
-        panel.appendChild(el('div', 'font-family:Cinzel,Georgia,serif;font-size:14px;letter-spacing:6px;color:#8a7a55;', 'A HOLLYWOOD STORY'));
-        panel.appendChild(el('h1', 'font-family:"Playfair Display",Georgia,serif;font-size:64px;margin:8px 0 2px;color:#c9a227;letter-spacing:8px;', 'MOGUL'));
-        panel.appendChild(el('div', 'font-family:Cinzel,Georgia,serif;font-size:13px;letter-spacing:4px;margin-bottom:28px;', '1933 – 1949 · THE GOLDEN AGE'));
-
-        const cont = latestSaveSlot();
-        if (cont !== null && window.SaveLoadSystem.loadGame) {
-            panel.appendChild(button('CONTINUE', function () {
-                const r = window.SaveLoadSystem.loadGame(cont);
-                if (r && r.success && window.SaveLoadSystem.applyLoadedState) {
-                    window.SaveLoadSystem.applyLoadedState(r.gameState);
-                    hide();
-                }
-            }, true));
+        overlay.setAttribute('role','dialog');
+        overlay.setAttribute('aria-label','Hollywood Mogul');
+        document.body.append(overlay);
+        const last = SaveLoadSystem.getLatestSave();
+        overlay.innerHTML = `<div class="gate">
+            <div class="o-kicker">A Hollywood story</div>
+            <h1>MOGUL</h1>
+            <div class="gate-dates">1933 <i>✦</i> 1949</div>
+            <p>Run a movie studio through the Golden Age of Hollywood.</p>
+            ${last ? '<button class="o-btn" id="resume-studio">Continue <small></small></button>' : ''}
+            <button class="o-btn" id="new-studio">New studio <span>→</span></button>
+            <button id="gate-preview">Start in the cutting room <span>→</span></button>
+            <div class="gate-links"><button id="gate-load">Load game</button><button id="gate-audio"></button><button id="gate-about">Credits</button></div>
+            <div id="gate-notice" role="status"></div>
+        </div><div class="gate-mark">Studio Edition</div>`;
+        const q = key => overlay.querySelector('#gate-' + key);
+        if (last) {
+            const go = overlay.querySelector('#resume-studio');
+            go.querySelector('small').textContent = [last.studioName, last.year].filter(Boolean).join(' · ');
+            go.onclick = () => {
+                const result = SaveLoadSystem.loadLatest();
+                if (result.success) SaveLoadSystem.applyLoadedState(result.gameState);
+                else q('notice').textContent = result.message || 'Use Load game to select a different save.';
+            };
         }
-
-        panel.appendChild(button('NEW STUDIO', showNaming, cont === null));
-
-        panel.appendChild(button('LOAD GAME', function () {
-            if (window.SaveLoadUI && window.SaveLoadUI.showLoadModal) {
-                window.SaveLoadUI.showLoadModal();
-            } else if (window.HollywoodMogul) {
-                hide();
-                window.HollywoodMogul.startNewGame();
+        overlay.querySelector('#new-studio').onclick = naming;
+        q('preview').onclick = () => {
+            let studio;
+            try {
+                studio = SaveLoadSystem.restoreGameState(window.PreviewSave);
+                if (!Screening.pending(studio).length) throw new Error('Missing picture');
+            } catch {
+                q('notice').textContent = 'Could not open the preview. Start a new studio or load a saved game.';
+                return;
             }
-        }));
-
-        panel.appendChild(button('SETTINGS', function () {
-            const p = document.getElementById('audio-settings');
-            if (p) p.classList.toggle('hidden');
-        }));
-
-        panel.appendChild(button('CREDITS', function () {
-            alertBox('MOGUL', 'A historically grounded studio-management game.\nAll studio personnel are fictional; the history is real.');
-        }));
-
-        var version = (window.GameConstants && window.GameConstants.GAME_VERSION) || 'dev';
-        panel.appendChild(el('div', 'margin-top:22px;font-size:11px;letter-spacing:2px;color:#8a7a55;', 'v' + version));
-
-        overlay.appendChild(panel);
-        document.body.appendChild(overlay);
+            if (SaveLoadSystem.isIronmanMode()) SaveLoadSystem.disableIronmanMode();
+            SaveLoadSystem.applyLoadedState(studio);
+            Screening.open(Screening.pending()[0].id);
+        };
+        q('load').onclick = () => SaveLoadUI.showLoadModal();
+        const audioLabel = () => q('audio').textContent = AudioSystem.isMuted() ? 'Sound off' : 'Sound on';
+        audioLabel();
+        q('audio').onclick = () => { AudioSystem.toggleMute(); audioLabel(); };
+        q('about').onclick = () => {
+            const note = q('notice');
+            note.textContent = note.textContent ? '' : 'Hollywood Mogul  ·  rodneybusiness  ·  Studio Edition. Fictional players and pictures in a historical setting. Original generated poster art and a synthesized score. Saves live in this browser.';
+        };
+        overlay.querySelector('button').focus({preventScroll:true});
     }
-
-    function showNaming() {
-        const panel = overlay.firstChild;
-        panel.innerHTML = '';
-        panel.appendChild(el('h2', 'font-family:Cinzel,Georgia,serif;letter-spacing:4px;color:#c9a227;margin-bottom:6px;', 'NAME YOUR STUDIO'));
-        panel.appendChild(el('p', 'color:#b8a888;margin-bottom:18px;', 'Painted above the gate, printed on every one-sheet.'));
-
-        const input = el('input',
-            'display:block;width:280px;margin:0 auto 16px;padding:12px;text-align:center;' +
-            'background:#1a1712;color:#f5e9d0;border:1px solid #8a7a55;font-family:Cinzel,Georgia,serif;' +
-            'font-size:18px;letter-spacing:2px;');
-        input.id = 'studio-name-input';
-        input.maxLength = 28;
-        input.value = 'Mogul Pictures';
-        panel.appendChild(input);
-
-        const start = button('FOUND THE STUDIO', function () {
+    function naming() {
+        const list = ScenarioSystem.getAllScenarios();
+        overlay.innerHTML = `<form class="gate gate-form">
+            <div class="o-kicker">Hollywood, California</div>
+            <h2>Found a studio</h2>
+            <label for="studio-name-input">Name on the gate</label>
+            <input id="studio-name-input" maxlength="28" autocomplete="off" value="Mogul Pictures">
+            <label for="career">Starting position</label>
+            <select id="career">${list.map(x=>`<option value="${x.id}">${x.startYear} · ${x.name}</option>`).join('')}</select>
+            <div id="career-preview" aria-live="polite"></div>
+            <details class="gate-seed"><summary>Replay a start</summary>
+                <label for="replay-number">Replay number · optional</label>
+                <input id="replay-number" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" placeholder="Random" autocomplete="off">
+                <p>Use the same starting position and number to try a different strategy on the same opening slate.</p>
+            </details>
+            <button class="o-btn" type="submit" id="found-studio">Open the gates <span>→</span></button>
+            <button type="button" id="gate-back">← Back</button>
+        </form>`;
+        const input = overlay.querySelector('input'), select = overlay.querySelector('select');
+        const update = () => {
+            const item = ScenarioSystem.getScenarioById(select.value), s = item.initialState;
+            overlay.querySelector('#career-preview').innerHTML = `<b>${money(s.cash)} cash · ${s.reputation} reputation${s.debt?' · '+money(s.debt)+' debt':''}</b>
+                <p>${item.shortDescription}.</p><small>${ScenarioSystem.getDifficultyDisplay(item.difficulty)} &nbsp; / &nbsp; Play through 1949</small>`;
+        };
+        select.onchange = update;
+        update();
+        overlay.querySelector('#gate-back').onclick = show;
+        overlay.querySelector('form').onsubmit = event => {
+            event.preventDefault();
             pendingName = sanitizeName(input.value);
-            hide();
-            if (window.HollywoodMogul) window.HollywoodMogul.startNewGame();
-        }, true);
-        panel.appendChild(start);
-        input.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') start.click();
-        });
-        input.focus();
+            const seed = overlay.querySelector('#replay-number').value;
+            HollywoodMogul.startNewGameWithScenario(select.value, seed ? Number(seed) : undefined);
+        };
+        overlay.querySelector('#replay-number').oninvalid = e => e.target.parentElement.open = true;
+        input.focus({preventScroll:true});
         input.select();
     }
-
-    function alertBox(title, msg) {
-        const panel = overlay.firstChild;
-        const note = el('div', 'margin-top:14px;color:#b8a888;white-space:pre-line;font-size:14px;', title + '\n' + msg);
-        panel.appendChild(note);
-        setTimeout(function () { note.remove(); }, 6000);
+    window.EventBus?.on('game:started', () => {
+        hide();
+        if (!pendingName) return;
+        HollywoodMogul.getGameState().studioName = pendingName;
+        pendingName = null;
+    });
+    function replay(s) {
+        show();
+        naming();
+        const select = overlay.querySelector('#career');
+        select.value = s.scenario?.id || 'classic_start';
+        select.onchange();
+        overlay.querySelector('#studio-name-input').value = s.studioName;
+        overlay.querySelector('#replay-number').value = s.runSeed ?? '';
+        overlay.querySelector('.gate-seed').open = true;
     }
-
-    function hide() {
-        if (overlay) { overlay.remove(); overlay = null; }
-    }
-
-    // Apply the chosen studio name once the game actually starts
-    if (window.EventBus) {
-        window.EventBus.on('game:started', function () {
-            hide(); // a game started by any path dismisses the menu
-            if (!pendingName) return;
-            const s = window.HollywoodMogul.getGameState();
-            s.studioName = pendingName;
-            const logo = document.querySelector('.studio-logo h1');
-            if (logo) logo.textContent = pendingName.toUpperCase();
-            pendingName = null;
-        });
-    }
-
-    return { show: show, hide: hide, sanitizeName: sanitizeName };
+    return { show, hide, sanitizeName, replay };
 })();

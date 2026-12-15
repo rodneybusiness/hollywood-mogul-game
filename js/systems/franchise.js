@@ -13,6 +13,7 @@
  */
 window.FranchiseSystem = (function() {
     'use strict';
+    const roll = () => window.HollywoodMogul?.random?.('series') ?? Math.random();
 
     // ================================================================
     // FRANCHISE ERA BONUSES
@@ -107,7 +108,7 @@ window.FranchiseSystem = (function() {
         } else {
             // Create new franchise
             var franchise = {
-                id: 'franchise_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                id: 'franchise_' + film.id,
                 name: film.title,
                 originalFilmId: film.id,
                 genre: film.genre,
@@ -136,7 +137,7 @@ window.FranchiseSystem = (function() {
 
         // Quality ceiling drops with each sequel
         var maxQuality = Math.max(40, franchise.baseQuality + (sequelNumber - 1) * SEQUEL_QUALITY_PENALTY);
-        var quality = Math.floor(maxQuality * (0.75 + Math.random() * 0.25)); // 75-100% of max
+        var quality = Math.floor(maxQuality * (0.75 + roll() * 0.25)); // 75-100% of max
 
         // Budget scales up with each sequel
         var budgetMultiplier = 1.0 + (sequelNumber - 1) * 0.3; // Each sequel 30% more expensive
@@ -159,8 +160,10 @@ window.FranchiseSystem = (function() {
         if (genre === 'action' || genre === 'thriller') censorRisk = 40;
 
         return {
-            id: 'sequel_' + franchise.id + '_' + sequelNumber + '_' + Date.now(),
+            id: 'sequel_' + franchise.id + '_' + sequelNumber,
             title: title,
+            available: true, optioned: false, recommendedBudget: budget,
+            arrivalWeek: gameState.gameWeek, year: gameState.gameYear,
             genre: franchise.genre,
             budget: budget,
             quality: quality,
@@ -281,7 +284,7 @@ window.FranchiseSystem = (function() {
                 originalTitle + ' Returns',
                 originalTitle + ' 2'
             ];
-            return suffixes[Math.floor(Math.random() * suffixes.length)];
+            return suffixes[Math.floor(roll() * suffixes.length)];
         }
         if (sequelNumber === 3) {
             var tri = [
@@ -289,7 +292,7 @@ window.FranchiseSystem = (function() {
                 originalTitle + ' 3',
                 originalTitle + ': The Final Chapter'
             ];
-            return tri[Math.floor(Math.random() * tri.length)];
+            return tri[Math.floor(roll() * tri.length)];
         }
         // 4+
         return originalTitle + ' ' + sequelNumber;

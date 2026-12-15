@@ -33,7 +33,7 @@ window.SaveLoadSystem = (function() {
             const saveData = createSaveData(gameState, customName);
 
             // Ensure slot number is within bounds
-            if (slotNumber < 1 || slotNumber > MAX_SAVE_SLOTS) {
+            if (!Number.isInteger(slotNumber) || slotNumber < 1 || slotNumber > MAX_SAVE_SLOTS) {
                 throw new Error('Invalid save slot number');
             }
 
@@ -56,11 +56,7 @@ window.SaveLoadSystem = (function() {
             }
 
             // Update last quick save slot
-            lastQuickSaveSlot = slotNumber;
-            saveSettings({ lastQuickSaveSlot: slotNumber });
-
-            // Show indicator
-            showAutoSaveIndicator(`Saved to Slot ${slotNumber}`);
+            setQuickSaveSlot(slotNumber);
 
             return {
                 success: true,
@@ -95,15 +91,24 @@ window.SaveLoadSystem = (function() {
             const saveData = saves[saveKey];
 
             // Verify save integrity
-            if (!verifySaveIntegrity(saveData)) {
+            if (canRecover(saveData) && !verifySaveIntegrity(saveData)) {
                 return attemptRecovery(saveKey);
             }
 
-            const gameState = restoreGameState(saveData);
+            let gameState;
+            try {
+                gameState = restoreGameState(saveData);
+            } catch (error) {
+                // Do not replace a newer-format save with a backup.
+                if (saveData.version === SAVE_VERSION && getBackups()[saveKey]?.length) {
+                    return attemptRecovery(saveKey);
+                }
+                throw error;
+            }
 
             // Update last quick save slot
-            lastQuickSaveSlot = slotNumber;
-            saveSettings({ lastQuickSaveSlot: slotNumber });
+            setQuickSaveSlot(slotNumber);
+            if (ironmanMode) disableIronmanMode();
 
             return {
                 success: true,
@@ -136,13 +141,13 @@ window.SaveLoadSystem = (function() {
 
         try {
             autoSaveInProgress = true;
-            showAutoSaveIndicator('Auto-Saving...');
+
 
             // If Ironman mode, save to Ironman slot
             if (ironmanMode) {
-                ironmanSave(gameState);
+                const result = ironmanSave(gameState);
                 autoSaveInProgress = false;
-                return true;
+                return result.success;
             }
 
             // Create backup before overwriting
@@ -175,6 +180,7 @@ window.SaveLoadSystem = (function() {
      * Load auto-saved game
      */
     function loadAutoSave() {
+        let saveData;
         try {
             const autoSaveData = localStorage.getItem(AUTO_SAVE_KEY);
             
@@ -185,9 +191,11 @@ window.SaveLoadSystem = (function() {
                 };
             }
             
-            const saveData = JSON.parse(autoSaveData);
+            saveData = JSON.parse(autoSaveData);
+            if (canRecover(saveData) && !verifySaveIntegrity(saveData)) return attemptRecovery(AUTO_SAVE_KEY);
             const gameState = restoreGameState(saveData);
-            
+            if (ironmanMode) disableIronmanMode();
+
             return {
                 success: true,
                 message: 'Auto-save loaded',
@@ -202,7 +210,7 @@ window.SaveLoadSystem = (function() {
             };
             
         } catch (error) {
-            console.error('Auto-save load failed:', error);
+            if (canRecover(saveData) && getBackups()[AUTO_SAVE_KEY]?.length) return attemptRecovery(AUTO_SAVE_KEY);
             return {
                 success: false,
                 message: 'Failed to load auto-save: ' + error.message
@@ -215,8 +223,8 @@ window.SaveLoadSystem = (function() {
      */
     function getAllSaves() {
         try {
-            const saves = localStorage.getItem(STORAGE_KEY);
-            return saves ? JSON.parse(saves) : {};
+            const saves = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            return saves && typeof saves === 'object' && !Array.isArray(saves) ? saves : {};
         } catch (error) {
             console.error('Failed to load saves:', error);
             return {};
@@ -262,6 +270,46 @@ window.SaveLoadSystem = (function() {
         return slots;
     }
     
+    // Unknown versions must never be overwritten by backup recovery.
+    function canRecover(save) {
+        return !save?.version || save.version === SAVE_VERSION || /^(1\.|2\.0$)/.test(save.version);
+    }
+
+    // Continue includes automatic and Ironman saves as well as numbered
+    // slots. Inspect metadata without applying a save or changing settings.
+    function getSavedStudios() {
+        const files = getAllSaves();
+        const choices = [];
+        function consider(data, slot) {
+            if (!data || !validateSaveSchema(data).valid) return;
+            if (!canRecover(data)) return;
+            if (data.version === SAVE_VERSION && (!validStudio(data.state) || data.state.gameStarted === false)) return;
+            choices.push({
+                slot, name: data.name, studioName: data.studioName,
+                gameDate: data.gameDate, date: new Date(data.saveDate),
+                year: data.gameYear, cash: data.cash, filmsProduced: data.stats?.filmsProduced || 0
+            });
+        }
+        for (let slot = 1; slot <= MAX_SAVE_SLOTS; slot++) consider(files['slot_' + slot], slot);
+        for (const [key, slot] of [[AUTO_SAVE_KEY, 'auto'], [IRONMAN_KEY, 'ironman']]) {
+            try { consider(JSON.parse(localStorage.getItem(key)), slot); } catch (_) { /* corrupt or unavailable */ }
+        }
+        choices.sort((a, b) => b.date - a.date);
+        return choices;
+    }
+
+    function getLatestSave() {
+        return getSavedStudios()[0] || null;
+    }
+
+    function loadLatest() {
+        const latest = getLatestSave();
+        if (!latest) return { success: false, message: 'No saved studios found.' };
+        if (latest.slot === 'ironman') return loadIronmanSave();
+        if (latest.slot === 'auto') return loadAutoSave();
+        return loadGame(latest.slot);
+    }
+
     /**
      * Delete save from specific slot
      */
@@ -300,7 +348,11 @@ window.SaveLoadSystem = (function() {
         try {
             localStorage.removeItem(STORAGE_KEY);
             localStorage.removeItem(AUTO_SAVE_KEY);
-            
+            localStorage.removeItem(IRONMAN_KEY);
+            localStorage.removeItem(BACKUP_KEY);
+            localStorage.removeItem(SETTINGS_KEY);
+            lastQuickSaveSlot = 1;
+            ironmanMode = false;
             return {
                 success: true,
                 message: 'All saves cleared'
@@ -330,7 +382,8 @@ window.SaveLoadSystem = (function() {
             return (typeof value === 'function' || value === undefined) ? undefined : value;
         }
         if (value instanceof Date) {
-            return { __type: 'Date', iso: value.toISOString() };
+            // Campaign dates are calendar dates, even after changing time zones.
+            return { __type: 'Date', iso: value.toISOString(), offset: value.getTimezoneOffset() };
         }
 
         seen = seen || new WeakSet();
@@ -361,11 +414,16 @@ window.SaveLoadSystem = (function() {
         if (value === null || typeof value !== 'object') return value;
         if (value instanceof Date) return value; // migrations may emit real Dates
         if (value.__type === 'Date' && typeof value.iso === 'string') {
-            return new Date(value.iso);
+            const instant = new Date(value.iso);
+            if (!Number.isFinite(value.offset)) return instant;
+            const civil = new Date(instant.getTime() - value.offset * 60000);
+            return new Date(civil.getUTCFullYear(), civil.getUTCMonth(), civil.getUTCDate(),
+                civil.getUTCHours(), civil.getUTCMinutes(), civil.getUTCSeconds(), civil.getUTCMilliseconds());
         }
         if (Array.isArray(value)) return value.map(reviveValue);
         const result = {};
         for (const key of Object.keys(value)) {
+            if (key === '__proto__' || key === 'prototype' || key === 'constructor') continue;
             result[key] = reviveValue(value[key]);
         }
         return result;
@@ -393,6 +451,24 @@ window.SaveLoadSystem = (function() {
                 }
                 return script;
             });
+        }
+
+        // A full career can have hundreds of rival productions. Once a
+        // picture is past the following year's ballot it is only consulted
+        // for title reuse. Keep all newer competition and all player films.
+        if (pruned.rivalStudios && !Array.isArray(pruned.rivalStudios)) {
+            pruned.rivalStudios = { ...pruned.rivalStudios };
+            for (const [id, studio] of Object.entries(pruned.rivalStudios)) {
+                if (!Array.isArray(studio?.completedFilms)) continue;
+                const completedFilms = studio.completedFilms.map(film => {
+                    if (film?.releaseDate instanceof Date &&
+                        film.releaseDate.getFullYear() < gameState.gameYear - 1) {
+                        return { title: film.title };
+                    }
+                    return film;
+                });
+                pruned.rivalStudios[id] = { ...studio, completedFilms };
+            }
         }
 
         if (Array.isArray(pruned.events) && pruned.events.length > MAX_SAVED_EVENTS) {
@@ -568,6 +644,7 @@ window.SaveLoadSystem = (function() {
         for (const key of Object.keys(saveData)) {
             if (V2_METADATA_KEYS.indexOf(key) !== -1) continue;
             if (saveData[key] === undefined || saveData[key] === null) continue;
+            if (key === '__proto__' || key === 'prototype' || key === 'constructor') continue;
             state[key] = saveData[key];
         }
 
@@ -624,6 +701,21 @@ window.SaveLoadSystem = (function() {
     /**
      * Restore game state from save data (migrating older versions first)
      */
+    // Used on serialized slots and restored payloads alike. A plausible
+    // header should never let a broken studio displace a good Continue target.
+    function validStudio(state) {
+        const record = row => !!row && typeof row === 'object' && !Array.isArray(row);
+        return record(state) && Number.isInteger(state.gameWeek) && Number.isFinite(state.gameYear) &&
+            Number.isFinite(state.cash) && Number.isFinite(state.monthlyBurn) &&
+            typeof state.studioName === 'string' && record(state.stats) &&
+            Array.isArray(state.events) && SAVE_SCHEMA.arrayFields.every(key => Array.isArray(state[key])) &&
+            ['activeFilms', 'completedFilms', 'availableScripts', 'contractPlayers'].every(key =>
+                state[key].every(record)) &&
+            (!state.finances || (record(state.finances) && ['loans', 'investments', 'transactions',
+                'cashFlowHistory'].every(key => state.finances[key] == null ||
+                    (Array.isArray(state.finances[key]) && state.finances[key].every(record)))));
+    }
+
     function restoreGameState(saveData) {
         const migrated = migrateSaveData(saveData);
         const gameState = reviveValue(migrated.state);
@@ -633,6 +725,9 @@ window.SaveLoadSystem = (function() {
             gameState.currentDate = new Date(migrated.currentDate);
         }
 
+        if (!Number.isFinite(gameState.currentDate.getTime()) || !validStudio(gameState)) {
+            throw new Error('Invalid game state payload. The current studio was left intact.');
+        }
         return gameState;
     }
 
@@ -647,12 +742,13 @@ window.SaveLoadSystem = (function() {
 
         const live = (window.HollywoodMogul && window.HollywoodMogul.getGameState) ?
             window.HollywoodMogul.getGameState() : null;
-        if (!live) return loadedState;
+        if (!live || live === loadedState) return loadedState;
 
         for (const key of Object.keys(live)) {
             delete live[key];
         }
         Object.assign(live, loadedState);
+        window.HollywoodMogul.restoreSession?.();
         return live;
     }
 
@@ -752,6 +848,10 @@ window.SaveLoadSystem = (function() {
      */
     function importSave(file, targetSlot) {
         return new Promise((resolve) => {
+            if (!Number.isInteger(targetSlot) || targetSlot < 1 || targetSlot > MAX_SAVE_SLOTS) {
+                resolve({ success: false, message: 'Choose a numbered slot.' });
+                return;
+            }
             if (!file) {
                 resolve({
                     success: false,
@@ -764,7 +864,14 @@ window.SaveLoadSystem = (function() {
             
             reader.onload = function(e) {
                 try {
-                    const importData = JSON.parse(e.target.result);
+                    const importData = JSON.parse(e.target.result, (key, value) => {
+                        if (['__proto__', 'constructor', 'prototype'].includes(key) ||
+                            (typeof value === 'string' && (/<[!/?a-z]/i.test(value) ||
+                            (/id$/i.test(key) && /['"<>]/.test(value))))) {
+                            throw new Error('Unexpected markup in save data');
+                        }
+                        return value;
+                    });
 
                     // Validate import file structure
                     if (!importData.game || importData.game !== 'Hollywood Mogul') {
@@ -802,9 +909,12 @@ window.SaveLoadSystem = (function() {
                         console.warn('Save import warnings:', validation.warnings);
                     }
 
-                    // Import to specified slot
+                    // Validate the nested state and version before replacing any slot.
+                    restoreGameState(importData.saveData);
                     const saves = getAllSaves();
-                    saves[`slot_${targetSlot}`] = importData.saveData;
+                    const slotKey = 'slot_' + targetSlot;
+                    if (saves[slotKey]) createBackup(slotKey, JSON.stringify(saves[slotKey]));
+                    saves[slotKey] = importData.saveData;
                     const writeResult = safeSetItem(STORAGE_KEY, JSON.stringify(saves));
                     if (!writeResult.success) {
                         resolve({
@@ -958,6 +1068,7 @@ window.SaveLoadSystem = (function() {
      * Load Ironman save
      */
     function loadIronmanSave() {
+        let saveData;
         try {
             const ironmanData = localStorage.getItem(IRONMAN_KEY);
 
@@ -968,15 +1079,15 @@ window.SaveLoadSystem = (function() {
                 };
             }
 
-            const saveData = JSON.parse(ironmanData);
+            saveData = JSON.parse(ironmanData);
 
             // Verify save integrity
-            if (!verifySaveIntegrity(saveData)) {
+            if (canRecover(saveData) && !verifySaveIntegrity(saveData)) {
                 return attemptRecovery(IRONMAN_KEY);
             }
 
             const gameState = restoreGameState(saveData);
-            ironmanMode = true;
+            enableIronmanMode();
 
             return {
                 success: true,
@@ -992,8 +1103,8 @@ window.SaveLoadSystem = (function() {
             };
 
         } catch (error) {
-            console.error('Ironman load failed:', error);
-            return attemptRecovery(IRONMAN_KEY);
+            if (canRecover(saveData)) return attemptRecovery(IRONMAN_KEY);
+            return { success: false, message: error.message };
         }
     }
 
@@ -1067,7 +1178,15 @@ window.SaveLoadSystem = (function() {
             }
 
             const backup = keyBackups[backupIndex];
-            const writeResult = safeSetItem(key, backup.data);
+            const restored = JSON.parse(backup.data);
+            if (!verifySaveIntegrity(restored)) throw new Error('Invalid backup');
+            restoreGameState(restored);
+            // Numbered slots live inside one JSON store. Writing to
+            // "slot_1" created an orphan and left corrupt data in place.
+            const numbered = /^slot_[1-5]$/.test(key);
+            const writeResult = numbered
+                ? safeSetItem(STORAGE_KEY, JSON.stringify({ ...getAllSaves(), [key]: restored }))
+                : safeSetItem(key, backup.data);
             if (!writeResult.success) {
                 return {
                     success: false,
@@ -1302,15 +1421,17 @@ window.SaveLoadSystem = (function() {
     function attemptRecovery(key) {
 
         // Try to restore from backup
-        const backupResult = restoreFromBackup(key, 0);
-
-        if (backupResult.success) {
+        const backups = getBackups()[key] || [];
+        for (let index = 0; index < backups.length; index++) {
+            if (!restoreFromBackup(key, index).success) continue;
             try {
-                const restoredData = localStorage.getItem(key);
-                const saveData = JSON.parse(restoredData);
+                const saveData = JSON.parse(backups[index].data);
 
                 if (verifySaveIntegrity(saveData)) {
                     const gameState = restoreGameState(saveData);
+                    if (key === IRONMAN_KEY) enableIronmanMode();
+                    else if (ironmanMode) disableIronmanMode();
+                    if (/^slot_[1-5]$/.test(key)) setQuickSaveSlot(Number(key.slice(-1)));
 
                     return {
                         success: true,
@@ -1346,19 +1467,14 @@ window.SaveLoadSystem = (function() {
      * Quick save to last used slot
      */
     function quickSave(gameState) {
-        const result = saveGame(lastQuickSaveSlot, gameState, null);
-
-        if (result.success) {
-            showAutoSaveIndicator('Quick Saved');
-        }
-
-        return result;
+        return ironmanMode ? ironmanSave(gameState) : saveGame(lastQuickSaveSlot, gameState, null);
     }
 
     /**
      * Quick load from last saved slot
      */
     function quickLoad() {
+        if (ironmanMode) return loadIronmanSave();
         const result = loadGame(lastQuickSaveSlot);
 
         if (result.success) {
@@ -1379,9 +1495,9 @@ window.SaveLoadSystem = (function() {
      * Set quick save slot
      */
     function setQuickSaveSlot(slotNumber) {
-        if (slotNumber >= 1 && slotNumber <= MAX_SAVE_SLOTS) {
-            lastQuickSaveSlot = slotNumber;
+        if (Number.isInteger(slotNumber) && slotNumber >= 1 && slotNumber <= MAX_SAVE_SLOTS) {
             saveSettings({ lastQuickSaveSlot: slotNumber });
+            lastQuickSaveSlot = slotNumber;
             return true;
         }
         return false;
@@ -1444,11 +1560,8 @@ window.SaveLoadSystem = (function() {
                 indicator.classList.remove('visible');
             }, 2000);
         }
-
-        // Also trigger a notification if available
-        if (window.DashboardUI && window.DashboardUI.showNotification) {
-            window.DashboardUI.showNotification('Game Saved', message, 'success');
-        }
+        const failed = /failed/i.test(message);
+        window.DashboardUI?.showNotification?.(failed ? 'Save failed' : 'Saved', message, failed ? 'error' : 'success');
     }
     
     /**
@@ -1473,10 +1586,14 @@ window.SaveLoadSystem = (function() {
         autoSave,
         loadAutoSave,
         applyLoadedState,
+        restoreGameState,
 
         // Save management
         getAllSaves,
         getSaveSlotInfo,
+        getLatestSave,
+        getSavedStudios,
+        loadLatest,
         deleteSave,
         clearAllSaves,
 

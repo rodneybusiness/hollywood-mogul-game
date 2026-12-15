@@ -1,0 +1,272 @@
+/* Studio stationery, lobby cards and the evening marquee */
+:root{--ink:#132821;--leaf:#123930;--warm:#f6efda;--vellum:#fffaf0;--vermilion:#ae3927;--gilt:#eabc70;--faint:#c9c1a9;--deskfont:"Playfair Display",Georgia,serif}
+html{background:#102824;scroll-padding-bottom:100px}
+body.mogul{background:linear-gradient(105deg,#091d1b,#16372e 54%,#091f1d);font-family:Lato,Arial,sans-serif;color:var(--ink);overflow-x:clip}
+body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #game-navigation::after,.mogul #game-header::before,.mogul #game-header::after,.mogul #time-controls::before,.mogul #time-controls::after,.mogul #financial-dashboard::before,.mogul #financial-dashboard::after{display:none!important}
+.mogul button,.mogul input,.mogul select{font:inherit;cursor:pointer}
+.mogul input{cursor:text}
+.mogul button:focus-visible,.mogul select:focus-visible,.mogul input:focus-visible,.mogul summary:focus-visible{outline:3px solid #d48331;outline-offset:2px}
+.mogul .o-btn,.mogul .o-link,.mogul #main-menu button,.mogul #game-navigation button,.mogul #time-controls button,.mogul .audio-controls button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;text-align:center;line-height:1.15;transition:color .16s,background-color .16s}
+.mogul button:disabled{cursor:default;opacity:.58}
+.mogul .o-btn,.mogul #main-menu button.o-btn,.mogul .greenlight-btn.o-btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;background:var(--vermilion);color:white;border:1px solid #913323;padding:12px 17px;font:700 14px/1.2 Lato,Arial,sans-serif;letter-spacing:.02em;min-height:44px}
+.mogul .o-link{font-weight:700;color:#9d3021;min-height:39px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b3422b77;letter-spacing:.01em;font-size:14px}
+.mogul .o-link:hover{color:var(--ink);text-decoration-color:currentColor}
+.mogul .o-btn:hover:not(:disabled),.mogul .greenlight-btn.o-btn:hover{background:#872915}
+.mogul .o-kicker,.mogul .o-number span,.mogul .o-rule>span,.mogul .o-toolbar label,.mogul .o-sheet label,.mogul .o-wire small{font:700 11px/1.4 Lato,sans-serif;text-transform:uppercase;letter-spacing:.15em;color:#7c3627}
+.mogul .o-red{color:#a92e1b!important}
+
+/* Premiere */
+#main-menu{position:fixed;inset:0;z-index:9000;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;overflow:auto;background:#0a1b19 center center/cover no-repeat;color:var(--warm)}
+#main-menu::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#041716e6 0,#041716bc 24%,#04171640 50%,transparent 71%)}
+#main-menu::after{content:"";position:fixed;inset:17px;box-shadow:0 0 0 1px #ffe9aa77,0 0 0 5px #0b221933,0 0 0 6px #fff1aa40;pointer-events:none}
+#main-menu .gate{width:clamp(362px,37vw,650px);text-align:center;margin:auto auto auto 6vw;padding:44px 0;animation:o-arrive .6s both}
+@keyframes o-arrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+#main-menu .gate .o-kicker{font:600 15px/1.3 Cinzel,Georgia,serif;letter-spacing:.3em;color:var(--gilt)}
+#main-menu h1{font:900 clamp(77px,8.8vw,167px)/1.12 var(--deskfont);color:#ffeac0;letter-spacing:-.045em;text-shadow:0 3px #90562e,0 9px 30px #0008;margin:0 0 20px}
+.gate-dates{display:flex;align-items:center;gap:14px;justify-content:center;font:600 19px Cinzel,serif;letter-spacing:.17em;color:var(--gilt);padding-inline:6%}
+.gate-dates i{font-style:normal;font-size:13px}
+.gate-dates::before,.gate-dates::after{content:"";height:5px;flex:1;border-block:1px solid #efc679aa}
+#main-menu p{font:400 19px/1.42 Lato,sans-serif;max-width:340px;margin:23px auto 32px;color:#fff5dd;text-shadow:0 1px 5px #0009}
+.mogul #main-menu .o-btn,.mogul .o-hero .o-btn{background:#f5c777;color:var(--ink);border:1px solid #ffde96;box-shadow:0 3px 0 #6d381f;letter-spacing:.01em}
+.mogul #main-menu .o-btn{display:flex;width:100%;max-width:322px;min-height:54px;margin:12px auto;text-transform:uppercase;letter-spacing:.16em;font-size:15px;position:relative}
+#main-menu .o-btn span{position:absolute;right:19px;font-size:22px}
+#main-menu #resume-studio{flex-direction:column;gap:3px}
+#main-menu #resume-studio small{font-size:11px;letter-spacing:.08em}
+.mogul #main-menu #resume-studio + .o-btn{background:#101f1dda;color:#ffecc7;box-shadow:none}
+.mogul #main-menu .o-btn:hover,.mogul .o-hero .o-btn:hover,.mogul #main-menu #resume-studio + .o-btn:hover{background:#ffe7b3;color:var(--ink)}
+#main-menu .gate-links{display:flex;align-items:center;justify-content:center;gap:5px}
+.mogul #main-menu .gate-links button,.mogul #main-menu #gate-back{color:#ffefd0;font:700 14px Lato;padding:13px;text-shadow:0 1px 4px #000}
+.mogul #main-menu .gate-links button:hover,.mogul #main-menu #gate-back:hover{text-decoration:underline}
+.gate-mark{position:fixed;right:42px;bottom:36px;font:600 12px Cinzel,serif;letter-spacing:.18em;text-shadow:0 1px 5px black;color:white}
+#gate-notice{max-width:350px;margin:0 auto;font-size:14px;line-height:1.45;text-shadow:0 1px 3px black}
+#main-menu .gate-form{background:#0a211ff5;padding:36px clamp(18px,3vw,46px);border:1px solid #e8be7080;box-shadow:0 16px 72px #0005;max-width:500px}
+.gate-form h2{font:700 37px/1.1 var(--deskfont);letter-spacing:-.03em;margin:8px 0 28px;color:var(--warm)}
+.gate-form label{display:block;text-align:left;font:700 12px/1.5 Lato;text-transform:uppercase;letter-spacing:.12em;color:#f6d087;margin:16px 0 5px}
+.gate-form input,.gate-form select,.o-toolbar select,.o-sheet input{display:block;width:100%;padding:12px;background:#fff9e9;color:#172b26;font:400 17px Lato;border:1px solid #ac9f80;border-radius:1px}
+#career-preview{margin:22px 0;text-align:left}
+#main-menu #career-preview p{margin:8px 0;font-size:16px}
+#career-preview small{color:#ebc589;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+#main-menu .gate-form .o-btn{max-width:none}
+
+/* Top line, navigation and time controls */
+.mogul #game-container{width:100%;padding:0 24px 106px;margin:0 auto;max-width:1340px;display:block;overflow:visible;min-height:100vh;background:none;box-shadow:none}
+.mogul #game-header,.mogul #financial-dashboard,.mogul #game-navigation,.mogul #time-controls{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:16px;background:transparent;border:none;box-shadow:none;inset:auto;margin:0;max-width:none;width:100%;height:auto;transform:none;border-radius:0;padding:0;overflow:visible;z-index:auto;color:var(--warm)}
+.mogul #game-header{padding:21px 0;flex-direction:row;border-bottom:1px solid #ccac7090}
+.mogul .studio-logo{text-align:left;margin:0;min-width:0;flex:1}
+.mogul .studio-logo h1{font:600 clamp(22px,2.1vw,34px)/1.12 Cinzel,serif;letter-spacing:.01em;color:#faebc7;text-shadow:none;margin:0;overflow-wrap:anywhere}
+.mogul .studio-logo .studio-tagline,.mogul #current-era{display:block;color:#e1b671;font:700 11px/1.45 Lato,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;background:none;border:none;margin:6px 0 0;padding:0;text-shadow:none}
+.mogul .game-date{text-align:right;display:block;min-width:0;margin:0}
+.mogul .game-date #current-date{font:700 20px/1.15 var(--deskfont);letter-spacing:.02em;color:var(--warm);text-shadow:none}
+.mogul .audio-controls{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0 0 0 8px;position:relative;inset:auto;flex-direction:row;transform:none}
+.mogul .audio-controls button{padding:10px;font:700 14px Lato;min-height:40px;color:var(--warm);background:#ffffff09}
+.mogul .audio-controls button:hover,.mogul #time-controls button:hover,.mogul #game-navigation button:hover{background:#f3e3b923;color:#fff9df}
+.mogul #audio-settings{background:var(--ink);border:1px solid #bca372;position:absolute;width:min(305px,90vw);padding:17px;right:0;top:100%;z-index:80;box-shadow:0 14px 35px #08181555}
+.mogul #audio-settings .volume-control{display:grid;grid-template-columns:62px 1fr 44px;align-items:center;gap:7px;margin:10px 0}
+.mogul #audio-settings input{width:100%;cursor:pointer;accent-color:var(--gilt)}
+.mogul #game-navigation{gap:0;display:grid;grid-template-columns:repeat(8,1fr);background:#081f1d}
+.mogul #game-navigation button{position:relative;font:700 14px Lato;letter-spacing:.065em;text-transform:uppercase;padding:15px 4px;color:#eddfbf;border:0;border-bottom:3px solid transparent}
+.mogul #game-navigation button::before,.mogul #game-navigation button::after,.mogul #time-controls button::before,.mogul #time-controls button::after,.mogul .o-btn::before,.mogul .o-btn::after{display:none}
+.mogul #game-navigation button.active{background:var(--warm);border-color:var(--vermilion);color:var(--ink)}
+.mogul #financial-dashboard{background:var(--warm);color:#4f5547;padding:17px 2.6%;line-height:1.4;font-size:14px;gap:14px;border-bottom:1px solid var(--faint);text-align:left}
+#financial-dashboard b,.mogul #financial-dashboard .card-value{font:700 17px/1.3 Lato,Arial,sans-serif;color:var(--ink);letter-spacing:0;margin:0 0 0 4px;text-shadow:none;white-space:nowrap}
+#financial-dashboard .office-change{font-size:13px;color:#246148;font-weight:700;text-align:right}
+.mogul #time-controls{position:fixed;inset:auto 0 0;justify-content:center;background:#0a211ffb;border-top:1px solid #d2ad68;box-shadow:0 -6px 18px #0002;z-index:80;gap:8px;padding:10px 24px calc(10px + env(safe-area-inset-bottom))}
+#week-label{margin-right:4vw;font-size:14px;color:#efdbb3;font-weight:700;letter-spacing:.04em}
+.mogul #time-controls button{flex:none;padding:13px 25px;border:1px solid #c9a8687d;min-height:46px;color:var(--warm);font:700 15px Lato;text-transform:none}
+.mogul #time-controls #btn-next{background:#eec177;color:var(--ink);min-width:192px}
+.mogul #time-controls #btn-next:hover{background:#ffe2a3}
+.mogul #game-main{display:block;padding:0;background:var(--warm);color:var(--ink);margin:0;overflow:visible;width:100%;min-height:63vh}
+.mogul #game-main .game-section{margin:0;padding:clamp(16px,2.4vw,34px);background:transparent;border:none;box-shadow:none;animation:none;text-align:left;min-width:0}
+.mogul #game-main .game-section:not(.active){display:none}
+.mogul #game-main .game-section.active{display:block}
+.mogul #game-main #dashboard-section{padding-top:0}
+#scenario-indicator{display:none!important}
+.mogul #notifications{z-index:12500;top:12px;right:12px;max-width:min(350px,93vw);pointer-events:none}
+.o-alert{padding:15px 22px;margin-bottom:6px;background:#0b312c;color:#fff6da;border:1px solid #c19b60;box-shadow:0 7px 24px #0002;font-size:15px}
+.mogul .hidden{display:none!important}
+.mogul #autosave-indicator:not(.show):not(.visible){display:none}
+.mogul #modal-overlay,.mogul .newspaper-modal-overlay,.mogul #game-over-screen{z-index:5000}
+.mogul #modal-overlay{background:#061614cd;padding:min(3vw,20px)}
+.mogul #modal-content{max-width:min(800px,100%);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+.mogul #modal-content:has(.o-sheet){padding:0;border:1px solid #eed198;box-shadow:0 20px 80px #0007;border-radius:0}
+.mogul #modal-content:has(.o-sheet)::before,.mogul #modal-content:has(.o-sheet)::after{display:none}
+.mogul #game-over-screen,.mogul #modal-content,.mogul .newspaper-modal-overlay{color:var(--warm)}
+.mogul .o-sheet{background:var(--warm);padding:clamp(20px,3vw,40px);color:var(--ink);text-align:left}
+.mogul .o-sheet p{color:var(--ink);font:400 16px/1.5 Lato;margin:16px 0}
+.mogul .o-sheet input{margin:8px 0}
+.o-sheet .o-actions{margin-top:18px}
+.mogul #game-main .section-header{margin:0 0 23px;text-align:left;padding:0;border:0;background:transparent}
+.mogul #game-main .section-header h2,.mogul .o-sheet h2,.mogul .o-rule h2{color:var(--ink);font:900 clamp(27px,3vw,42px)/1.13 var(--deskfont);letter-spacing:-.04em;text-shadow:none;margin:0;text-transform:none}
+.mogul #game-main .section-header p{color:#536356;font:400 16px/1.4 Lato;margin:7px 0}
+.mogul .o-hero{position:relative;isolation:isolate;background:#0b322e right 62%/68% auto no-repeat;padding:clamp(19px,2.4vw,34px) clamp(21px,3vw,42px);margin:0 calc(-1 * clamp(16px,2.4vw,34px));color:var(--warm);min-height:210px}
+.mogul .o-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#112f29 0,#112f29 32%,#112f29ee 40%,#0c2421aa 53%,transparent 78%)}
+.mogul .o-hero h2{font:900 clamp(32px,3.4vw,52px)/1.13 var(--deskfont);letter-spacing:-.034em;text-shadow:none;color:#fff2cf;margin:5px 0 9px}
+.mogul .o-hero p{max-width:min(49%,485px);font:400 16px/1.36 Lato;text-wrap:pretty;color:#fff5df;margin-bottom:17px}
+.mogul .o-hero .o-kicker{color:#f2c07b}
+.o-urgent{background:#842815;color:#fff3dc;padding:15px 20px;font-size:16px}
+.mogul .o-urgent .o-link{margin-left:10px;color:white}
+.o-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,1fr);gap:clamp(22px,2.8vw,40px);margin-top:22px}
+.o-layout aside{border-left:1px solid var(--faint);padding-left:clamp(18px,2vw,29px);min-width:0}
+.o-layout aside p,.mogul .o-note,.o-toolbar p,.o-empty{font:400 16px/1.48 Lato;color:#3b4a40}
+.o-layout aside>.o-link{display:block}
+.mogul .o-rule{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 0 10px;margin:20px 0 16px;border-bottom:3px double #746c53}
+.mogul .o-rule:first-child{margin-top:0}
+.mogul .o-rule h3{font:700 clamp(23px,2vw,30px)/1.15 var(--deskfont);letter-spacing:-.025em;color:var(--ink);text-shadow:none;margin:0}
+.o-goals{display:flex;flex-wrap:wrap;gap:7px;color:#385344;margin:14px 0 4px}
+.o-goals span{font-size:13px;font-weight:700;border:1px solid #b5b198;padding:6px}
+.o-wire{list-style:none;margin:0 0 10px}
+.o-wire li{font:400 15px/1.4 Lato;overflow-wrap:anywhere;padding:11px 0;border-bottom:1px solid var(--faint)}
+.o-wire li:first-child{padding-top:0}
+.o-wire small{display:block;margin-bottom:4px}
+.o-covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.55vw,23px)}
+.o-script{display:flex;flex-direction:column;background:var(--vellum);border:1px solid var(--faint);box-shadow:0 3px 0 #4a341017;min-width:0}
+.o-script-body{display:flex;flex-direction:column;flex:1;gap:10px;padding:clamp(13px,1.3vw,20px)}
+.mogul .o-cover{position:relative;display:block;width:100%;border:none;background:#132821;aspect-ratio:1.56;overflow:hidden}
+.o-art{display:block;width:100%;aspect-ratio:1;position:relative;overflow:hidden;background:#123930}
+.o-art::before{content:"";position:absolute;inset:-2%;background-size:100% 100%;filter:hue-rotate(var(--t));transition:transform .25s}
+.o-art[data-poster="0"]::before{background-image:url("../assets/images/posters/poster-0.webp")}
+.o-art[data-poster="1"]::before{background-image:url("../assets/images/posters/poster-1.webp")}
+.o-art[data-poster="2"]::before{background-image:url("../assets/images/posters/poster-2.webp")}
+.o-art[data-poster="3"]::before{background-image:url("../assets/images/posters/poster-3.webp")}
+.o-art[data-poster="4"]::before{background-image:url("../assets/images/posters/poster-4.webp")}
+.o-art[data-poster="5"]::before{background-image:url("../assets/images/posters/poster-5.webp")}
+.o-art[data-poster="6"]::before{background-image:url("../assets/images/posters/poster-6.webp")}
+.o-art[data-poster="7"]::before{background-image:url("../assets/images/posters/poster-7.webp")}
+.o-art[data-poster="8"]::before{background-image:url("../assets/images/posters/poster-8.webp")}
+.o-art[data-poster="9"]::before{background-image:url("../assets/images/posters/poster-9.webp")}
+.o-art[data-poster="10"]::before{background-image:url("../assets/images/posters/poster-10.webp")}
+.o-art[data-poster="11"]::before{background-image:url("../assets/images/posters/poster-11.webp")}
+.o-art[data-poster="12"]::before{background-image:url("../assets/images/posters/poster-12.webp")}
+.o-art[data-poster="13"]::before{background-image:url("../assets/images/posters/poster-13.webp")}
+.o-art[data-poster="14"]::before{background-image:url("../assets/images/posters/poster-14.webp")}
+.o-art[data-poster="15"]::before{background-image:url("../assets/images/posters/poster-15.webp")}
+.o-art[data-poster="16"]::before{background-image:url("../assets/images/posters/poster-16.webp")}
+.o-art[data-poster="17"]::before{background-image:url("../assets/images/posters/poster-17.webp")}
+.o-cover .o-art{position:absolute;inset:-13% 0 auto}
+.o-cover:hover .o-art::before{transform:scale(1.045)}
+.o-cover>span:last-child{position:absolute;bottom:0;left:0;padding:6px 12px;font:700 11px Lato;letter-spacing:.14em;color:#fff8de;background:#14342ef5;text-transform:uppercase}
+.mogul .o-script h4,.mogul .o-film h4,.mogul .o-loan h4,.mogul .o-building h4{font:700 clamp(20px,1.7vw,26px)/1.13 var(--deskfont);letter-spacing:-.027em;text-shadow:none;color:var(--ink);margin:0}
+.o-script p,.o-film p,.o-building p{font:400 15px/1.43 Lato;color:#384239}
+.o-script p{margin-bottom:5px}
+.o-script .o-terms{margin-top:auto;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--faint);padding-top:10px}
+.o-terms b{font-size:17px}
+.o-terms span,.o-script .o-extra{font:400 14px/1.4 Lato;color:#565948}
+.o-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.o-script .o-btn{flex:1;padding-inline:7px}
+.o-toolbar{display:flex;align-items:flex-end;gap:18px;margin:16px 0 25px}
+.o-toolbar label{min-width:164px}
+.o-toolbar select{margin-top:5px;text-transform:none;font-size:16px}
+.o-toolbar p{max-width:500px;margin:auto 0 0 auto;font-size:15px}
+.o-film{background:var(--vellum);border:1px solid var(--faint);padding:15px;display:grid;grid-template-columns:100px minmax(0,1fr) auto;align-items:center;gap:18px;margin-bottom:10px}
+.o-film h4{padding:5px 0}
+.o-film .o-payoff{text-align:right}
+.o-film progress{width:100%;height:8px;accent-color:#226351}
+.o-film summary{cursor:pointer;color:var(--vermilion);font:700 14px/1.4 Lato;margin-top:8px}
+.o-library{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;align-items:start}
+.o-library .o-film{grid-template-columns:80px 1fr auto}
+.o-library .o-film h4{font-size:22px}
+.o-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0;gap:12px}
+.o-number strong{display:block;font:700 clamp(18px,1.8vw,25px)/1.3 var(--deskfont);letter-spacing:-.02em}
+.o-note{padding-bottom:18px}
+.o-entry{display:grid;align-items:baseline;grid-template-columns:100px minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--faint)}
+.o-entry small{color:#626554}
+.o-loan{border-top:1px solid var(--faint);padding-top:12px;margin-top:10px}
+.mogul .o-loan h4{font-size:19px;margin-bottom:6px}
+.mogul .o-building{background:var(--vellum);border:1px solid var(--faint);padding:19px;display:flex;gap:12px;flex-direction:column;justify-content:space-between}
+.o-building .o-extra{color:var(--vermilion);font-weight:700}
+@media(max-width:1030px){
+  .o-layout{grid-template-columns:minmax(0,1fr)}.o-layout aside{border-left:0;padding-left:0}
+  .o-library{grid-template-columns:1fr}
+  .mogul #game-container{padding-inline:14px}
+  .mogul #game-header{gap:10px}
+  .mogul #game-navigation button{font-size:12px}
+  .mogul #financial-dashboard .office-change{display:none}
+  #main-menu .gate{margin-left:5vw}
+  .mogul #financial-dashboard b{display:block;margin:0}
+  .mogul .o-toolbar{flex-wrap:wrap;gap:10px}
+  .o-toolbar p{max-width:100%;margin-left:0}
+}
+@media(max-width:740px){
+  .mogul #game-container{padding:0 0 90px}
+  .mogul #game-header{flex-wrap:wrap;padding:14px 16px 8px}
+  .mogul .studio-logo h1{font-size:21px}
+  .mogul .studio-logo .studio-tagline,.mogul #current-era{font-size:10px;letter-spacing:.1em}
+  .mogul .game-date #current-date{font-size:17px}
+  .mogul .audio-controls{margin:0;width:100%;justify-content:stretch;gap:3px}
+  .mogul .audio-controls button{flex:1;padding:6px 3px;min-height:37px}
+  .mogul #game-navigation{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mogul #game-navigation button{padding:11px 0;font-size:12px}
+  .mogul #financial-dashboard{gap:6px;padding:11px 13px;font-size:11px}
+  .mogul #financial-dashboard b,.mogul #financial-dashboard .card-value{font-size:clamp(12px,3.45vw,16px);margin:0}
+  .mogul #time-controls{gap:6px;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+  .mogul #time-controls button,.mogul #time-controls #btn-next{flex:1;padding:12px 5px;font-size:14px;min-width:0;white-space:nowrap}
+  .mogul #time-controls #btn-next{flex:1.65}
+  #week-label{display:none}
+  .mogul .o-hero{background-size:cover;background-position:68% 58%;padding:20px 16px}
+  .mogul .o-hero::before{background:linear-gradient(90deg,#0c2421f5,#0c2421bf 47%,#0c242141)}
+  .mogul .o-hero p{max-width:78%;font-size:15px;text-shadow:0 1px 3px #0009}
+  .mogul .o-hero h2{font-size:32px}
+  .o-summary{grid-template-columns:repeat(2,1fr)}
+  .o-covers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .o-toolbar label{flex:1;min-width:120px}
+  .o-film,.o-library .o-film{grid-template-columns:72px minmax(0,1fr);gap:12px}
+  .o-film .o-payoff{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .o-entry{grid-template-columns:1fr auto;font-size:14px}
+  .o-entry small{grid-column:1/-1}
+  #main-menu{background-position:75% 50%;align-items:flex-end}
+  #main-menu::before{background:linear-gradient(0deg,#041715 1%,#041715fa 20%,#041715b8 53%,#04171515 78%)}
+  #main-menu .gate{margin:auto auto 0;width:calc(100% - 46px);max-width:410px;padding:22px 0 34px}
+  #main-menu .gate-form{margin:auto;padding:24px 18px}
+  #main-menu h1{font-size:clamp(60px,16vw,90px);margin:4px 0 12px}
+  #main-menu .gate .o-kicker{font-size:12px}
+  #main-menu p{font-size:17px;margin:15px auto 20px;max-width:285px}
+  .gate-mark{display:none}
+  #main-menu::after{inset:11px}
+  .mogul #main-menu .gate-links button{font-size:13px;padding:11px}
+}
+@media(max-width:540px){
+  .o-covers{grid-template-columns:minmax(0,1fr)}
+  .o-cover{max-height:180px}
+  .mogul .o-rule h3{font-size:22px}
+  .mogul .o-rule>span{letter-spacing:.05em}
+  .mogul #financial-dashboard{overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.mogul #game-main .game-section.active{opacity:1;transform:none}
+.mogul #game-header .studio-logo h1,.mogul .game-date,.mogul #current-date{animation:none;filter:none;box-shadow:none}
+.mogul #game-header .studio-logo h1::after,.mogul #modal-content::after,.mogul #modal-content::before,.mogul #modal-overlay::before,.mogul #modal-overlay::after{content:none}
+.mogul .game-date{padding:0;border:0;background:none}
+.mogul #time-controls{flex-direction:row}
+.mogul #main-menu button.o-btn{min-height:52px;letter-spacing:.14em;background:#f5c777;color:var(--ink);border-color:#ffde96}
+.mogul #main-menu button.o-btn:hover{background:#ffe5af}
+.mogul #game-header,.mogul #game-main,.mogul #game-navigation{animation:none;opacity:1}
+.mogul #game-main{padding-bottom:1px}
+.mogul #game-header .studio-logo{text-align:left}
+.mogul #studio-management.studio-grid{display:block;color:var(--ink);margin:0;padding:0}
+.mogul .o-sheet .o-entry{font:400 15px Lato}
+.mogul .o-rule h2,.mogul .o-rule h3{overflow-wrap:anywhere}
+
+/* The closing credits must remain reachable on short and narrow screens. */
+.mogul #game-over-screen{background:#0d2c26;overflow-y:auto;align-items:flex-start;overscroll-behavior:contain}
+.mogul #game-over-screen::before{display:none}
+.mogul #game-over-screen .game-over-content{max-width:680px;width:calc(100% - 34px);margin:auto;padding:clamp(20px,4vw,56px) 0;overflow-wrap:anywhere;animation:none}
+.mogul #game-over-title{font:900 clamp(31px,4vw,50px)/1.2 var(--deskfont);letter-spacing:.025em;color:var(--gilt);text-shadow:none;margin-bottom:18px;animation:none}
+.mogul #final-stats,.mogul #game-over-message{font:400 16px/1.55 Lato,Arial,sans-serif;animation:none;color:var(--warm)}
+.mogul #final-stats .epilogue-reel{color:#f6dca8!important;font:italic 20px/1.5 Georgia,serif!important}
+.mogul #final-stats h3{font:700 25px/1.3 var(--deskfont);padding:14px 0;color:var(--gilt);border-block:1px solid #eabc7070;margin-bottom:15px}
+.mogul #final-stats p{margin:5px 0}
+.mogul #game-over-screen .o-actions{justify-content:center;gap:24px;margin-top:23px}
+.mogul #game-over-screen .o-link{color:var(--warm);text-decoration-color:#eabc7070}
+.mogul button:focus-visible{outline:3px solid #d48331;outline-offset:2px}
+
+
+#main-menu,.mogul .o-hero{background-image:url('../assets/images/palace.png')}
+.mogul .o-script .o-letter{font:italic 16px/1.45 Georgia,serif;margin-block:8px;border-left:2px solid #bd9559;padding-left:10px;color:#79422c}
+.gate-seed{text-align:left;font:400 15px/1.42 Lato;margin:0 0 18px}
+.gate-seed summary{color:#f6d087;cursor:pointer;padding:4px 0}
+#main-menu .gate-seed p{text-align:left;font:400 14px/1.45 Lato;margin:8px 0}
+#package-sheet [hidden]{display:none!important}
+.mogul #main-menu #gate-preview{display:block;margin:8px auto 4px;padding:11px 5px;min-height:44px;color:#ffdf9a;font:700 16px Lato;text-shadow:0 1px 4px #000}
+.mogul #main-menu #gate-preview:hover{text-decoration:underline;text-underline-offset:4px}
+.mogul #main-menu #gate-preview span{margin-left:5px}

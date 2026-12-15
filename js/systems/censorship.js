@@ -204,7 +204,11 @@ window.CensorshipSystem = (function() {
 
         // Genre-specific risks
         if (script.genre === 'noir' || script.genre === 'crime') {
-            if (Math.random() < 0.35 && !violations.some(v => v.type === 'crime')) {
+            // Revisiting the package must never re-roll a censor's objection.
+            const scrutiny = window.GameRNG
+                ? window.GameRNG.forKey(gameState.runSeed, 'crime:' + script.title + ':' + script.description)
+                : Math.random();
+            if (scrutiny < 0.35 && !violations.some(v => v.type === 'crime')) {
                 violations.push({
                     type: 'crime',
                     severity: isWeak ? 'low' : 'medium',
@@ -350,7 +354,7 @@ window.CensorshipSystem = (function() {
                 violationsHTML += '<li class="violation ' + violation.severity + '">' +
                     '<strong>' + icon + ' ' + violation.type.toUpperCase() + ':</strong> ' +
                     violation.description + '<br>' +
-                    '<em>Penalty: -' + violation.penalty.quality + ' quality, +$' +
+                    '<em>Penalty: ' + violation.penalty.quality + ' quality, +$' +
                     violation.penalty.budget.toLocaleString() + ', +' + violation.penalty.weeks + ' weeks</em>' +
                     '</li>';
             }
@@ -501,14 +505,19 @@ window.CensorshipSystem = (function() {
             totalWeeksPenalty += violations[i].penalty.weeks;
         }
 
-        film.quality = Math.max(0, (film.quality || 50) - totalQualityPenalty);
-        film.budgetSpent = (film.budgetSpent || 0) + totalBudgetPenalty;
-        film.weeksRemaining = (film.weeksRemaining || 12) + totalWeeksPenalty;
+        if (film.pcaCensored) return film;
+        film.currentQuality = Math.max(0, (film.currentQuality ?? film.scriptQuality ?? 50) + totalQualityPenalty);
+        film.quality = film.currentQuality;
+        film.delayWeeks = (film.delayWeeks || 0) + totalWeeksPenalty;
 
         film.pcaCensored = true;
         film.pcaViolations = violations.length;
 
-        window.HollywoodMogul.spendCash(totalBudgetPenalty);
+        if (window.ProductionSystem?.chargeExtra) {
+            window.ProductionSystem.chargeExtra(film, totalBudgetPenalty, 'Code revisions', window.HollywoodMogul.getGameState());
+        } else {
+            window.HollywoodMogul.spendCash(totalBudgetPenalty);
+        }
         return film;
     }
 

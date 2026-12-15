@@ -8,22 +8,6 @@ window.KeyboardShortcuts = (function() {
 
     var isInitialized = false;
 
-    /**
-     * Initialize keyboard shortcuts
-     */
-    // Space = advance one week (ROADMAP P5.9) - the single most common
-    // action gets the biggest key. Ignored while typing or in a modal.
-    document.addEventListener('keydown', function (e) {
-        if (e.code !== 'Space') return;
-        const tag = (e.target && e.target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-        const overlay = document.getElementById('modal-overlay');
-        if (overlay && !overlay.classList.contains('hidden')) return;
-        if (document.getElementById('main-menu')) return;
-        e.preventDefault();
-        if (window.HollywoodMogul) window.HollywoodMogul.advanceTime('week');
-    });
-
     function init() {
         if (isInitialized) return;
         document.addEventListener('keydown', handleKeyDown);
@@ -42,13 +26,27 @@ window.KeyboardShortcuts = (function() {
      * Handle keydown events
      */
     function handleKeyDown(event) {
-        // Don't trigger shortcuts when typing in input fields
-        if (event.target.tagName === 'INPUT' ||
-            event.target.tagName === 'TEXTAREA' ||
-            event.target.isContentEditable) {
+        if (event.defaultPrevented || document.querySelector('dialog[open]')) return;
+        if (event.key === 'Escape') {
+            if (document.querySelector('#save-load-modal:not(.hidden)')) {
+                window.SaveLoadUI?.closeSaveModal();
+                event.preventDefault();
+            } else if (document.querySelector('#main-menu form')) {
+                window.MainMenu.show();
+            }
             return;
         }
-
+        if (event.target.closest?.('select,input,textarea,[contenteditable=true]') ||
+            document.querySelector('#main-menu,.modal-overlay:not(.hidden),#game-over-screen:not(.hidden)')) return;
+        if (event.code === 'Space' && !event.target.closest?.('button,a') && !event.repeat) {
+            event.preventDefault();
+            window.HollywoodMogul.advanceTime('week');
+            return;
+        }
+        if (event.key === '?' && !event.repeat) {
+            window.DashboardUI.showGuide();
+            return;
+        }
         // Ctrl+S: Quick Save
         if (event.ctrlKey && event.key === 's') {
             event.preventDefault();
@@ -81,18 +79,6 @@ window.KeyboardShortcuts = (function() {
             return;
         }
 
-        // ESC: Close modals
-        if (event.key === 'Escape') {
-            if (window.SaveLoadUI) {
-                window.SaveLoadUI.closeSaveModal();
-            }
-            // Also close other modals if needed
-            const modals = document.querySelectorAll('.modal-overlay:not(.hidden)');
-            modals.forEach(modal => {
-                modal.classList.add('hidden');
-            });
-            return;
-        }
     }
 
     /**

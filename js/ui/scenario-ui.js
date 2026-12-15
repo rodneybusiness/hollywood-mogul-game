@@ -64,149 +64,39 @@ window.ScenarioUI = (function() {
      * Show detailed scenario progress modal
      */
     function showScenarioProgress() {
-        const gameState = window.HollywoodMogul.getGameState();
-
-        if (!gameState.scenario) {
-            return;
+        const state = window.HollywoodMogul.getGameState();
+        const progress = window.ScenarioSystem.getVictoryProgress(state);
+        if (!progress) return;
+        const scenario = state.scenario;
+        const labels = {
+            cash: 'Cash on hand', reputation: 'Reputation', films: 'Completed pictures',
+            debtFree: 'Estate debt remaining', integrityScore: 'Integrity', oscarWins: 'Studio Oscars',
+            directorFilms: 'Directed by Orson Wexler', patrioticFilms: 'War pictures', peacetime: 'Year'
+        };
+        const panel = document.createElement('section');
+        panel.className = 'career-slip';
+        function line(tag, value) {
+            const node = document.createElement(tag);
+            node.textContent = value;
+            panel.appendChild(node);
+            return node;
         }
-
-        const scenario = gameState.scenario;
-        const progress = window.ScenarioSystem.getVictoryProgress(gameState);
-        const difficultyClass = window.ScenarioSystem.getDifficultyClass(scenario.difficulty);
-        const difficultyText = window.ScenarioSystem.getDifficultyDisplay(scenario.difficulty);
-
-        let html = `
-            <div class="scenario-progress-modal">
-                <div class="details-header">
-                    <h2>${scenario.name}</h2>
-                    <span class="difficulty-badge ${difficultyClass}">${difficultyText}</span>
-                </div>
-
-                <div class="scenario-objective">
-                    <p><strong>Objective:</strong> ${scenario.victoryConditions.description}</p>
-                </div>
-
-                <div class="victory-progress-panel">
-                    <h3>VICTORY PROGRESS</h3>
-                    <div class="victory-criteria">
-        `;
-
-        // Show progress for each criterion
-        if (progress) {
-            if (progress.cash && progress.cash.required > 0) {
-                html += `
-                    <div class="criterion ${progress.cash.met ? 'met' : ''}">
-                        <div class="criterion-label">Cash</div>
-                        <div class="criterion-progress">
-                            $${progress.cash.current.toLocaleString()} / $${progress.cash.required.toLocaleString()}
-                        </div>
-                        <div class="criterion-status">
-                            ${progress.cash.met ? 'Complete' : 'In Progress'}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (progress.reputation && progress.reputation.required > 0) {
-                html += `
-                    <div class="criterion ${progress.reputation.met ? 'met' : ''}">
-                        <div class="criterion-label">Reputation</div>
-                        <div class="criterion-progress">
-                            ${progress.reputation.current} / ${progress.reputation.required}
-                        </div>
-                        <div class="criterion-status">
-                            ${progress.reputation.met ? 'Complete' : 'In Progress'}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (progress.films && progress.films.required > 0) {
-                html += `
-                    <div class="criterion ${progress.films.met ? 'met' : ''}">
-                        <div class="criterion-label">Films Produced</div>
-                        <div class="criterion-progress">
-                            ${progress.films.current} / ${progress.films.required}
-                        </div>
-                        <div class="criterion-status">
-                            ${progress.films.met ? 'Complete' : 'In Progress'}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (progress.debtFree && scenario.victoryConditions.debtFree) {
-                html += `
-                    <div class="criterion ${progress.debtFree.met ? 'met' : ''}">
-                        <div class="criterion-label">Debt Status</div>
-                        <div class="criterion-progress">
-                            $${progress.debtFree.current.toLocaleString()}
-                        </div>
-                        <div class="criterion-status">
-                            ${progress.debtFree.met ? 'Debt Free!' : 'Debt Remaining'}
-                        </div>
-                    </div>
-                `;
-            }
-
-            // Check for scenario-specific criteria
-            if (scenario.victoryConditions.oscarWins) {
-                const oscarsWon = gameState.stats.oscarsWon || 0;
-                const oscarsMet = oscarsWon >= scenario.victoryConditions.oscarWins;
-                html += `
-                    <div class="criterion ${oscarsMet ? 'met' : ''}">
-                        <div class="criterion-label">Oscar Wins</div>
-                        <div class="criterion-progress">
-                            ${oscarsWon} / ${scenario.victoryConditions.oscarWins}
-                        </div>
-                        <div class="criterion-status">
-                            ${oscarsMet ? 'Complete' : 'In Progress'}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (scenario.victoryConditions.integrityScore) {
-                const integrity = gameState.integrityScore || 0;
-                const integrityMet = integrity >= scenario.victoryConditions.integrityScore;
-                html += `
-                    <div class="criterion ${integrityMet ? 'met' : ''}">
-                        <div class="criterion-label">Integrity Score</div>
-                        <div class="criterion-progress">
-                            ${integrity} / ${scenario.victoryConditions.integrityScore}
-                        </div>
-                        <div class="criterion-status">
-                            ${integrityMet ? 'Complete' : 'In Progress'}
-                        </div>
-                    </div>
-                `;
-            }
+        line('small', state.scenarioVictoryAchieved ? 'Assignment completed' : 'Studio assignment');
+        line('h2', scenario.name);
+        line('p', scenario.victoryConditions.description);
+        for (const [key, row] of Object.entries(progress)) {
+            if (!scenario.victoryConditions[key]) continue;
+            const format = n => key === 'peacetime' ? String(n) :
+                (key === 'cash' || key === 'debtFree' ? '$' : '') + Math.round(n).toLocaleString();
+            const metric = line('div', labels[key]);
+            const value = document.createElement('b');
+            value.textContent = (row.met ? '✓ ' : '') + format(row.current) +
+                (key === 'debtFree' ? '' : ' / ' + format(row.required));
+            metric.append(value);
         }
-
-        html += `
-                    </div>
-                </div>
-
-                ${scenario.specialRules && scenario.specialRules.length > 0 ? `
-                <div class="special-rules">
-                    <h3>Special Rules</h3>
-                    <ul>
-                        ${scenario.specialRules.map(rule => `<li>${rule}</li>`).join('')}
-                    </ul>
-                </div>
-                ` : ''}
-
-                <div class="details-actions">
-                    <button class="action-btn primary" onclick="HollywoodMogul.closeModal()">
-                        CONTINUE PLAYING
-                    </button>
-                </div>
-            </div>
-        `;
-
-        if (window.HollywoodMogul && window.HollywoodMogul.showModal) {
-            window.HollywoodMogul.showModal(html);
-        }
+        for (const rule of scenario.specialRules || []) line('p', rule);
+        line('button', 'Back to the studio').onclick = () => window.HollywoodMogul.closeModal();
+        window.HollywoodMogul.showModal(panel);
     }
 
     /**
@@ -248,71 +138,12 @@ window.ScenarioUI = (function() {
             });
         }
 
-        // Show victory modal
-        setTimeout(() => {
-            showVictoryModal();
-        }, 1000);
-    }
-
-    /**
-     * Show scenario victory modal
-     */
-    function showVictoryModal() {
-        const gameState = window.HollywoodMogul.getGameState();
-
-        if (!gameState.scenario) {
-            return;
-        }
-
-        const scenario = gameState.scenario;
-        const difficultyClass = window.ScenarioSystem.getDifficultyClass(scenario.difficulty);
-        const difficultyText = window.ScenarioSystem.getDifficultyDisplay(scenario.difficulty);
-
-        let html = `
-            <div class="scenario-victory-modal">
-                <h1 style="font-family: var(--font-accent); color: var(--secondary-gold); text-align: center; font-size: 3rem; margin-bottom: 1rem;">
-                    VICTORY!
-                </h1>
-
-                <div class="victory-content" style="text-align: center;">
-                    <h2 style="color: var(--ivory); margin-bottom: 1rem;">
-                        You have completed the <span style="color: var(--secondary-gold);">${scenario.name}</span> scenario!
-                    </h2>
-
-                    <div style="margin: 2rem 0;">
-                        <span class="difficulty-badge ${difficultyClass}" style="font-size: 1.2rem; padding: 0.5rem 1.5rem;">
-                            ${difficultyText} DIFFICULTY
-                        </span>
-                    </div>
-
-                    <div class="final-stats" style="margin: 2rem 0; padding: 2rem; background: rgba(0,0,0,0.3); border-radius: 8px;">
-                        <h3 style="color: var(--secondary-gold); margin-bottom: 1rem;">Final Statistics</h3>
-                        <p>Cash: $${gameState.cash.toLocaleString()}</p>
-                        <p>Reputation: ${gameState.reputation}/100</p>
-                        <p>Films Produced: ${gameState.stats.filmsProduced}</p>
-                        <p>Oscars Won: ${gameState.stats.oscarsWon}</p>
-                        <p>Years Survived: ${gameState.stats.yearsSurvived.toFixed(1)}</p>
-                    </div>
-
-                    <p style="font-style: italic; color: rgba(255,255,240,0.8); margin: 2rem 0;">
-                        You can continue playing to reach 2010 or start a new scenario.
-                    </p>
-
-                    <div class="details-actions" style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
-                        <button class="action-btn primary" onclick="HollywoodMogul.closeModal()">
-                            CONTINUE PLAYING
-                        </button>
-                        <button class="action-btn secondary" onclick="ScenarioSystem.showScenarioSelection()">
-                            NEW SCENARIO
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        if (window.HollywoodMogul && window.HollywoodMogul.showModal) {
-            window.HollywoodMogul.showModal(html);
-        }
+        // Keep time-sensitive decisions on top. The desk and the
+        // assignment page both retain the completed objective.
+        window.HollywoodMogul?.addEvent?.({
+            type: 'achievement', title: 'Studio assignment completed',
+            message: gameState.scenario.name + ' • Your studio can continue through 1949.'
+        });
     }
 
     /**

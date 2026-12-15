@@ -265,7 +265,7 @@ window.TalentRoster = (function() {
             oscarPotential: 8,
             scandalRisk: 35, // Highest scandal risk!
             chemistry: 88,
-            pairings: ['gloria_marlowe', 'maureen_ohara'],
+            pairings: ['gloria_marlowe', 'maeve_kildare'],
             rivalries: ['ronald_reagan'],
             quirks: ['statutory rape trial 1942', 'heavy drinker', 'drug user', 'womanizer'],
             description: 'The ultimate swashbuckler whose off-screen life was as wild as his films. Lockridge\'s athletic grace and devil-may-care charm made him perfect for adventure films, but scandals and substance abuse plagued his career.'
@@ -597,7 +597,7 @@ window.TalentRoster = (function() {
             oscarPotential: 12,
             scandalRisk: 10,
             chemistry: 78,
-            pairings: ['maureen_ohara', 'marjorie_kingsford'],
+            pairings: ['maeve_kildare', 'marjorie_kingsford'],
             rivalries: [],
             quirks: ['born Marion Morrison', 'walked like a cowboy', 'conservative politics'],
             description: 'B-western star becoming an A-list icon. Wayne\'s breakthrough in Stagecoach (1939) made him the definitive western hero. His distinctive walk and masculine authority embodied American frontier values.'
@@ -845,8 +845,8 @@ window.TalentRoster = (function() {
         },
 
         maureen_ohara: {
-            id: 'maureen_ohara',
-            name: "Maureen O'Hara",
+            id: 'maeve_kildare',
+            name: 'Maeve Kildare',
             gender: 'female',
             starPower: 77,
             weeklyRate: 2600,
@@ -861,7 +861,7 @@ window.TalentRoster = (function() {
             pairings: ['howard_lockridge', 'bernard_draper', 'theodore_ashford'],
             rivalries: [],
             quirks: ['Irish temper', 'did own stunts', 'red-haired beauty'],
-            description: 'Fiery Irish redhead perfect for Technicolor adventures. O\'Hara\'s spirited independence and athletic grace made her the ideal partner for swashbucklers. She could ride, fence, and hold her own with any leading man.'
+            description: 'Fiery Irish redhead perfect for Technicolor adventures. Kildare\'s spirited independence and athletic grace made her the ideal partner for swashbucklers. She could ride, fence, and hold her own with any leading man.'
         },
 
         // ========================================================================
@@ -3357,70 +3357,39 @@ window.TalentRoster = (function() {
      * ============================================================================
      */
 
+    // The legacy database keys predate fictionalization. Roster cards, saves
+    // and pairings use the fictional ID. Never rely on a property inherited
+    // from Object.prototype as a valid performer.
+    const actorsById = new Map(Object.values(ACTORS).map(t => [t.id, t]));
+    const directorsById = new Map(Object.values(DIRECTORS).map(t => [t.id, t]));
+
+    function onBooks(talent, year, gameState) {
+        let debut = talent.availableFrom;
+        if (gameState.runSeed && window.GameRNG && (talent.starPower || talent.talent) < 88) {
+            debut += window.GameRNG.intInRange(gameState.runSeed, 'debut:' + talent.name, -2, 2);
+        }
+        if (year < debut || year > talent.availableTo) return false;
+        if (talent.draftRisk && (gameState.warActive || gameState.wartime) && year >= 1942 && year <= 1945) return false;
+        return !(talent.huacRisk && gameState.blacklistActive);
+    }
+
     /**
      * Get available actors for a given year
      */
-    function getAvailableActors(year, gameState) {
-        const available = [];
-
-        for (const actorId in ACTORS) {
-            const actor = ACTORS[actorId];
-
-            // Check availability window
-            if (year < actor.availableFrom || year > actor.availableTo) {
-                continue;
-            }
-
-            // Check if drafted (1942-1945 for draft-risk actors)
-            if (actor.draftRisk && gameState.warActive && year >= 1942 && year <= 1945) {
-                continue;
-            }
-
-            available.push(actor);
-        }
-
-        return available;
+    function getAvailableActors(year, gameState = {}) {
+        return Array.from(actorsById.values()).filter(t => onBooks(t, year, gameState));
     }
 
-    /**
-     * Get available directors for a given year
-     */
-    function getAvailableDirectors(year, gameState) {
-        const available = [];
-
-        for (const directorId in DIRECTORS) {
-            const director = DIRECTORS[directorId];
-
-            // Check availability window
-            if (year < director.availableFrom || year > director.availableTo) {
-                continue;
-            }
-
-            // Check if drafted (1942-1945 for draft-risk directors)
-            if (director.draftRisk && gameState.warActive && year >= 1942 && year <= 1945) {
-                continue;
-            }
-
-            // Check HUAC blacklist (late 1940s)
-            if (director.huacRisk && gameState.blacklistActive) {
-                continue;
-            }
-
-            available.push(director);
-        }
-
-        return available;
+    function getAvailableDirectors(year, gameState = {}) {
+        return Array.from(directorsById.values()).filter(t => onBooks(t, year, gameState));
     }
 
-    /**
-     * Get talent by ID
-     */
     function getActorById(id) {
-        return ACTORS[id] || null;
+        return actorsById.get(id) || (Object.hasOwn(ACTORS, id) ? ACTORS[id] : null);
     }
 
     function getDirectorById(id) {
-        return DIRECTORS[id] || null;
+        return directorsById.get(id) || (Object.hasOwn(DIRECTORS, id) ? DIRECTORS[id] : null);
     }
 
     /**
@@ -3430,7 +3399,7 @@ window.TalentRoster = (function() {
         let totalCost = 0;
 
         for (const actorId of actors) {
-            const actor = ACTORS[actorId];
+            const actor = getActorById(actorId);
             if (actor) {
                 totalCost += actor.weeklyRate * productionWeeks;
             }
@@ -3443,7 +3412,7 @@ window.TalentRoster = (function() {
      * Calculate director cost
      */
     function calculateDirectorCost(directorId, productionWeeks) {
-        const director = DIRECTORS[directorId];
+        const director = getDirectorById(directorId);
         if (!director) return 0;
 
         return director.weeklyRate * productionWeeks;
@@ -3456,7 +3425,7 @@ window.TalentRoster = (function() {
         let qualityBonus = 0;
 
         // Director contribution (60% of talent impact)
-        const director = DIRECTORS[directorId];
+        const director = getDirectorById(directorId);
         if (director) {
             qualityBonus += (director.talent / 100) * 0.6 * 100;
         }
@@ -3465,7 +3434,7 @@ window.TalentRoster = (function() {
         if (actorIds && actorIds.length > 0) {
             let actorTotalPower = 0;
             for (const actorId of actorIds) {
-                const actor = ACTORS[actorId];
+                const actor = getActorById(actorId);
                 if (actor) {
                     actorTotalPower += actor.starPower;
                 }
@@ -3485,7 +3454,7 @@ window.TalentRoster = (function() {
 
         let totalStarPower = 0;
         for (const actorId of actorIds) {
-            const actor = ACTORS[actorId];
+            const actor = getActorById(actorId);
             if (actor) {
                 totalStarPower += actor.starPower;
             }
@@ -3499,7 +3468,7 @@ window.TalentRoster = (function() {
      * Check for actor chemistry bonuses
      */
     function checkChemistry(actor1Id, actor2Id) {
-        const actor1 = ACTORS[actor1Id];
+        const actor1 = getActorById(actor1Id);
         if (!actor1 || !actor1.pairings) return false;
 
         return actor1.pairings.includes(actor2Id);
@@ -3509,7 +3478,7 @@ window.TalentRoster = (function() {
      * Check for actor rivalries (negative chemistry)
      */
     function checkRivalry(actor1Id, actor2Id) {
-        const actor1 = ACTORS[actor1Id];
+        const actor1 = getActorById(actor1Id);
         if (!actor1 || !actor1.rivalries) return false;
 
         return actor1.rivalries.includes(actor2Id);

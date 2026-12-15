@@ -179,6 +179,23 @@ window.TechnologySystem = (function() {
     /**
      * Purchase a technology
      */
+    function price(tech,gameState) {
+        // Afford check (scale cost by era inflation)
+        var scaledCost = tech.cost;
+        if (window.GameConstants && window.GameConstants.getEraScalingForYear) {
+            var scaling = window.GameConstants.getEraScalingForYear(gameState.gameYear);
+            // Tech costs are already era-appropriate, so only apply mild scaling
+            // for techs available in multiple eras
+            var techEraScaling = window.GameConstants.getEraScalingForYear(tech.yearAvailable);
+            var relativeMult = scaling.inflationMult / (techEraScaling.inflationMult || 1);
+            if (relativeMult > 1.5) {
+                scaledCost = Math.floor(tech.cost * Math.min(relativeMult, 3.0));
+            }
+        }
+
+        return scaledCost;
+    }
+
     function purchaseTechnology(techKey, gameState) {
         var tech = TECHNOLOGIES[techKey];
         if (!tech) {
@@ -205,19 +222,7 @@ window.TechnologySystem = (function() {
             }
         }
 
-        // Afford check (scale cost by era inflation)
-        var scaledCost = tech.cost;
-        if (window.GameConstants && window.GameConstants.getEraScalingForYear) {
-            var scaling = window.GameConstants.getEraScalingForYear(gameState.gameYear);
-            // Tech costs are already era-appropriate, so only apply mild scaling
-            // for techs available in multiple eras
-            var techEraScaling = window.GameConstants.getEraScalingForYear(tech.yearAvailable);
-            var relativeMult = scaling.inflationMult / (techEraScaling.inflationMult || 1);
-            if (relativeMult > 1.5) {
-                scaledCost = Math.floor(tech.cost * Math.min(relativeMult, 3.0));
-            }
-        }
-
+        var scaledCost = price(tech,gameState);
         if (gameState.cash < scaledCost) {
             return { success: false, message: 'Insufficient funds. Need $' + scaledCost.toLocaleString() };
         }
@@ -273,7 +278,7 @@ window.TechnologySystem = (function() {
                 key: key,
                 id: tech.id,
                 name: tech.name,
-                cost: tech.cost,
+                cost: price(tech,gameState),
                 yearAvailable: tech.yearAvailable,
                 description: tech.description,
                 benefits: tech.benefits,
@@ -281,7 +286,7 @@ window.TechnologySystem = (function() {
                 prerequisites: tech.prerequisites,
                 prereqsMet: prereqsMet,
                 yearMet: yearOk,
-                canPurchase: prereqsMet && yearOk && gameState.cash >= tech.cost
+                canPurchase: prereqsMet && yearOk && gameState.cash >= price(tech,gameState)
             });
         }
 

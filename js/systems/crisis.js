@@ -7,6 +7,8 @@
 window.CrisisSystem = (function() {
     'use strict';
 
+    const roll = () => window.HollywoodMogul?.random?.('crisis') ?? Math.random();
+
     /**
      * Crisis database - major events requiring player decisions
      */
@@ -15,7 +17,7 @@ window.CrisisSystem = (function() {
         star_scandal: {
             id: 'star_scandal',
             title: 'Star Scandal Erupts',
-            description: 'One of your contracted stars has been caught in a compromising situation. The press is having a field day.',
+            description: 'A columnist has a photograph of your lead leaving the wrong house at six in the morning. The last edition goes to press at noon.',
             trigger: {
                 probability: 0.08,
                 requiresActiveFilm: true,
@@ -25,7 +27,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'support_star',
                     text: 'Stand By Your Star',
-                    description: 'Issue a public statement supporting the actor. Show loyalty.',
+                    description: 'Take the heat. −8 reputation, −15% draw on this film. +4 chemistry on future bookings.',
                     effects: {
                         reputation: -8,
                         starLoyalty: 20,
@@ -36,7 +38,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'distance_studio',
                     text: 'Distance the Studio',
-                    description: 'Issue a statement condemning the behavior. Protect the brand.',
+                    description: 'Repudiate the star. +3 reputation, −5% draw on this film. −6 chemistry on future bookings.',
                     effects: {
                         reputation: 3,
                         starLoyalty: -30,
@@ -47,7 +49,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'hire_pr',
                     text: 'Hire PR Firm ($25,000)',
-                    description: 'Bring in professionals to manage the crisis.',
+                    description: 'Bring in professionals. −3% draw on this film.',
                     effects: {
                         cash: -25000,
                         reputation: 0,
@@ -75,6 +77,7 @@ window.CrisisSystem = (function() {
                     text: 'Cooperate - Name Names',
                     description: 'Provide names of suspected Communists. Protect your studio.',
                     effects: {
+                        integrity: -35,
                         reputation: -25,
                         huacRisk: -50,
                         blacklistKarma: 30,
@@ -88,6 +91,7 @@ window.CrisisSystem = (function() {
                     text: 'Plead the Fifth Amendment',
                     description: 'Refuse to answer on constitutional grounds.',
                     effects: {
+                        integrity: 5,
                         reputation: -10,
                         huacRisk: 20,
                         blacklistRisk: 40,
@@ -100,6 +104,7 @@ window.CrisisSystem = (function() {
                     text: 'Take a Defiant Stand',
                     description: 'Publicly denounce the hearings as un-American.',
                     effects: {
+                        integrity: 20,
                         reputation: 15,
                         huacRisk: 80,
                         blacklistRisk: 90,
@@ -126,6 +131,7 @@ window.CrisisSystem = (function() {
                     text: 'Fire Them Immediately',
                     description: 'Cut ties to protect the studio from investigation.',
                     effects: {
+                        integrity: -30,
                         reputation: -5,
                         huacRisk: -20,
                         talentPool: -10,
@@ -137,6 +143,7 @@ window.CrisisSystem = (function() {
                     text: 'Defend Your Employee',
                     description: 'Stand up for them. Refuse to participate in witch hunts.',
                     effects: {
+                        integrity: 15,
                         reputation: 12,
                         huacRisk: 35,
                         talentLoyalty: 25,
@@ -149,6 +156,7 @@ window.CrisisSystem = (function() {
                     text: 'Quiet Dismissal',
                     description: 'Let them go quietly. Don\'t make waves.',
                     effects: {
+                        integrity: -10,
                         reputation: -2,
                         huacRisk: -10,
                         message: 'Cowardly, but pragmatic.'
@@ -170,7 +178,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'emergency_loan',
                     text: 'Take Emergency Loan (40% interest)',
-                    description: 'Borrow $50,000 at predatory rates to stay afloat.',
+                    description: 'Get $50,000 now. Pay back $70,000 over the next twelve months.',
                     effects: {
                         cash: 50000,
                         loan: { amount: 50000, interest: 0.40, term: 12 },
@@ -180,7 +188,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'sell_assets',
                     text: 'Sell Studio Assets',
-                    description: 'Liquidate equipment and property for quick cash.',
+                    description: 'Receive $75,000 now. Rental costs rise $5,000 a month. Lose 10 reputation.',
                     effects: {
                         cash: 75000,
                         monthlyBurn: 5000, // Higher operating costs
@@ -191,14 +199,19 @@ window.CrisisSystem = (function() {
                 {
                     id: 'find_investor',
                     text: 'Find Silent Partner',
-                    description: 'Bring in an investor for 30% equity stake.',
+                    description: 'Receive $100,000 now. Your partner gets 30% of your final legacy score.',
                     effects: {
                         cash: 100000,
                         equityLoss: 30,
-                        profitShare: 0.70, // Only keep 70% of future profits
                         message: 'Saved, but you no longer fully own your studio.'
                     },
                     longTermEffect: 'partnership'
+                },
+                {
+                    id: 'hold_on',
+                    text: 'Decline all offers',
+                    description: 'Keep control. If you go into the red, the bank gives you eight weeks to recover.',
+                    effects: { message: 'You sent the financiers home. These offers will not return.' }
                 }
             ]
         },
@@ -217,7 +230,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'meet_demands',
                     text: 'Meet Their Demands',
-                    description: 'Agree to raises and better conditions.',
+                    description: 'Raise monthly pay by $8,000. Gain 8 reputation.',
                     effects: {
                         monthlyBurn: 8000,
                         reputation: 8,
@@ -228,7 +241,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'hire_scabs',
                     text: 'Hire Replacement Workers',
-                    description: 'Break the strike with strikebreakers.',
+                    description: 'Delay active shoots four weeks. Lose 15 reputation.',
                     effects: {
                         reputation: -15,
                         laborRelations: -50,
@@ -239,7 +252,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'negotiate',
                     text: 'Negotiate Compromise',
-                    description: 'Find middle ground with union leaders.',
+                    description: 'Raise pay by $4,000 a month. Delay shoots two weeks. Gain 2 reputation.',
                     effects: {
                         monthlyBurn: 4000,
                         reputation: 2,
@@ -284,12 +297,12 @@ window.CrisisSystem = (function() {
                 },
                 {
                     id: 'cancel_release',
-                    text: 'Shelve the Film',
-                    description: 'Pull it from distribution entirely.',
+                    text: 'Buy Ads in the Sunday Papers',
+                    description: 'Spend $25,000 defending the picture in print.',
                     effects: {
-                        reputation: -12,
-                        cash: -50000, // Total loss
-                        message: 'Cowardly surrender. The film will never be seen.'
+                        reputation: 2,
+                        cash: -25000,
+                        message: 'The Sunday editorial page now belongs to your studio.'
                     }
                 }
             ]
@@ -299,7 +312,7 @@ window.CrisisSystem = (function() {
         rival_studio_bid: {
             id: 'rival_studio_bid',
             title: 'Rival Studio Tries to Poach Your Star',
-            description: 'A competing studio is offering your top contracted star twice what you\'re paying.',
+            description: 'A rival has sent your contract player an offer by messenger. The messenger is still in the lobby.',
             trigger: {
                 probability: 0.08,
                 minReputation: 40
@@ -308,7 +321,7 @@ window.CrisisSystem = (function() {
                 {
                     id: 'match_offer',
                     text: 'Match Their Offer',
-                    description: 'Double your star\'s salary to keep them.',
+                    description: 'Raise pay by $750 a week for the rest of the contract.',
                     effects: {
                         monthlyBurn: 3000,
                         starLoyalty: 15,
@@ -328,12 +341,12 @@ window.CrisisSystem = (function() {
                 {
                     id: 'long_term_deal',
                     text: 'Offer Long-Term Deal',
-                    description: 'Smaller raise but multi-picture commitment.',
+                    description: 'Raise pay by $375 a week. Extend the contract for twelve months.',
                     effects: {
                         monthlyBurn: 1500,
                         starLoyalty: 20,
                         contractLength: 5,
-                        message: 'Star signs 5-picture deal. Smart negotiation.'
+                        message: 'The contract is extended by a year.'
                     }
                 }
             ]
@@ -344,39 +357,51 @@ window.CrisisSystem = (function() {
      * Check if a crisis should trigger
      */
     function checkForCrisis(gameState) {
-        const currentYear = gameState.gameYear;
+        const history = gameState.crises || [];
+        const last = history[history.length - 1];
+        if (gameState.pendingCrisis) return null;
+        const active = gameState.activeFilms || [];
+        const waiting = (gameState.completedFilms || []).find(f =>
+            f.phase === 'COMPLETED' && !f.distribution && !f.distributionStrategy && !f.hadControversy);
+        const contracted = (gameState.contractPlayers || []).find(c => c.talentType === 'actor' && c.weeklyRate);
 
-        // Iterate through all crisis scenarios
-        for (const crisisId in CRISIS_SCENARIOS) {
-            const crisis = CRISIS_SCENARIOS[crisisId];
-            const trigger = crisis.trigger;
-
-            // Check probability
-            if (Math.random() > trigger.probability) continue;
-
-            // Check year restrictions
-            if (trigger.years && !trigger.years.includes(currentYear)) continue;
-
-            // Check HUAC requirement
+        // A crisis should grow out of a specific commitment. Don't put the
+        // same picture on trial every week or offer infinite emergency cash.
+        for (const crisis of Object.values(CRISIS_SCENARIOS)) {
+            const { trigger, id } = crisis;
+            if (roll() > trigger.probability) continue;
+            if (trigger.years && !trigger.years.includes(gameState.gameYear)) continue;
             if (trigger.requiresHUAC && !gameState.huacActive) continue;
-
-            // Check active film requirement
-            if (trigger.requiresActiveFilm && (!gameState.activeFilms || gameState.activeFilms.length === 0)) continue;
-
-            // Check completed film requirement
-            if (trigger.requiresCompletedFilm && (!gameState.completedFilms || gameState.completedFilms.length === 0)) continue;
-
-            // Check cash threshold
+            if (trigger.requiresActiveFilm && !active.length) continue;
+            if (trigger.requiresCompletedFilm && !waiting) continue;
             if (trigger.cashThreshold && gameState.cash > trigger.cashThreshold) continue;
-
-            // Check reputation requirement
             if (trigger.minReputation && gameState.reputation < trigger.minReputation) continue;
+            if (id === 'rival_studio_bid' && !contracted) continue;
+            if (id !== 'near_bankruptcy' && last && gameState.gameWeek - last.week < 12) continue;
+            if (history.some(c => c.id === id && (trigger.requiresHUAC || id === 'union_strike' ||
+                id === 'near_bankruptcy' || gameState.gameWeek - c.week < 52))) continue;
 
-            // Trigger the crisis
+            const target = id === 'controversial_film' ? waiting : active[0];
+            const subject = id === 'rival_studio_bid' ? contracted.name :
+                (id === 'star_scandal' ? target?.leadActors?.[0]?.name :
+                    (id === 'controversial_film' ? waiting.title : ''));
+            // A star only lives through a scandal once. Each of the
+            // three stories implicates a different part of studio life.
+            if (id === 'star_scandal') {
+                const scandals = history.filter(c => c.id === id);
+                if (scandals.length >= 3 || scandals.some(c=>c.subject===subject)) continue;
+            }
+            if (gameState.interactiveCuts) {
+                gameState.pendingCrisis = { id, filmId: target?.id, playerId: contracted?.talentId, subject };
+            }
             return triggerCrisis(crisis, gameState);
         }
-
         return null;
+    }
+
+    function resume(state) {
+        const crisis = CRISIS_SCENARIOS[state.pendingCrisis?.id];
+        if (crisis) showCrisisModal(crisis, state);
     }
 
     /**
@@ -403,6 +428,9 @@ window.CrisisSystem = (function() {
             year: gameState.gameYear,
             month: gameState.currentDate.getMonth() + 1,
             title: crisis.title,
+            subject: gameState.pendingCrisis?.subject,
+            artist: crisis.id === 'star_scandal' ? gameState.activeFilms[0]?.leadActors?.[0]?.talentId : undefined,
+            week: gameState.gameWeek,
             resolved: false
         });
 
@@ -412,44 +440,40 @@ window.CrisisSystem = (function() {
     /**
      * Show crisis modal with choices
      */
-    function showCrisisModal(crisis, gameState) {
-        let choicesHTML = '';
-
-        for (let i = 0; i < crisis.choices.length; i++) {
-            const choice = crisis.choices[i];
-
-            const disabled = choice.requiresCash && gameState.cash < choice.requiresCash ? 'disabled' : '';
-            const disabledNote = choice.requiresCash && gameState.cash < choice.requiresCash ?
-                `<p class="disabled-note">(Insufficient cash: Need $${choice.requiresCash.toLocaleString()})</p>` : '';
-
-            choicesHTML += `
-                <div class="crisis-choice ${disabled}">
-                    <button onclick="CrisisSystem.handleCrisisChoice('${crisis.id}', ${i})"
-                            class="action-btn ${i === 0 ? 'primary' : 'secondary'}"
-                            ${disabled}>
-                        ${choice.text}
-                    </button>
-                    <p class="choice-description">${choice.description}</p>
-                    ${disabledNote}
-                </div>
-            `;
+    function showCrisisModal(crisis, state) {
+        if (!state.interactiveCuts) return;
+        const slip = document.createElement('section');
+        slip.className = 'career-slip';
+        const subject = state.pendingCrisis?.subject;
+        slip.innerHTML = `<small>Private memorandum</small>
+            <h2>${crisis.title}</h2><p>${crisis.description}</p>`;
+        if (crisis.id === 'star_scandal') {
+            const index = (state.crises || []).filter(c=>c.id===crisis.id && c.resolved).length;
+            const copy = [
+                crisis.description,
+                'Your lead was caught borrowing a studio car to drive picketers to the front gate. The picture in the paper is excellent. It even got your name on the door.',
+                'A fan magazine has found the person who answers your star’s love letters. She is eighty, lives in Pomona and is marrying one of the fans on Saturday.'
+            ];
+            slip.querySelector('p').textContent = copy[index] || copy[0];
         }
-
-        window.HollywoodMogul.showModal(`
-            <div class="crisis-modal">
-                <h2>⚠️ CRISIS: ${crisis.title}</h2>
-                <div class="crisis-description">
-                    <p>${crisis.description}</p>
-                </div>
-
-                <div class="crisis-choices">
-                    <h3>How do you respond?</h3>
-                    ${choicesHTML}
-                </div>
-
-                <p class="crisis-warning"><em>This decision will have lasting consequences.</em></p>
-            </div>
-        `);
+        if (subject) slip.querySelector('small').textContent += '  /  ' + subject;
+        const buttons = crisis.choices.map((choice, i) => {
+            const button = document.createElement('button');
+            const impact = choice.effects.integrity;
+            button.innerHTML = `<b>${choice.text}</b><span>${choice.description}${
+                impact ? ' Integrity ' + (impact > 0 ? '+' : '') + impact + '.' : ''}</span>`;
+            button.addEventListener('click', () => handleCrisisChoice(crisis.id, i));
+            slip.append(button);
+            return button;
+        });
+        window.HollywoodMogul.showModal(slip, {
+            required: true,
+            onShow() {
+                crisis.choices.forEach((choice, i) => {
+                    buttons[i].disabled = !!choice.requiresCash && state.cash < choice.requiresCash;
+                });
+            }
+        });
     }
 
     /**
@@ -458,6 +482,7 @@ window.CrisisSystem = (function() {
     function handleCrisisChoice(crisisId, choiceIndex) {
         const gameState = window.HollywoodMogul.getGameState();
         const crisis = CRISIS_SCENARIOS[crisisId];
+        if (gameState.interactiveCuts && gameState.pendingCrisis?.id !== crisisId) return;
         const choice = crisis.choices[choiceIndex];
 
         if (!choice) {
@@ -478,6 +503,7 @@ window.CrisisSystem = (function() {
 
         // Apply choice effects
         applyChoiceEffects(choice, gameState);
+        delete gameState.pendingCrisis;
 
         // Mark crisis as resolved
         const crisisRecord = gameState.crises.find(c => c.id === crisisId && !c.resolved);
@@ -498,6 +524,8 @@ window.CrisisSystem = (function() {
         window.HollywoodMogul.closeModal();
 
         // Update UI
+        window.EventBus?.emit('state:changed', gameState);
+        if (window.SaveLoadSystem?.isIronmanMode?.()) window.SaveLoadSystem.ironmanSave(gameState);
         if (window.Integration && window.Integration.syncAllToUI) {
             window.Integration.syncAllToUI();
         }
@@ -510,9 +538,22 @@ window.CrisisSystem = (function() {
         const effects = choice.effects;
 
         // Cash effects
+        const pending = gameState.pendingCrisis || {};
+        const target = gameState.activeFilms.concat(gameState.completedFilms).find(f => f.id === pending.filmId);
         if (effects.cash) {
-            window.HollywoodMogul.addCash(effects.cash);
+            if (effects.cash < 0 && target && window.ProductionSystem?.chargeExtra) {
+                window.ProductionSystem.chargeExtra(target, -effects.cash, choice.text, gameState);
+            } else {
+                gameState.cash += effects.cash;
+                if (effects.cash < 0) gameState.totalExpenses -= effects.cash;
+                window.FinancialSystem?.addTransaction?.(effects.cash, choice.text);
+                window.EventBus?.emit('financial:updated', { cash: gameState.cash, change: effects.cash });
+            }
         }
+        if (effects.integrity) {
+            gameState.integrityScore = Math.max(0, Math.min(100, (gameState.integrityScore ?? 75) + effects.integrity));
+        }
+        if (effects.equityLoss) gameState.equityLoss = effects.equityLoss;
 
         // Reputation effects
         if (effects.reputation) {
@@ -520,9 +561,18 @@ window.CrisisSystem = (function() {
         }
 
         // Monthly burn effects
-        if (effects.monthlyBurn) {
-            gameState.monthlyBurn += effects.monthlyBurn;
+        if (pending.id === 'rival_studio_bid') {
+            const player = gameState.contractPlayers.find(c => c.talentId === pending.playerId);
+            if (player && choice.id === 'let_them_go') {
+                gameState.contractPlayers.splice(gameState.contractPlayers.indexOf(player), 1);
+            } else if (player) {
+                player.weeklyRate += effects.monthlyBurn / 4;
+                if (effects.contractLength) player.monthsRemaining += 12;
+            }
+        } else if (effects.monthlyBurn) {
+            gameState.crisisOverhead = (gameState.crisisOverhead || 0) + effects.monthlyBurn;
         }
+        window.HollywoodMogul.calculateMonthlyBurn?.();
 
         // HUAC risk effects
         if (effects.huacRisk) {
@@ -552,33 +602,26 @@ window.CrisisSystem = (function() {
             gameState.longTermEffects.push(choice.longTermEffect);
         }
 
-        // Loan effects
         if (effects.loan) {
-            if (!gameState.loans) {
-                gameState.loans = [];
-            }
-            gameState.loans.push(effects.loan);
+            const { amount, interest, term } = effects.loan;
+            gameState.finances.loans.push({
+                id: 'emergency_' + gameState.gameWeek, type: 'EMERGENCY', lender: 'Emergency lender',
+                originalAmount: amount, remainingBalance: amount, fixedFee: Math.round(amount * interest),
+                termMonths: term, paymentsRemaining: term, interestRate: 0, totalInterestPaid: 0,
+                monthlyPrincipal: Math.floor(amount / term), monthlyInterest: Math.floor(amount * interest / term),
+                originationDate: new Date(gameState.currentDate)
+            });
         }
-
-        // Box office effects on active films
-        if (effects.boxOffice && gameState.activeFilms) {
+        if (effects.productionDelay) {
             for (const film of gameState.activeFilms) {
-                film.boxOfficeModifier = (film.boxOfficeModifier || 1.0) + effects.boxOffice;
+                film.delayWeeks = (film.delayWeeks || 0) + effects.productionDelay;
+                film.onSchedule = false;
             }
         }
-
-        // Production delay effects
-        if (effects.productionDelay && gameState.activeFilms) {
-            for (const film of gameState.activeFilms) {
-                film.weeksRemaining = (film.weeksRemaining || 12) + effects.productionDelay;
-            }
-        }
-
-        // Quality effects on active films
-        if (effects.quality && gameState.activeFilms && gameState.activeFilms.length > 0) {
-            // Apply to most recent film
-            const film = gameState.activeFilms[gameState.activeFilms.length - 1];
-            film.quality = Math.max(0, Math.min(100, (film.quality || 50) + effects.quality));
+        if (target) {
+            if (pending.id === 'controversial_film') target.hadControversy = true;
+            if (effects.boxOffice) target.boxOfficeMultiplier = (target.boxOfficeMultiplier || 1) * (1 + effects.boxOffice);
+            if (effects.quality) target.finalQuality = Math.max(0, Math.min(100, (target.finalQuality ?? 50) + effects.quality));
         }
     }
 
@@ -599,6 +642,7 @@ window.CrisisSystem = (function() {
     // Public API
     return {
         checkForCrisis,
+        resume,
         handleCrisisChoice,
         getCrisisHistory,
         hasLongTermEffect,

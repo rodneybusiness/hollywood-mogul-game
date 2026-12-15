@@ -6,6 +6,14 @@
 window.AchievementSystem = (function() {
     'use strict';
 
+    const releaseYear = film => window.AwardsSystem.releaseYear(film);
+    const startYear = state => state.scenario?.startDate ? new Date(state.scenario.startDate).getFullYear() : 1933;
+    const settlement = film => film.distribution && window.BoxOfficeSystem.getSettlement(film);
+    const profitable = film => {
+        const result = settlement(film);
+        return result?.complete && result.net > 0;
+    };
+
     /**
      * Achievement database - 30+ achievements across categories
      */
@@ -19,7 +27,7 @@ window.AchievementSystem = (function() {
             category: 'production',
             points: 10,
             checkCondition: (gameState) => {
-                return gameState.stats.filmsProduced >= 1;
+                return gameState.stats.filmsProduced >= 1 || !!gameState.activeFilms?.length;
             }
         },
 
@@ -81,38 +89,38 @@ window.AchievementSystem = (function() {
             category: 'financial',
             points: 15,
             checkCondition: (gameState) => {
-                return gameState.totalRevenue > 0;
+                return (gameState.completedFilms || []).some(profitable);
             }
         },
 
         deep_pockets: {
             id: 'deep_pockets',
             title: 'Deep Pockets',
-            description: 'Have $250,000+ cash on hand',
+            description: 'Earn a film profit and hold at least $250,000',
             icon: '💵',
             category: 'financial',
             points: 30,
             checkCondition: (gameState) => {
-                return gameState.cash >= 250000;
+                return gameState.cash >= 250000 && unlockedAchievements.has('first_profit');
             }
         },
 
         movie_mogul: {
             id: 'movie_mogul',
             title: 'Movie Mogul',
-            description: 'Have $500,000+ cash on hand',
+            description: 'Earn a film profit and hold at least $500,000',
             icon: '🏛️',
             category: 'financial',
             points: 50,
             checkCondition: (gameState) => {
-                return gameState.cash >= 500000;
+                return gameState.cash >= 500000 && unlockedAchievements.has('first_profit');
             }
         },
 
         box_office_king: {
             id: 'box_office_king',
             title: 'Box Office King',
-            description: 'Earn $1,000,000+ total box office revenue',
+            description: 'Reach $1,000,000 in theatrical grosses',
             icon: '👑',
             category: 'financial',
             points: 40,
@@ -124,12 +132,15 @@ window.AchievementSystem = (function() {
         blockbuster: {
             id: 'blockbuster',
             title: 'Blockbuster!',
-            description: 'A single film earns $200,000+',
+            description: 'Collect $200,000 from one film, including ancillary income',
             icon: '💥',
             category: 'financial',
             points: 35,
             checkCondition: (gameState) => {
-                return (gameState.completedFilms || []).some(f => (f.totalRevenue || 0) >= 200000);
+                return (gameState.completedFilms || []).some(f => {
+                    const r = settlement(f);
+                    return r && r.receipts + r.ancillary >= 200000;
+                });
             }
         },
 
@@ -142,31 +153,31 @@ window.AchievementSystem = (function() {
             category: 'survival',
             points: 20,
             checkCondition: (gameState) => {
-                return gameState.gameYear >= 1940;
+                return startYear(gameState) < 1940 && gameState.gameYear >= 1940;
             }
         },
 
         survived_war: {
             id: 'survived_war',
             title: 'War Years Veteran',
-            description: 'Survive WWII (1941-1945)',
+            description: 'Run the studio through wartime into 1946',
             icon: '🎖️',
             category: 'survival',
             points: 30,
             checkCondition: (gameState) => {
-                return gameState.gameYear >= 1946;
+                return startYear(gameState) <= 1945 && gameState.gameYear >= 1946;
             }
         },
 
         survived_huac: {
             id: 'survived_huac',
             title: 'Red Scare Survivor',
-            description: 'Make it through HUAC era (1947-1949)',
+            description: 'Keep the studio open through the end of 1949',
             icon: '⚠️',
             category: 'survival',
             points: 40,
             checkCondition: (gameState) => {
-                return gameState.gameYear >= 1949;
+                return startYear(gameState) <= 1947 && gameState.gameYear >= 1950;
             }
         },
 
@@ -191,7 +202,7 @@ window.AchievementSystem = (function() {
             points: 200,
             checkCondition: (gameState) => {
                 var endYear = (window.GameConstants && window.GameConstants.TIME && window.GameConstants.TIME.GAME_END_YEAR) || 1950;
-                return gameState.gameYear >= endYear && !gameState.gameEnded;
+                return startYear(gameState) === 1933 && gameState.gameYear >= endYear && !gameState.gameEnded;
             }
         },
 
@@ -237,13 +248,14 @@ window.AchievementSystem = (function() {
         pre_code_pioneer: {
             id: 'pre_code_pioneer',
             title: 'Pre-Code Pioneer',
-            description: 'Produce 3+ films before Hays Code (1934)',
+            description: 'Release three pictures before July 1934',
             icon: '🎭',
             category: 'historical',
             points: 25,
             checkCondition: (gameState) => {
                 const preCodeFilms = (gameState.completedFilms || []).filter(f =>
-                    f.yearReleased < 1934
+                    releaseYear(f) && (releaseYear(f) < 1934 || (releaseYear(f) === 1934 &&
+                        (f.distribution?.releaseDate?.month || new Date(f.releaseDate).getMonth() + 1) < 7))
                 );
                 return preCodeFilms.length >= 3;
             }
@@ -258,7 +270,7 @@ window.AchievementSystem = (function() {
             points: 30,
             checkCondition: (gameState) => {
                 const warFilms = (gameState.completedFilms || []).filter(f =>
-                    f.genre === 'war' && f.yearReleased >= 1941 && f.yearReleased <= 1945
+                    f.genre === 'war' && releaseYear(f) >= 1941 && releaseYear(f) <= 1945
                 );
                 return warFilms.length >= 5;
             }
@@ -337,7 +349,7 @@ window.AchievementSystem = (function() {
             category: 'genre',
             points: 30,
             checkCondition: (gameState) => {
-                const noirFilms = (gameState.completedFilms || []).filter(f => f.genre === 'noir');
+                const noirFilms = (gameState.completedFilms || []).filter(f => ['noir', 'film_noir'].includes(f.genre));
                 return noirFilms.length >= 5;
             }
         },
@@ -382,14 +394,14 @@ window.AchievementSystem = (function() {
                 var loans = (gameState.finances && gameState.finances.loans) || [];
                 var everBorrowed = (gameState.finances && gameState.finances.transactions || [])
                     .some(t => /loan approved/i.test(t.description || ''));
-                return gameState.gameYear >= endYear && loans.length === 0 && !everBorrowed;
+                return gameState.gameYear >= endYear && loans.length === 0 && !everBorrowed && !gameState.hasBorrowed;
             }
         },
 
         perfectionist: {
             id: 'perfectionist',
             title: 'Perfectionist',
-            description: 'Complete the game with no films below quality 60',
+            description: 'Finish with at least ten films, all rated 60 or better',
             icon: '⭐',
             category: 'challenge',
             points: 60,
@@ -397,7 +409,7 @@ window.AchievementSystem = (function() {
             checkCondition: (gameState) => {
                 var endYear = (window.GameConstants && window.GameConstants.TIME && window.GameConstants.TIME.GAME_END_YEAR) || 1950;
                 if (gameState.gameYear < endYear) return false;
-                const lowQualityFilms = (gameState.completedFilms || []).filter(f => (f.finalQuality || f.currentQuality || 100) < 60);
+                const lowQualityFilms = (gameState.completedFilms || []).filter(f => (f.finalQuality ?? f.currentQuality ?? 100) < 60);
                 return lowQualityFilms.length === 0 && gameState.stats.filmsProduced >= 10;
             }
         },
@@ -405,13 +417,13 @@ window.AchievementSystem = (function() {
         risk_taker: {
             id: 'risk_taker',
             title: 'Risk Taker',
-            description: 'Survive bankruptcy with less than $5,000 cash',
+            description: 'Fall below $5,000, then recover above $10,000',
             icon: '🎲',
             category: 'challenge',
             points: 30,
             checkCondition: (gameState) => {
                 // Track minimum cash reached
-                if (!gameState.minCashReached) gameState.minCashReached = gameState.cash;
+                if (gameState.minCashReached == null) gameState.minCashReached = gameState.cash;
                 if (gameState.cash < gameState.minCashReached) {
                     gameState.minCashReached = gameState.cash;
                 }
@@ -421,15 +433,20 @@ window.AchievementSystem = (function() {
 
         speed_runner: {
             id: 'speed_runner',
-            title: 'The Long Run',
-            description: 'Guide the studio from 1933 all the way to the 1950 epilogue',
+            title: 'A Picture a Month',
+            description: 'Release twelve pictures in one calendar year',
             icon: '⚡',
             category: 'challenge',
             points: 40,
             secret: true,
             checkCondition: (gameState) => {
-                var endYear = (window.GameConstants && window.GameConstants.TIME && window.GameConstants.TIME.GAME_END_YEAR) || 1950;
-                return gameState.gameYear >= endYear && gameState.gameWeek < 4000;
+                const counts = {};
+                return (gameState.completedFilms || []).some(f => {
+                    const year = releaseYear(f);
+                    if (!year) return false;
+                    counts[year] = (counts[year] || 0) + 1;
+                    return counts[year] >= 12;
+                });
             }
         },
 
@@ -437,19 +454,17 @@ window.AchievementSystem = (function() {
         orson_welles: {
             id: 'orson_welles',
             title: 'Citizen Kane',
-            description: 'Produce a masterpiece that loses money',
+            description: 'Finish a release rated 90 or better at a loss',
             icon: '🎭',
             category: 'secret',
             points: 35,
             secret: true,
             checkCondition: (gameState) => {
-                const criticalFlops = (gameState.completedFilms || []).filter(f => {
-                    const dist = f.distribution || {};
-                    const revenue = f.studioRevenue || dist.totalRevenue ||
-                        (dist.boxOfficeResults && dist.boxOfficeResults.totalStudioRevenue) || 0;
-                    return (f.finalQuality || 0) >= 90 && revenue < (f.originalBudget || 0);
+                return (gameState.completedFilms || []).some(f => {
+                    if ((f.finalQuality ?? 0) < 90) return false;
+                    const result = settlement(f);
+                    return result?.complete && result.net < 0;
                 });
-                return criticalFlops.length >= 1;
             }
         },
 
@@ -502,6 +517,7 @@ window.AchievementSystem = (function() {
      */
     function checkAchievements(gameState) {
         const newlyUnlocked = [];
+        if (gameState.finances?.loans?.length) gameState.hasBorrowed = true;
 
         for (const achievementId in ACHIEVEMENTS) {
             const achievement = ACHIEVEMENTS[achievementId];
@@ -525,14 +541,11 @@ window.AchievementSystem = (function() {
      * Unlock an achievement
      */
     function unlockAchievement(achievementId, gameState) {
-        if (unlockedAchievements.has(achievementId)) return;
+        if (!Object.hasOwn(ACHIEVEMENTS, achievementId) || unlockedAchievements.has(achievementId)) return;
 
         unlockedAchievements.add(achievementId);
         const achievement = ACHIEVEMENTS[achievementId];
 
-
-        // Show notification
-        showAchievementNotification(achievement);
 
         // Add to game state
         if (!gameState.achievementsUnlocked) {
@@ -550,42 +563,29 @@ window.AchievementSystem = (function() {
             gameState.achievementPoints = 0;
         }
         gameState.achievementPoints += achievement.points;
+        showAchievementNotification(achievement);
+        window.EventBus?.emit('achievement:unlocked', { id: achievementId });
     }
 
     /**
      * Show achievement notification
      */
+    let noticeTimer;
     function showAchievementNotification(achievement) {
-        const notification = document.createElement('div');
-        notification.className = 'achievement-notification';
-        notification.innerHTML = `
-            <div class="achievement-icon">${achievement.icon}</div>
-            <div class="achievement-details">
-                <div class="achievement-title">🏆 Achievement Unlocked!</div>
-                <div class="achievement-name">${achievement.title}</div>
-                <div class="achievement-description">${achievement.description}</div>
-                <div class="achievement-points">+${achievement.points} points</div>
-            </div>
-        `;
-
-        document.body.appendChild(notification);
-
-        // Animate in
-        setTimeout(() => notification.classList.add('show'), 100);
-
-        // Remove after 5 seconds
-        setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => notification.remove(), 500);
-        }, 5000);
-
-        // Also add to alert system
-        window.HollywoodMogul.addAlert({
-            type: 'success',
-            icon: achievement.icon,
-            message: `Achievement: ${achievement.title}`,
-            priority: 'medium'
-        });
+        // Accumulate simultaneous awards in one announcement, away from controls.
+        let notice = document.querySelector('.achievement-notification');
+        if (!notice) {
+            notice = document.createElement('div');
+            notice.className = 'achievement-notification';
+            notice.setAttribute('role', 'status');
+            document.body.appendChild(notice);
+        }
+        const count = Number(notice.dataset.count || 0) + 1;
+        notice.dataset.count = count;
+        notice.textContent = count === 1 ? '★  ' + achievement.title + '  ·  ' + achievement.points + ' pts'
+            : '★  ' + count + ' new milestones in Awards';
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => notice.remove(), 3200);
     }
 
     /**
@@ -653,20 +653,29 @@ window.AchievementSystem = (function() {
      */
     function reset() {
         unlockedAchievements.clear();
+        clearTimeout(noticeTimer);
+        document.querySelector('.achievement-notification')?.remove();
     }
 
     /**
      * Load achievements from game state
      */
     function loadFromGameState(gameState) {
-        unlockedAchievements.clear();
-
-        if (gameState.achievementsUnlocked) {
+        reset();
+        if (Array.isArray(gameState.achievementsUnlocked)) {
             for (const record of gameState.achievementsUnlocked) {
-                unlockedAchievements.add(record.id);
+                if (record && Object.hasOwn(ACHIEVEMENTS, record.id)) unlockedAchievements.add(record.id);
             }
         }
     }
+
+    window.EventBus?.on('game:started', reset);
+    window.EventBus?.on('game:loaded', () => loadFromGameState(window.HollywoodMogul.getGameState()));
+    window.EventBus?.on('film:greenlit', () => {
+        const state = window.HollywoodMogul.getGameState();
+        if (state.activeFilms?.length) unlockAchievement('first_film', state);
+    });
+    window.EventBus?.on('film:released', () => checkAchievements(window.HollywoodMogul.getGameState()));
 
     // Public API
     return {

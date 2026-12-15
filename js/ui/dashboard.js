@@ -1,1239 +1,417 @@
-/**
- * HOLLYWOOD MOGUL - MAIN DASHBOARD UI SYSTEM
- * The nerve center of your studio empire
- */
-window.DashboardUI = (function() {
+/* One presenter for every studio department. The simulation owns the state. */
+window.DashboardUI = (() => {
     'use strict';
-
-    let updateInterval;
-    let isInitialized = false;
-    let boundClickHandler = null;
-    let boundKeyHandler = null;
-    let busUnsubs = [];
-
-    // ---- helpers the render pipeline calls but never had (audit CODE-003:
-    // every missing one crashed updateDashboard and froze the whole UI) ----
-
-    /** Same phase-normalization contract as BoxOfficeSystem's private copy. */
-    function normalizePhase(phase) {
-        if (!phase) return '';
-        const mapping = {
-            'DEVELOPMENT': 'greenlit',
-            'PRE_PRODUCTION': 'pre_production',
-            'PRINCIPAL_PHOTOGRAPHY': 'shooting',
-            'POST_PRODUCTION': 'post_production',
-            'DISTRIBUTION_PREP': 'post_production_complete',
-            'COMPLETED': 'post_production_complete'
-        };
-        const normalized = mapping[phase] || phase;
-        return typeof normalized === 'string' ? normalized.toLowerCase() : '';
+    const by = id => document.getElementById(id);
+    const state = () => HollywoodMogul.getGameState();
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[c]);
+    const money = n => Math.round(n || 0).toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0});
+    const delta = n => (n > 0 ? '+' : '') + money(n);
+    const pretty = s => esc(String(s||'').replace(/_/g,' ').toLowerCase().replace(/^./, c => c.toUpperCase()));
+    const day = d => new Date(d).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'});
+    const text = (id,v) => { const node=by(id); if(node && node.textContent!==String(v)) node.textContent=v; };
+    const link = (action,label,id='',style='o-link') => `<button class="${style}" data-office="${action}" data-id="${esc(id)}">${label}</button>`;
+    const report = f => window.ReleaseDesk?.report(f);
+    const films = () => [...state().activeFilms, ...state().completedFilms];
+    const available = () => state().availableScripts.filter(x => x.available!==false && !x.optioned);
+    const awaiting = f => f.phase === 'COMPLETED' && !f.distribution && !f.distributionStrategy;
+    const inCut = () => window.Screening?.pending(state()) || [];
+    const capacity = () => StudioLotSystem.getMaxConcurrentProductions(state());
+    const opening = f => f.inTheaters && report(f)?.week === 1;
+    const weeks = n => n + (n === 1 ? ' week' : ' weeks');
+    const amount = (k,n) => `<div class="o-number"><span>${k}</span><strong>${n}</strong></div>`;
+    let current = 'dashboard', filter = 'all', order = 'delivery', shelf = 'latest', initialized=false;
+    let lastBalance, batch, previous, queued=false;
+    const cleanups = [];
+    const tiles = { noir:0, gangster:0, crime:0, mystery:0, thriller:0, romance:1, western:2,
+        comedy:3, musical:4, horror:5, war:6, drama:7, biography:7, adventure:8 };
+    function art(f, extra='') {
+        const name = f.sourceTitle || f.title;
+        const alternate = /rocket|mars/i.test(name)?0 : /train|transcontinental/i.test(name)?3 :
+            /jungle|amazon|safari|king kong/i.test(name)?4 : /private life of a king|royal/i.test(name)?5 :
+            /she did him dirty|raising rosie|screwball|lady evangeline|ham of warsaw|tyrant/i.test(name)?6 :
+            /anger|grapes|dust|riveter|governor|blacklist|harvest|glen/i.test(name)?7 :
+            /boulevard|showman|television/i.test(name)&&f.genre!=='noir'?8 :
+            f.genre==='gangster'?2 : ['mystery','thriller'].includes(f.genre)?1 : null;
+        const tile = alternate ?? tiles[String(f.genre).toLowerCase()] ?? 7;
+        const hash = GameRNG.hashStr(f.title);
+        const tint = (hash % 5 - 2) * 9;
+        return `<span aria-hidden="true" class="o-art ${alternate==null?'':'o-alt'} ${extra}" data-poster="${tile + (alternate == null ? 0 : 9)}" style="--t:${tint}deg"></span>`;
     }
 
-    function formatDate(date) {
-        if (!(date instanceof Date)) return date ? String(date) : '';
-        return window.TimeSystem && window.TimeSystem.formatDate
-            ? window.TimeSystem.formatDate(date, 'short')
-            : date.toLocaleDateString();
-    }
-
-    function getEventIcon(type) {
-        const icons = {
-            financial: '💰', production: '🎬', talent: '⭐', crisis: '🔥',
-            historical: '📰', award: '🏆', success: '🏆', warning: '⚠️',
-            tutorial: '📋', info: '📢'
-        };
-        return icons[type] || '📢';
-    }
-
-    function findFilmById(gameState, filmId) {
-        // Film ids are numeric but arrive as strings from data-attributes.
-        return getAllFilms(gameState).find(f => String(f.id) === String(filmId)) || null;
-    }
-
-    function updateStudioSection() {
-        if (window.StudioUIHelpers && window.StudioUIHelpers.renderStudioSection) {
-            window.StudioUIHelpers.renderStudioSection();
-        }
-    }
-
-    function updateTimelineSection() {
-        if (window.TimelineUI && window.TimelineUI.renderTimeline) {
-            window.TimelineUI.renderTimeline();
-        }
-    }
-
-    // Films live in up to three collections depending on lifecycle stage;
-    // dedupe by id (same contract as BoxOfficeSystem/TimelineUI's copies).
-    function getAllFilms(gameState) {
-        const collections = [];
-        if (Array.isArray(gameState.films)) collections.push(...gameState.films);
-        if (Array.isArray(gameState.activeFilms)) collections.push(...gameState.activeFilms);
-        if (Array.isArray(gameState.completedFilms)) collections.push(...gameState.completedFilms);
-
-        const uniqueFilms = new Map();
-        collections.forEach(film => {
-            if (film && film.id && !uniqueFilms.has(film.id)) {
-                uniqueFilms.set(film.id, film);
-            }
-        });
-        return Array.from(uniqueFilms.values());
-    }
-
-    /**
-     * Initialize the dashboard system
-     */
     function init() {
-        if (isInitialized) return;
-
-        updateDashboard();
-        bindEventHandlers();
-
-        // Greenlight/censorship completion is owned by Integration
-        // (one owner per verb — audit CODE-015; the duplicate dashboard
-        // pipeline double-started production once Phase 1 fixed CODE-005).
-
-        // Event-driven refresh (audit CODE-016/P2.8): re-render when the
-        // simulation actually changes instead of polling every 3 seconds.
-        if (window.EventBus) {
-            busUnsubs.push(window.EventBus.on('time:advanced', updateDashboard));
-            busUnsubs.push(window.EventBus.on('financial:updated', updateFinancialSummary));
-            busUnsubs.push(window.EventBus.on('game:started', updateDashboard));
-        }
-        // Low-frequency fallback for anything not event-covered; owned by
-        // destroy() so restarts can't accumulate timers.
-        if (updateInterval) clearInterval(updateInterval);
-        updateInterval = setInterval(updateDashboard, 15000);
-        isInitialized = true;
-
-    }
-
-    /**
-     * Bind all dashboard event handlers (stored as named refs for cleanup)
-     */
-    function bindEventHandlers() {
-        // Remove any previous listeners to prevent accumulation
-        if (boundClickHandler) document.removeEventListener('click', boundClickHandler);
-        if (boundKeyHandler) document.removeEventListener('keydown', boundKeyHandler);
-
-        boundClickHandler = function(e) {
-            // Navigation buttons
-            if (e.target.matches('.nav-button')) {
-                const section = e.target.dataset.section;
-                showSection(section);
-            }
-
-            // Time buttons are owned by game-state's direct listeners and
-            // greenlight clicks by Integration's delegation (one owner per
-            // verb — CODE-015; duplicating them here double-advanced time
-            // and double-greenlit scripts per click).
-
-            // Film actions
-            if (e.target.matches('.distribute-btn')) {
-                const filmId = e.target.dataset.filmId;
-                showDistributionModal(filmId);
-            }
-
-            // Distribution strategy selection
-            if (e.target.matches('.strategy-btn')) {
-                const filmId = e.target.dataset.filmId;
-                const strategy = e.target.dataset.strategy;
-                executeDistribution(filmId, strategy);
-            }
-
-            // Loan actions
-            if (e.target.matches('.loan-btn')) {
-                const loanType = e.target.dataset.loanType;
-                const amount = parseInt(e.target.dataset.amount);
-                takeLoan(loanType, amount);
-            }
-
-            // Technology shop button
-            if (e.target.matches('.tech-shop-btn')) {
-                showTechnologyModal();
-            }
-
-            // Technology purchase button
-            if (e.target.matches('.purchase-tech-btn')) {
-                handleTechPurchase(e.target.dataset.techKey);
-            }
-
-            // Modal close handlers
-            if (e.target.matches('.modal-close') || e.target.matches('.modal-overlay')) {
-                closeAllModals();
-            }
+        if (initialized) return;
+        initialized = true;
+        document.addEventListener('click', onClick);
+        document.addEventListener('change', onChange);
+        by('btn-next').onclick = step;
+        by('audio-settings-toggle').onclick = () => by('audio-settings').classList.toggle('hidden');
+        by('audio-settings').oninput = () => {
+            by('audio-settings').querySelectorAll('input').forEach(i => text(i.id.slice(6)+'-display', i.value+'%'));
         };
-
-        boundKeyHandler = function(e) {
-            if (e.key === 'Escape') {
-                closeAllModals();
-            }
-        };
-
-        document.addEventListener('click', boundClickHandler);
-        document.addEventListener('keydown', boundKeyHandler);
-    }
-
-    /**
-     * Update all dashboard components
-     */
-    function updateDashboard() {
-        updateFinancialSummary();
-        updateFilmsInProduction();
-        updateFilmsInTheaters();
-        updateAlerts();
-        updateTimeDisplay();
-        updateEventsLog();
-        updateRegulationPanel();
-        updateTechnologyPanel();
-        updateFranchisePanel();
-        if (window.TalentManagement && typeof updateTalentSection === 'function') {
-            updateTalentSection();
-        }
-    }
-
-    /**
-     * Update financial summary section
-     */
-    // Animated money HUD (ROADMAP P5.8): the cash figure counts to its
-    // new value instead of silently swapping.
-    let cashShown = null;
-    let cashAnim = null;
-
-    function animateCashTo(element, target) {
-        if (cashShown === null || typeof requestAnimationFrame !== 'function' ||
-            Math.abs(target - cashShown) < 1000) {
-            cashShown = target;
-            element.textContent = `$${target.toLocaleString()}`;
-            return;
-        }
-        const from = cashShown;
-        const start = performance.now();
-        const DURATION = 450;
-        if (cashAnim) cancelAnimationFrame(cashAnim);
-        function step(now) {
-            const t = Math.min(1, (now - start) / DURATION);
-            const eased = 1 - Math.pow(1 - t, 3);
-            const value = Math.round(from + (target - from) * eased);
-            element.textContent = `$${value.toLocaleString()}`;
-            if (t < 1) cashAnim = requestAnimationFrame(step);
-            else { cashShown = target; cashAnim = null; }
-        }
-        cashAnim = requestAnimationFrame(step);
-        cashShown = target;
-    }
-
-    function updateFinancialSummary() {
-        const gameState = window.HollywoodMogul.getGameState();
-        const runway = window.HollywoodMogul.calculateRunwayWeeks();
-
-        const cashElement = document.getElementById('current-cash');
-        const burnElement = document.getElementById('monthly-burn');
-        const runwayElement = document.getElementById('cash-runway');
-
-        if (cashElement) {
-            animateCashTo(cashElement, gameState.cash);
-            cashElement.className = `cash-amount ${getCashStatusClass(gameState.cash, runway)}`;
-        }
-
-        if (burnElement) {
-            burnElement.textContent = `-$${gameState.monthlyBurn.toLocaleString()}/mo`;
-        }
-
-        if (runwayElement) {
-            const runwayWeeks = Math.floor(runway);
-            runwayElement.textContent = `${runwayWeeks} weeks`;
-            runwayElement.className = `runway-indicator ${getRunwayStatusClass(runwayWeeks)}`;
-        }
-
-        // Update Oscar stats if available
-        updateOscarStats(gameState);
-    }
-
-    /**
-     * Update Oscar statistics display
-     */
-    function updateOscarStats(gameState) {
-        if (!window.AwardsSystem) return;
-
-        const oscarStats = window.AwardsSystem.getStudioOscarStats(gameState);
-
-        // Try to find or create Oscar stats display
-        let oscarDisplay = document.getElementById('oscar-stats');
-
-        if (!oscarDisplay) {
-            // Create Oscar stats element if it doesn't exist
-            const dashboard = document.getElementById('financial-dashboard');
-            if (dashboard && oscarStats.totalWins > 0) {
-                const grid = dashboard.querySelector('.dashboard-grid');
-                if (grid) {
-                    oscarDisplay = document.createElement('div');
-                    oscarDisplay.id = 'oscar-stats';
-                    oscarDisplay.className = 'finance-card oscar-card';
-                    grid.appendChild(oscarDisplay);
-                }
-            }
-        }
-
-        if (oscarDisplay && oscarStats.totalWins > 0) {
-            oscarDisplay.innerHTML = `
-                <div class="card-header">OSCARS WON</div>
-                <div class="card-value oscar-count">
-                    <span class="trophy-icon">🏆</span>
-                    <span class="oscar-number">${oscarStats.totalWins}</span>
-                </div>
-                <div class="oscar-subtitle">${oscarStats.totalNominations} nominations</div>
-            `;
-        }
-    }
-
-    /**
-     * Update films in production section
-     */
-    function updateFilmsInProduction() {
-        const gameState = window.HollywoodMogul.getGameState();
-        const productionFilms = getAllFilms(gameState).filter(film => {
-            const phase = normalizePhase(film.phase);
-            return phase && phase !== 'completed' && phase !== 'in_theaters';
+        by('audio-settings').oninput();
+        const on = (event,fn) => cleanups.push(EventBus.on(event,fn));
+        on('time:advanced', summary => {
+            batch = summary;
+            if (state().interactiveCuts && summary.reason && current!=='dashboard') showSection('dashboard');
         });
-        
-        const container = document.getElementById('films-in-production');
-        if (!container) return;
-        
-        if (productionFilms.length === 0) {
-            container.innerHTML = '<div class="no-content">No films in production</div>';
-            return;
-        }
-        
-        container.innerHTML = productionFilms.map(film => createFilmProductionCard(film)).join('');
+        ['game:started','game:loaded'].forEach(e => on(e, () => {
+            filter='all'; order='delivery'; shelf='latest';
+            previous=state().cash; lastBalance=0; batch=null;
+            showSection('dashboard');
+        }));
+        ['financial:updated','film:greenlit','film:released','film:boxOffice','state:changed','alert:added']
+            .forEach(e => on(e, queueRender));
     }
 
-    /**
-     * Update films in theaters section
-     */
-    function updateFilmsInTheaters() {
-        const boxOfficeData = window.BoxOfficeSystem && typeof window.BoxOfficeSystem.getCurrentBoxOfficeData === 'function'
-            ? window.BoxOfficeSystem.getCurrentBoxOfficeData()
-            : [];
-        const container = document.getElementById('films-in-theaters');
-        
-        if (!container) return;
-        
-        const inTheatersFilms = boxOfficeData.filter(f => f.phase === 'in_theaters');
-        
-        if (inTheatersFilms.length === 0) {
-            container.innerHTML = '<div class="no-content">No films currently in theaters</div>';
-            return;
-        }
-        
-        container.innerHTML = inTheatersFilms.map(film => createBoxOfficeCard(film)).join('');
-    }
-
-    /**
-     * Create production film card HTML
-     */
-    function createFilmProductionCard(film) {
-        const progressPercent = getProductionProgress(film);
-        const statusColor = getProductionStatusColor(film.phase);
-        const normalizedPhase = normalizePhase(film.phase);
-        const budget = film.actualBudget ?? film.currentBudget ?? film.originalBudget ?? 0;
-        const oscarInfo = getFilmOscarInfo(film);
-
-        return `
-            <div class="film-card production-card ${oscarInfo.hasOscars ? 'oscar-winner' : ''}">
-                <div class="film-header">
-                    <h4 class="film-title">
-                        ${film.title}
-                        ${oscarInfo.display}
-                    </h4>
-                    <span class="film-budget">$${budget.toLocaleString()}</span>
-                </div>
-                <div class="film-info">
-                    <span class="genre-tag">${film.genre}</span>
-                    <span class="phase-indicator ${statusColor}">${formatPhase(normalizedPhase)}</span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: ${progressPercent}%"></div>
-                </div>
-                <div class="film-details">
-                    ${getFilmPhaseDetails(film)}
-                </div>
-                ${normalizedPhase === 'post_production_complete' ?
-                    `<button class="distribute-btn cta-button" data-film-id="${film.id}">DISTRIBUTE</button>` : ''
-                }
-            </div>
-        `;
-    }
-
-    /**
-     * Create box office performance card
-     */
-    function createBoxOfficeCard(film) {
-        const distribution = film.distribution;
-        const currentWeek = distribution.currentWeek;
-        const weekData = distribution.boxOfficeResults.weeks[currentWeek - 1];
-
-        if (!weekData) return '';
-
-        const totalGross = distribution.boxOfficeResults.weeks
-            .slice(0, currentWeek)
-            .reduce((sum, week) => sum + week.grossRevenue, 0);
-
-        const totalStudioRevenue = distribution.boxOfficeResults.weeks
-            .slice(0, currentWeek)
-            .reduce((sum, week) => sum + week.studioRevenue, 0);
-
-        const oscarInfo = getFilmOscarInfo(film);
-
-        return `
-            <div class="film-card box-office-card ${oscarInfo.hasOscars ? 'oscar-winner' : ''}">
-                <div class="film-header">
-                    <h4 class="film-title">
-                        ${film.title}
-                        ${oscarInfo.display}
-                    </h4>
-                    <span class="week-indicator">Week ${currentWeek}</span>
-                </div>
-                <div class="box-office-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">This Week:</span>
-                        <span class="stat-value">${weekData.grossRevenue.toLocaleString()}</span>
-                        ${weekData.dropoff > 0 ? `<span class="dropoff">↓${weekData.dropoff}%</span>` : ''}
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Total Gross:</span>
-                        <span class="stat-value">$${totalGross.toLocaleString()}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Your Revenue:</span>
-                        <span class="stat-value revenue">$${totalStudioRevenue.toLocaleString()}</span>
-                    </div>
-                </div>
-                <div class="film-info">
-                    <span class="strategy-tag">${formatDistributionStrategy(distribution.strategy)}</span>
-                    ${oscarInfo.nominated ? '<span class="oscar-nominated-tag">Oscar Nominated</span>' : ''}
-                </div>
-            </div>
-        `;
-    }
-
-    /**
-     * Show specific section of the game
-     */
-    function showSection(sectionName) {
-        // Hide all sections
-        const sections = document.querySelectorAll('.game-section');
-        sections.forEach(section => section.style.display = 'none');
-
-        // Show requested section
-        const targetSection = document.getElementById(`${sectionName}-section`);
-        if (targetSection) {
-            targetSection.style.display = 'block';
-
-            // Update section content
-            switch(sectionName) {
-                case 'scripts':
-                    updateScriptsSection();
-                    break;
-                case 'finances':
-                    updateFinancesSection();
-                    break;
-                case 'studio':
-                    updateStudioSection();
-                    break;
-                case 'talent':
-                    updateTalentSection();
-                    break;
-                case 'timeline':
-                    updateTimelineSection();
-                    break;
-                case 'achievements':
-                    updateAchievementsSection();
-                    break;
-            }
-        }
-
-        // Update navigation active state
-        document.querySelectorAll('.nav-button').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        document.querySelector(`[data-section="${sectionName}"]`)?.classList.add('active');
-    }
-
-    /**
-     * Update scripts section
-     */
-    function updateScriptsSection() {
-        const availableScripts = window.ScriptLibrary.getAvailableScripts();
-        const container = document.getElementById('available-scripts');
-        
-        if (!container) return;
-        
-        container.innerHTML = availableScripts.map(script => createScriptCard(script)).join('');
-    }
-
-    /**
-     * Create script selection card
-     */
-    function createScriptCard(script) {
-        const gameState = window.HollywoodMogul.getGameState();
-        const canAfford = gameState.cash >= script.budget;
-        
-        return `
-            <div class="script-card ${!canAfford ? 'unaffordable' : ''}">
-                <div class="script-header">
-                    <h4 class="script-title">${script.title}</h4>
-                    <span class="script-budget">$${script.budget.toLocaleString()}</span>
-                </div>
-                <div class="script-info">
-                    <span class="genre-tag">${script.genre}</span>
-                    <span class="quality-rating">Quality: ${script.quality}/100</span>
-                </div>
-                <div class="script-details">
-                    <p class="script-logline">${script.logline}</p>
-                    <div class="script-requirements">
-                        <div class="req-item">
-                            <span class="req-label">Shooting Schedule:</span>
-                            <span class="req-value">${script.shootingDays} days</span>
-                        </div>
-                        <div class="req-item">
-                            <span class="req-label">Censor Risk:</span>
-                            <span class="risk-indicator ${script.censorRisk.toLowerCase()}">${script.censorRisk}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="script-projection">
-                    <p class="projection-label">Projected Box Office:</p>
-                    <p class="projection-range">$${script.boxOfficeProjection.min.toLocaleString()} - $${script.boxOfficeProjection.max.toLocaleString()}</p>
-                </div>
-                <button class="greenlight-btn ${canAfford ? 'cta-button' : 'disabled-button'}" 
-                        data-script-id="${script.id}" 
-                        ${!canAfford ? 'disabled' : ''}>
-                    ${canAfford ? 'GREENLIGHT' : 'INSUFFICIENT FUNDS'}
-                </button>
-            </div>
-        `;
-    }
-
-    /**
-     * Update finances section
-     */
-    function updateFinancesSection() {
-        const gameState = window.HollywoodMogul.getGameState();
-        const runway = window.HollywoodMogul.calculateRunwayWeeks();
-
-        // Calculate monthly revenue from various sources
-        let monthlyRevenue = 0;
-
-        // Add investment income
-        if (gameState.finances && gameState.finances.investments) {
-            monthlyRevenue += gameState.finances.investments.reduce((total, inv) => {
-                return total + (inv.monthlyReturn || 0);
-            }, 0);
-        }
-
-        // Add box office income (if tracked in finances)
-        if (gameState.finances && gameState.finances.monthlyIncome) {
-            monthlyRevenue += gameState.finances.monthlyIncome;
-        }
-
-        const financial = {
-            monthlyBurn: gameState.monthlyBurn,
-            runway: runway,
-            monthlyRevenue: monthlyRevenue,
-            netFlow: monthlyRevenue - gameState.monthlyBurn
-        };
-        const container = document.getElementById('financial-details');
-
-        if (!container) return;
-        
-        container.innerHTML = `
-            <div class="financial-overview">
-                <div class="financial-card">
-                    <h4>Monthly Cash Flow</h4>
-                    <div class="cash-flow-breakdown">
-                        <div class="flow-item income">
-                            <span class="flow-label">Box Office Revenue</span>
-                            <span class="flow-value">+$${financial.monthlyRevenue.toLocaleString()}</span>
-                        </div>
-                        <div class="flow-item expense">
-                            <span class="flow-label">Studio Operations</span>
-                            <span class="flow-value">-$${financial.monthlyBurn.toLocaleString()}</span>
-                        </div>
-                        <div class="flow-item ${financial.netFlow >= 0 ? 'profit' : 'loss'}">
-                            <span class="flow-label">Net Flow</span>
-                            <span class="flow-value">${financial.netFlow >= 0 ? '+' : ''}$${financial.netFlow.toLocaleString()}</span>
-                        </div>
-                    </div>
-                </div>
-                
-                ${createLoansSection(financial)}
-                ${createRecentTransactionsSection()}
-            </div>
-        `;
-    }
-
-    /**
-     * Create loans and credit section
-     */
-    function createLoansSection(financial) {
-        const gameState = window.HollywoodMogul.getGameState();
-        const availableLoans = window.FinancialSystem.getAvailableLoans();
-        
-        let loansHTML = '<div class="financial-card"><h4>Loans & Credit</h4>';
-        
-        if (gameState.loans && gameState.loans.length > 0) {
-            loansHTML += '<div class="active-loans">';
-            gameState.loans.forEach(loan => {
-                loansHTML += `
-                    <div class="loan-item">
-                        <span class="loan-type">${loan.type === 'bank' ? 'Bank Loan' : 'Mob Loan'}</span>
-                        <span class="loan-balance">$${loan.balance.toLocaleString()}</span>
-                        <span class="loan-payment">$${loan.monthlyPayment.toLocaleString()}/mo</span>
-                    </div>
-                `;
-            });
-            loansHTML += '</div>';
-        }
-        
-        if (availableLoans.length > 0) {
-            loansHTML += '<div class="available-loans"><h5>Available Credit</h5>';
-            availableLoans.forEach(loan => {
-                loansHTML += `
-                    <div class="loan-offer">
-                        <div class="loan-details">
-                            <span class="loan-name">${loan.name}</span>
-                            <span class="loan-terms">${loan.terms}</span>
-                        </div>
-                        <button class="loan-btn cta-button" 
-                                data-loan-type="${loan.type}" 
-                                data-amount="${loan.maxAmount}">
-                            Borrow $${loan.maxAmount.toLocaleString()}
-                        </button>
-                    </div>
-                `;
-            });
-            loansHTML += '</div>';
-        }
-        
-        return loansHTML + '</div>';
-    }
-
-    /**
-     * Create recent transactions section
-     */
-    function createRecentTransactionsSection() {
-        const transactions = window.FinancialSystem.getRecentTransactions(10);
-        
-        let html = '<div class="financial-card"><h4>Recent Transactions</h4>';
-        
-        if (transactions.length === 0) {
-            html += '<div class="no-content">No recent transactions</div>';
-        } else {
-            html += '<div class="transactions-list">';
-            transactions.forEach(transaction => {
-                const amountClass = transaction.amount >= 0 ? 'income' : 'expense';
-                const sign = transaction.amount >= 0 ? '+' : '';
-                html += `
-                    <div class="transaction-item">
-                        <span class="transaction-desc">${transaction.description}</span>
-                        <span class="transaction-amount ${amountClass}">${sign}$${transaction.amount.toLocaleString()}</span>
-                        <span class="transaction-date">${formatDate(transaction.date)}</span>
-                    </div>
-                `;
-            });
-            html += '</div>';
-        }
-        
-        return html + '</div>';
-    }
-
-    /**
-     * Update alerts section
-     */
-    function updateAlerts() {
-        const gameState = window.HollywoodMogul.getGameState();
-        const alerts = generateCurrentAlerts(gameState);
-        const container = document.getElementById('alerts-section');
-        
-        if (!container) return;
-        
-        if (alerts.length === 0) {
-            container.innerHTML = '<div class="no-alerts">All systems running smoothly</div>';
-            return;
-        }
-        
-        container.innerHTML = alerts.map(alert => `
-            <div class="alert-item ${alert.severity}">
-                <div class="alert-content">
-                    <h4 class="alert-title">${alert.title}</h4>
-                    <p class="alert-message">${alert.message}</p>
-                </div>
-                ${alert.action ? `<button class="alert-action">${alert.action}</button>` : ''}
-            </div>
-        `).join('');
-    }
-
-    /** Month name for a 1-based month index (TimeSystem.getCurrentDate().month). */
-    function getMonthName(month) {
-        const names = ['January', 'February', 'March', 'April', 'May', 'June',
-            'July', 'August', 'September', 'October', 'November', 'December'];
-        return names[(month - 1 + 12) % 12] || '';
-    }
-
-    /**
-     * Update time display
-     */
-    function updateTimeDisplay() {
-        const currentDate = window.TimeSystem.getCurrentDate();
-        const element = document.getElementById('current-date');
-        
-        if (element) {
-            element.textContent = `${getMonthName(currentDate.month)} ${currentDate.year}`;
-        }
-        
-        // Update era indicator (getCurrentPeriod requires the year and can
-        // return null for uncovered years)
-        const eraElement = document.getElementById('current-era');
-        if (eraElement) {
-            const era = window.TimeSystem.getCurrentPeriod(currentDate.year);
-            if (era) {
-                eraElement.textContent = era.name;
-                eraElement.className = `era-indicator era-${era.key}`;
-            }
-        }
-    }
-
-    /**
-     * Update events log
-     */
-    function updateEventsLog() {
-        const gameState = window.HollywoodMogul.getGameState();
-        const eventLog = Array.isArray(gameState.events) ? gameState.events : [];
-        const recentEvents = eventLog.slice(-5).reverse();
-        const container = document.getElementById('events-log');
-
-        if (!container) return;
-        
-        if (recentEvents.length === 0) {
-            container.innerHTML = '<div class="no-content">No recent events</div>';
-            return;
-        }
-        
-        container.innerHTML = recentEvents.map(event => {
-            const dateStr = event.date instanceof Date ?
-                window.TimeSystem.formatDate(event.date, 'short') :
-                (event.date || '');
-            return `
-                <div class="event-item ${event.type || ''}">
-                    <div class="event-icon">${getEventIcon(event.type)}</div>
-                    <div class="event-content">
-                        <h4 class="event-title">${event.title || ''}</h4>
-                        <p class="event-message">${event.message || ''}</p>
-                        <span class="event-date">${dateStr}</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    /**
-     * Greenlight a script — routes through censorship/MPAA evaluation first
-     */
-    // Greenlight is owned by Integration (one owner per verb — CODE-015).
-    // These thin delegates keep old callers and modal onclick strings working.
-    function greenlightScript(scriptId) {
-        if (window.Integration && window.Integration.handleScriptGreenlight) {
-            window.Integration.handleScriptGreenlight(scriptId);
-        }
-    }
-
-    function completePendingGreenlight() {
-        if (window.Integration && window.Integration.completeIntegrationGreenlight) {
-            window.Integration.completeIntegrationGreenlight();
-        }
-    }
-
-    /**
-     * Show distribution modal for completed film
-     */
-    function showDistributionModal(filmId) {
-        const gameState = window.HollywoodMogul.getGameState();
-        const film = findFilmById(gameState, filmId);
-
-        if (!film) return;
-
-        const strategies = window.BoxOfficeSystem.getDistributionStrategies(film);
-        
-        const modal = document.createElement('div');
-        modal.className = 'modal-overlay';
-        modal.innerHTML = `
-            <div class="modal distribution-modal">
-                <div class="modal-header">
-                    <h3>Distribute "${film.title}"</h3>
-                    <button class="modal-close">×</button>
-                </div>
-                <div class="modal-content">
-                    <div class="film-summary">
-                        <p><strong>Budget:</strong> $${(film.actualBudget ?? film.currentBudget ?? film.originalBudget ?? 0).toLocaleString()}</p>
-                        <p><strong>Genre:</strong> ${film.genre}</p>
-                        <p><strong>Quality:</strong> ${film.scriptQuality}/100</p>
-                    </div>
-                    <div class="distribution-strategies">
-                        ${Object.keys(strategies).map(key => createStrategyCard(key, strategies[key], filmId)).join('')}
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(modal);
-    }
-
-    /**
-     * Create distribution strategy card
-     */
-    function createStrategyCard(key, strategy, filmId) {
-        const isAffordable = strategy.canAfford;
-        
-        return `
-            <div class="strategy-card ${!isAffordable ? 'unaffordable' : ''}">
-                <h4>${strategy.name}</h4>
-                <p class="strategy-desc">${strategy.description}</p>
-                <div class="strategy-stats">
-                    ${strategy.marketingCost > 0 ? 
-                        `<div class="stat">Marketing: $${strategy.marketingCost.toLocaleString()}</div>` : ''
-                    }
-                    ${strategy.guaranteedPayment ? 
-                        `<div class="stat">Guaranteed: $${strategy.guaranteedPayment.toLocaleString()}</div>` :
-                        `<div class="stat">Projected Gross: $${strategy.projectedGross.toLocaleString()}</div>`
-                    }
-                    <div class="stat profit ${strategy.projectedProfit >= 0 ? 'positive' : 'negative'}">
-                        Expected ${strategy.projectedProfit >= 0 ? 'Profit' : 'Loss'}: $${Math.abs(strategy.projectedProfit).toLocaleString()}
-                    </div>
-                </div>
-                <button class="strategy-btn ${isAffordable ? 'cta-button' : 'disabled-button'}" 
-                        data-film-id="${filmId}" 
-                        data-strategy="${key}"
-                        ${!isAffordable ? 'disabled' : ''}>
-                    ${isAffordable ? 'SELECT' : 'CANNOT AFFORD'}
-                </button>
-            </div>
-        `;
-    }
-
-    /**
-     * Execute distribution strategy
-     */
-    function executeDistribution(filmId, strategy) {
-        const result = window.BoxOfficeSystem.releaseFilm(filmId, strategy);
-        
-        closeAllModals();
-        
-        if (result.success) {
-            updateDashboard();
-            const message = strategy === 'states_rights' ?
-                `Rights sold for $${result.payment.toLocaleString()}` :
-                `Film released with ${getStrategyName(strategy)}`;
-            showNotification('Film Released!', message, 'success');
-        } else {
-            showNotification('Distribution Failed', result.message, 'error');
-        }
-    }
-
-    /**
-     * Take out a loan
-     */
-    function takeLoan(loanType, amount) {
-        const result = window.FinancialSystem.takeLoan(loanType, amount);
-        
-        if (result.success) {
-            updateDashboard();
-            showNotification('Loan Approved', `Received $${amount.toLocaleString()}`, 'success');
-        } else {
-            showNotification('Loan Denied', result.message, 'error');
-        }
-    }
-
-    /**
-     * Close all modals
-     */
-    function closeAllModals() {
-        const modals = document.querySelectorAll('.modal-overlay');
-        modals.forEach(modal => modal.remove());
-    }
-
-    /**
-     * Show notification toast
-     */
-    function showNotification(title, message, type = 'info') {
-        const notification = document.createElement('div');
-        notification.className = `notification ${type}`;
-        notification.innerHTML = `
-            <div class="notification-content">
-                <h4 class="notification-title">${title}</h4>
-                <p class="notification-message">${message}</p>
-            </div>
-            <button class="notification-close">×</button>
-        `;
-        
-        // Add to page
-        const container = document.getElementById('notifications') || document.body;
-        container.appendChild(notification);
-        
-        // Auto remove after 5 seconds
-        setTimeout(() => {
-            notification.remove();
-        }, 5000);
-        
-        // Manual close
-        notification.querySelector('.notification-close').onclick = () => {
-            notification.remove();
-        };
-    }
-
-    // Helper functions
-    function getCashStatusClass(cash, runway) {
-        if (runway < 4) return 'critical';
-        if (runway < 8) return 'warning';
-        if (cash > 500000) return 'excellent';
-        return 'normal';
-    }
-
-    function getRunwayStatusClass(weeks) {
-        if (weeks < 4) return 'critical';
-        if (weeks < 8) return 'warning'; 
-        if (weeks > 20) return 'excellent';
-        return 'normal';
-    }
-
-    function getProductionProgress(film) {
-        const phases = ['greenlit', 'pre_production', 'shooting', 'post_production', 'post_production_complete'];
-        const normalizedPhase = normalizePhase(film.phase);
-        const currentIndex = phases.indexOf(normalizedPhase);
-        return currentIndex >= 0 ? ((currentIndex + 1) / phases.length) * 100 : 0;
-    }
-
-    function getProductionStatusColor(phase) {
-        phase = normalizePhase(phase);
-        const colors = {
-            'greenlit': 'phase-greenlit',
-            'pre_production': 'phase-prep',
-            'shooting': 'phase-shooting',
-            'post_production': 'phase-post',
-            'post_production_complete': 'phase-complete',
-            'in_theaters': 'phase-theaters',
-            'completed': 'phase-completed'
-        };
-        return colors[phase] || 'phase-unknown';
-    }
-
-    function formatPhase(phase) {
-        phase = normalizePhase(phase);
-        const formats = {
-            'greenlit': 'Greenlit',
-            'pre_production': 'Pre-Production',
-            'shooting': 'Shooting',
-            'post_production': 'Post-Production',
-            'post_production_complete': 'Ready for Release',
-            'in_theaters': 'In Theaters',
-            'completed': 'Completed'
-        };
-        return formats[phase] || phase;
-    }
-
-    function getFilmPhaseDetails(film) {
-        const phase = normalizePhase(film.phase);
-        switch(phase) {
-            case 'shooting':
-                return `<div class="phase-details">Day ${film.productionDay || 1} of ${film.shootingDays}</div>`;
-            case 'post_production':
-                return `<div class="phase-details">Editing in progress...</div>`;
-            case 'post_production_complete':
-                return `<div class="phase-details">Ready for distribution</div>`;
-            default:
-                return '';
-        }
-    }
-
-    function formatDistributionStrategy(strategy) {
-        const names = {
-            'wide': 'Wide Release',
-            'limited': 'Limited',
-            'states_rights': 'States Rights'
-        };
-        return names[strategy] || strategy;
-    }
-
-    function generateCurrentAlerts(gameState) {
-        const alerts = [];
-        const runway = window.HollywoodMogul.calculateRunwayWeeks();
-
-        // Financial alerts
-        if (runway < 4) {
-            alerts.push({
-                title: 'CRITICAL: Cash Crisis',
-                message: `Only ${Math.floor(runway)} weeks of cash remaining!`,
-                severity: 'critical'
-            });
-        } else if (runway < 8) {
-            alerts.push({
-                title: 'WARNING: Low Cash',
-                message: `${Math.floor(runway)} weeks of runway remaining`,
-                severity: 'warning'
-            });
-        }
-        
-        // Production alerts
-        const readyForDistribution = getAllFilms(gameState).filter(f =>
-            normalizePhase(f.phase) === 'post_production_complete'
-        );
-        if (readyForDistribution.length > 0) {
-            alerts.push({
-                title: 'Films Ready for Release',
-                message: `${readyForDistribution.length} film(s) awaiting distribution decision`,
-                severity: 'info'
-            });
-        }
-
-        return alerts;
-    }
-
-    function getStrategyName(strategy) {
-        const names = {
-            wide: 'Wide Release',
-            limited: 'Limited Release',
-            states_rights: "States' Rights Sale"
-        };
-        return names[strategy] || strategy;
-    }
-
-    function getFilmOscarInfo(film) {
-        const wins = film.oscarWins || 0;
-        const nominations = film.oscarNominations || 0;
-        const hasOscars = wins > 0;
-        const nominated = nominations > 0;
-
-        let display = '';
-        if (wins > 0) {
-            const trophies = '🏆'.repeat(Math.min(wins, 5)); // Max 5 trophies shown
-            display = `<span class="oscar-trophies" title="${wins} Oscar${wins > 1 ? 's' : ''}">${trophies}</span>`;
-        }
-
-        return { hasOscars, nominated, wins, nominations, display };
-    }
-
-    function updateAchievementsSection() {}
-    function showAchievementDetails() {}
-    function updateTalentSection() {}
-    function signTalent() {}
-    function releaseContract() {}
-
-    /**
-     * Update Technology panel on dashboard
-     */
-    function updateTechnologyPanel() {
-        var container = document.getElementById('technology-panel');
-        if (!container || !window.TechnologySystem) return;
-
-        var gameState = window.HollywoodMogul.getGameState();
-        var owned = gameState.technologies || [];
-        var available = window.TechnologySystem.getAvailableTechnologies
-            ? window.TechnologySystem.getAvailableTechnologies(gameState) : [];
-        var purchasable = available.filter(function(t) { return t.canPurchase; });
-
-        var html = '';
-
-        if (owned.length > 0) {
-            html += '<div class="tech-owned">';
-            owned.forEach(function(tech) {
-                html += '<div class="tech-badge">' + tech.name + '</div>';
-            });
-            html += '</div>';
-        }
-
-        if (purchasable.length > 0) {
-            html += '<div class="tech-available">' +
-                '<button class="action-btn primary tech-shop-btn">RESEARCH (' + purchasable.length + ' available)</button>' +
-                '</div>';
-        } else if (owned.length === 0) {
-            html += '<div class="no-content">No technologies available yet</div>';
-        }
-
-        container.innerHTML = html;
-    }
-
-    /**
-     * Show Technology purchase modal
-     */
-    function showTechnologyModal() {
-        var gameState = window.HollywoodMogul.getGameState();
-        if (!window.TechnologySystem || !window.TechnologySystem.getAvailableTechnologies) return;
-
-        var available = window.TechnologySystem.getAvailableTechnologies(gameState);
-        var modalContent = document.getElementById('modal-content');
-        var modalOverlay = document.getElementById('modal-overlay');
-        if (!modalContent || !modalOverlay) return;
-
-        var html = '<h2>TECHNOLOGY RESEARCH</h2>' +
-            '<p class="section-description">Invest in new filmmaking technology</p>' +
-            '<div class="tech-grid">';
-
-        available.forEach(function(tech) {
-            var costDisplay = '$' + tech.cost.toLocaleString();
-            var canBuy = tech.canPurchase;
-            var reason = tech.reason || '';
-
-            html += '<div class="tech-card ' + (canBuy ? '' : 'locked') + '">' +
-                '<div class="tech-header">' +
-                '<h4>' + tech.name + '</h4>' +
-                '<span class="tech-cost">' + costDisplay + '</span>' +
-                '</div>' +
-                '<div class="tech-year">Available: ' + tech.yearAvailable + '</div>' +
-                '<div class="tech-benefits">';
-
-            if (tech.benefits) {
-                if (tech.benefits.qualityBonus) html += '<div class="benefit">Quality +' + tech.benefits.qualityBonus + '</div>';
-                if (tech.benefits.revenueMultiplier && tech.benefits.revenueMultiplier > 1) html += '<div class="benefit">Revenue x' + tech.benefits.revenueMultiplier.toFixed(1) + '</div>';
-                if (tech.benefits.tvDefenseBonus) html += '<div class="benefit">TV Defense +' + (tech.benefits.tvDefenseBonus * 100).toFixed(0) + '%</div>';
-            }
-
-            html += '</div>';
-
-            if (canBuy) {
-                html += '<button class="action-btn primary purchase-tech-btn" data-tech-key="' + tech.key + '">RESEARCH</button>';
-            } else {
-                html += '<div class="tech-locked-reason">' + reason + '</div>';
-            }
-
-            html += '</div>';
-        });
-
-        html += '</div>';
-        modalContent.innerHTML = html;
-        modalOverlay.classList.remove('hidden');
-    }
-
-    /**
-     * Handle technology purchase
-     */
-    function handleTechPurchase(techKey) {
-        var gameState = window.HollywoodMogul.getGameState();
-        var result = window.TechnologySystem.purchaseTechnology(techKey, gameState);
-
-        if (result.success) {
-            showNotification('Technology Acquired', result.tech.name + ' is now available!', 'success');
-            showTechnologyModal(); // Refresh modal
-            updateDashboard();
-        } else {
-            showNotification('Research Failed', result.message, 'error');
-        }
-    }
-
-    /**
-     * Update Franchise panel on dashboard
-     */
-    function updateFranchisePanel() {
-        var container = document.getElementById('franchise-panel');
-        if (!container || !window.FranchiseSystem) return;
-
-        var gameState = window.HollywoodMogul.getGameState();
-        var franchises = gameState.franchises || [];
-
-        if (franchises.length === 0) {
-            container.innerHTML = '<div class="no-content">No franchises yet. Hit films (2x budget) create franchise opportunities.</div>';
-            return;
-        }
-
-        var active = window.FranchiseSystem.getActiveFranchises
-            ? window.FranchiseSystem.getActiveFranchises(gameState) : [];
-
-        var html = '';
-        active.forEach(function(f) {
-            var loyaltyPct = Math.round((f.audienceLoyalty || 0) * 100);
-            html += '<div class="franchise-card">' +
-                '<div class="franchise-header">' +
-                '<h4>' + f.name + '</h4>' +
-                '<span class="franchise-films">' + f.filmCount + ' films</span>' +
-                '</div>' +
-                '<div class="franchise-stats">' +
-                '<span class="franchise-genre">' + (f.genre || 'unknown') + '</span>' +
-                '<span class="franchise-loyalty">Audience: ' + loyaltyPct + '%</span>' +
-                '</div>' +
-                (f.canMakeSequel ? '<div class="franchise-sequel">Sequel available!</div>' : '') +
-                '</div>';
-        });
-
-        container.innerHTML = html;
-    }
-
-    /**
-     * Update content regulation panel (Pre-Code / Hays Code / MPAA)
-     */
-    function updateRegulationPanel() {
-        var container = document.getElementById('regulation-panel');
-        if (!container) return;
-
-        if (!window.CensorshipSystem || !window.CensorshipSystem.getCensorshipStatus) {
-            container.innerHTML = '<div class="no-content">Content regulation system unavailable</div>';
-            return;
-        }
-
-        var gameState = window.HollywoodMogul.getGameState();
-        var status = window.CensorshipSystem.getCensorshipStatus(gameState);
-
-        var html = '<div class="regulation-status">';
-        html += '<div class="regulation-header">';
-        html += '<span class="regulation-icon">' + status.icon + '</span>';
-        html += '<span class="regulation-era">' + status.era + '</span>';
-        html += '</div>';
-        html += '<p class="regulation-desc">' + status.description + '</p>';
-
-        if (status.regulationType === 'mpaa' && status.availableRatings) {
-            html += '<div class="regulation-ratings">Available: ';
-            html += status.availableRatings.map(function(r) {
-                return '<span class="rating-badge-mini rating-' + r.toLowerCase() + '">' +
-                    r.replace('13', '-13').replace('17', '-17') + '</span>';
-            }).join(' ');
-            html += '</div>';
-        }
-
-        html += '</div>';
-        container.innerHTML = html;
-    }
-
-    /**
-     * Clean up dashboard resources
-     */
     function destroy() {
-        busUnsubs.forEach(function (unsub) { try { unsub(); } catch (e) {} });
-        busUnsubs = [];
-        if (updateInterval) {
-            clearInterval(updateInterval);
-            updateInterval = null;
+        document.removeEventListener('click',onClick);
+        document.removeEventListener('change',onChange);
+        cleanups.splice(0).forEach(f=>f());
+        initialized=false;
+    }
+    // A single clock action may emit many events. Paint once when it settles.
+    function queueRender() {
+        if (queued || !state().interactiveCuts) return;
+        queued=true;
+        queueMicrotask(() => { queued=false; if (initialized && state().gameStarted) updateDashboard(); });
+    }
+    function nextAction() {
+        const cut = inCut()[0];
+        if (cut) return ['cut','Choose the cut',cut.id];
+        const ready = state().completedFilms.find(awaiting);
+        if (ready) return ['release','Book theaters',ready.id];
+        return ['advance', state().activeFilms.length || state().completedFilms.some(f=>f.inTheaters)
+            ? 'Next decision' : 'Next scripts'];
+    }
+    function step() {
+        const [action,,id] = nextAction();
+        if (action==='cut') return Screening.open(id);
+        if (action==='release') return ReleaseDesk.open(id);
+        showSection('dashboard');
+        HollywoodMogul.advanceTime('decision');
+    }
+    function showSection(key) {
+        if (!by(key+'-section')) return;
+        current=key;
+        document.querySelectorAll('.game-section').forEach(node=>{
+            const show=node.id===key+'-section';
+            node.style.display=show?'block':'none';
+            node.classList.toggle('active',show);
+        });
+        document.querySelectorAll('#game-navigation button').forEach(b=>{
+            b.classList.toggle('active',b.dataset.section===key);
+            if(b.dataset.section===key) b.setAttribute('aria-current','page');
+            else b.removeAttribute('aria-current');
+        });
+        if (state().gameStarted) updateDashboard();
+        if (state().interactiveCuts) window.scrollTo(0,0);
+    }
+    function updateDashboard() {
+        const s=state();
+        if(!s.gameStarted) return;
+        const header=document.querySelector('#game-header .studio-logo h1');
+        header.textContent=s.studioName;
+        const tag = document.querySelector('#game-header .studio-tagline');
+        tag.textContent='Hollywood  ·  Est. '+new Date(s.scenario?.startDate || s.currentDate).getFullYear();
+        text('current-date',day(s.currentDate));
+        text('current-era',TimeSystem.getCurrentPeriod(s.gameYear)?.name || 'Studio history');
+        text('current-cash',money(s.cash));
+        text('monthly-burn',money(s.monthlyBurn)+'/mo');
+        text('cash-runway',weeks(Math.max(0,HollywoodMogul.calculateRunwayWeeks())));
+        text('office-reputation',Math.round(s.reputation)+'/100');
+        text('week-label','Week '+s.gameWeek+'  ·  '+day(s.currentDate));
+        by('cash-runway').classList.toggle('o-red',HollywoodMogul.calculateRunwayWeeks()<12);
+        if(previous!=null && previous!==s.cash) lastBalance = s.cash-previous;
+        previous=s.cash;
+        text('cash-delta',lastBalance ? delta(lastBalance)+' last move' : s.activeFilms.length+' / '+capacity()+' slots in use');
+        by('cash-delta').classList.toggle('o-red',lastBalance<0);
+        text('btn-next',nextAction()[1]+' →');
+        switch(current) {
+            case 'dashboard': return renderOffice();
+            case 'scripts': return renderScripts();
+            case 'archive': return renderLibrary();
+            case 'talent': return updateTalentSection();
+            case 'achievements': return updateAchievementsSection();
+            case 'timeline': return window.TimelineUI?.renderTimeline();
+            case 'studio': return window.updateStudioSectionFull();
+            case 'finances': return renderBooks();
         }
-        if (boundClickHandler) {
-            document.removeEventListener('click', boundClickHandler);
-            boundClickHandler = null;
+    }
+    function renderOffice() {
+        const s=state(), market=available(), pictures=s.completedFilms;
+        const ready=pictures.filter(awaiting), cuts=inCut(), playing=pictures.filter(f=>f.inTheaters);
+        const fresh = !s.activeFilms.length && !pictures.length;
+        const urgent = ready.length || cuts.length;
+        const canMake=s.activeFilms.length<capacity();
+        const ordered=[...cuts,...ready,...s.activeFilms.filter(f=>!cuts.includes(f)),...playing];
+        const latest=pictures.filter(f=>f.distribution && !f.inTheaters).sort((a,b)=>new Date(b.releaseDate)-new Date(a.releaseDate))[0];
+        const full = !canMake;
+        const top=cuts[0] || ready[0] || playing.find(opening) || s.activeFilms[0] || playing[0];
+        const action = cuts.length ? link('cut','See the preview →',top.id,'o-btn') :
+            ready.length ? link('release','Choose a release →',top.id,'o-btn') :
+            top?.inTheaters ? link('release',report(top)?.canExpand?'Consider expansion →':'Read the returns →',top.id,'o-btn') :
+            link('go','Read the scripts →','scripts','o-btn');
+        const hero = fresh ? 'Your first picture' : cuts.length ? 'The preview is in' : ready.length ?
+            'A picture to release' : top?.inTheaters ? 'At the box office' : s.activeFilms.length ? 'On the lot' : 'Your next picture';
+        const intro = fresh ? 'The stages are quiet. They still cost '+money(s.monthlyBurn)+' a month. Pick a script to see who’s free and what it will cost.' :
+            cuts.length ? 'The audience saw “'+esc(top.title)+'” last night. The editor needs a decision.' :
+            ready.length ? '“'+esc(top.title)+'” is ready. Choose how much to risk getting it into theaters.' :
+            top?.inTheaters ? '“'+esc(top.title)+'” · '+esc(report(top)?.headline)+' · '+money(report(top).gross)+' in ticket sales so far.' :
+            top ? '“'+esc(top.title)+'” has about '+weeks(ProductionSystem.weeksRemaining(top,s))+' left. Advance to the next decision.' :
+            'Your stages are free. Read the latest submissions or check the books before committing.';
+        const lead = full && !urgent && !top?.inTheaters ? link('step','Next decision →','','o-btn') : action;
+        const alerts=(s.currentEvents||[]).slice().reverse().filter(a=>a.message && !/monthly expenses:|welcome to mogul|^classic start:/i.test(a.message)).slice(0,4);
+        const news=RivalStudios.getIndustryNews(s,3);
+        const goal = s.scenario?.victoryConditions || {};
+        const targets=[goal.films && (s.stats.filmsProduced||0)+' / '+goal.films+' films',
+            goal.reputation && goal.reputation+' reputation',goal.cash && money(goal.cash)+' cash',
+            goal.debtFree && 'clear the estate debt',goal.oscarWins && goal.oscarWins+' Oscars',goal.integrityScore && goal.integrityScore+' integrity',
+            goal.patrioticFilms && goal.patrioticFilms+' war films',goal.directorFilms && goal.directorFilms+' with Wexler'].filter(Boolean);
+        const cashTight = s.cash < 3*s.monthlyBurn;
+        const alert = s.receivership && s.cash<=0 ? 'Receivership · '+weeks(s.receivership.weeksRemaining)+' left to get back above zero.' :
+            cashTight ? 'Less than three months of overhead left. Protect enough cash for distribution.' : '';
+        const note = batch?.elapsed ? 'Advanced '+weeks(batch.elapsed)+(batch.reason?' · '+pretty(batch.reason):'') : '';
+        const memo = a => `<li><small>${a.timestamp?day(a.timestamp):'This week'}</small>${esc(a.message)}</li>`;
+        const last=latest && report(latest);
+        by('front-office').innerHTML=`
+            ${alert ? `<div class="o-urgent">${alert} ${link('go','Open the books →','finances')}</div>`:''}
+            <div class="o-hero"><div class="o-kicker">${note || 'From the front office'}</div>
+                <h2>${hero}</h2><p>${intro}</p>${lead}</div>
+            <div class="o-layout"><div>
+            ${ordered.length?`<div class="o-rule"><h3>Production slate</h3>${canMake?link('go','Add a picture +','scripts'):'<span>All stages booked</span>'}</div>
+                ${ordered.map(f=>filmRow(f,cuts.includes(f))).join('')}`:''}
+            ${last ? `<div class="o-rule"><h3>Final returns</h3>${link('go','All pictures →','archive')}</div>${filmRow(latest)}`:''}
+            ${canMake && market.length?`<div class="o-rule"><h3>${fresh?'On your desk':'From the story department'}</h3>
+                ${link('go','All scripts ('+market.length+') →','scripts')}</div>
+                <div class="o-covers">${shortlist(market).map(x=>scriptCard(x,true)).join('')}</div>`:''}
+            ${!ordered.length && !market.length ? '<p class="o-empty">Fresh scripts arrive at the beginning of each month. Advance to the next delivery.</p>' : ''}
+            </div><aside>
+                <div class="o-rule"><h3>${esc(s.scenario?.name || 'Studio')}</h3></div>
+                <p>${s.scenarioVictoryAchieved?'Objectives met. See how your studio fares through 1949.':esc(goal.description || 'Stay solvent through 1949.')}</p>
+                <div class="o-goals">${targets.map(t=>`<span>${t}</span>`).join('')}</div>
+                ${s.scenario?link('mission','Full objectives →'):''}
+                ${s.runSeed!=null?`<p class="o-note">Replay number · ${esc(s.runSeed)}</p>`:''}
+                <div class="o-rule"><h3>Studio wire</h3></div>
+                <ol class="o-wire">${alerts.length?alerts.map(memo).join(''):`<li><small>Business affairs</small>Keep a reserve for prints and publicity. Your first ticket sale may be months away.</li>`}</ol>
+                ${news.length?`<div class="o-rule"><h3>Across town</h3></div><ol class="o-wire">${news.map(memo).join('')}</ol>`:''}
+                ${link('press','Read the trades →')}
+                ${pictures.length ? link('go','Awards campaign →','achievements') : ''}
+            </aside></div>`;
+    }
+    function filmRow(f,cut=false) {
+        const r=report(f), ready=awaiting(f), active=!f.distribution && !ready;
+        const left=active?ProductionSystem.weeksRemaining(f,state()):0;
+        const credits=[f.leadActors?.[0]?.name, f.director?.name && 'Dir. '+f.director.name].filter(Boolean).join('  ·  ');
+        const detail = cut?'Preview decision':ready?'Ready to release':active?pretty(f.phase)+' · ~'+weeks(left)+' left':
+            f.inTheaters?'Theaters · week '+r.week : r?.strategy==='states_rights'?'Rights sold':'Run closed';
+        const progress = active ? Math.max(1,Math.round(100*(f.totalWeeks || 0)/Math.max(1,(f.totalWeeks || 0)+left))) : 100;
+        return `<article class="o-film">${art(f)}<div>
+            <div class="o-kicker">${detail}</div><h4>${esc(f.title)}</h4><p>${esc(credits)}${!active && f.finalQuality?' · '+f.finalQuality+'/100':''}</p>
+            ${f.letter?`<p><b>${f.letter.kept==null?'Promised the ending':f.letter.kept?'Promise kept':'Recut over objection'}</b> · ${esc(f.letter.from)}${f.letter.reply?' · “'+esc(f.letter.reply)+'”':''}</p>`:''}
+            ${active ? `<progress value="${progress}" max="100" aria-label="Production progress"></progress>` : ''}
+            ${f.screening ? `<details><summary>${esc(f.screening.choice)}</summary><p>${esc(f.screening.scene)}</p><p>${esc(f.screening.response)}</p></details>`:''}
+            </div><div class="o-payoff">${active || ready ? amount('Film cost',money(f.actualBudget||f.originalBudget)) :
+                amount(f.inTheaters?'Net to date':'Picture net',delta(r?.net))}
+            ${cut?link('cut','See preview →',f.id):ready?link('release','Book theaters →',f.id): active?
+                link('production','Cost sheet →',f.id):link('release',r?.canExpand?'Consider expansion →':'Box office →',f.id)}
+            </div></article>`;
+    }
+    function shortlist(market) {
+        const picks = [];
+        const seen = new Set();
+        const sorted = market.slice().sort((a,b)=>Number(!!b.letter)-Number(!!a.letter)||(b.pinned||0)-(a.pinned||0)|| (b.arrivalWeek||0)-(a.arrivalWeek||0));
+        const low=market.reduce((a,b)=>a.budget<b.budget?a:b);
+        for (const f of [sorted.find(x=>x.letter)||sorted.find(x=>x.pinned)||low, ...sorted]) {
+            if (picks.length<3 && !seen.has(tiles[f.genre])) {picks.push(f);seen.add(tiles[f.genre]);}
         }
-        if (boundKeyHandler) {
-            document.removeEventListener('keydown', boundKeyHandler);
-            boundKeyHandler = null;
-        }
-        isInitialized = false;
+        for (const f of sorted) if(picks.length<3 && !picks.includes(f)) picks.push(f);
+        return picks;
+    }
+    function scriptCard(f,compact) {
+        const s=state(), base=money(f.budget), risk=Number(f.censorRisk)||0;
+        const prev=s.completedFilms.filter(x=>x.genre===f.genre && x.distribution && !x.inTheaters);
+        const age=f.arrived==null?0:s.currentDate.getFullYear()*12+s.currentDate.getMonth()-f.arrived;
+        const term=f.letter?'Personal project · '+(6-age)+' deliveries left':f.isSequel?'Series rights held':f.pinned?'Pinned':age>=2?'Leaves next month':(3-age)+' deliveries left';
+        const codes = CensorshipSystem.getCensorshipStatus(s).regulationType;
+        const heat = f.isSequel ? 'Sequel' : codes==='none'?'Pre-Code': risk>=65?'High Code risk':risk>=35?'Some Code risk':'Low Code risk';
+        const avg=prev.length?prev.reduce((a,x)=>a+report(x).net,0)/prev.length:0;
+        return `<article class="o-script">
+            <button class="o-cover" data-office="package" data-id="${esc(f.id)}" aria-label="Read ${esc(f.title)}">${art(f)}<span>${pretty(f.genre)}</span></button>
+            <div class="o-script-body">
+            ${f.letter ? `<div class="o-kicker">From ${esc(f.letter.from)} · personal project</div>`:''}
+            <h4>${esc(f.title)}</h4><p>${esc(f.description)}</p>
+            ${f.letter ? `<p class="o-letter">“${esc(f.letter.pitch)}” <br>After <i>${esc(f.letter.previous)}</i> · ${6-age} deliveries left</p>`:''}
+            <div class="o-terms"><b>${base}</b><span>Script ${Math.round(f.quality)}/100</span></div>
+            ${compact?'':`<p class="o-extra">${heat} · ${f.shootingDays} shooting days<br>${term}
+                ${prev.length?'<br>Studio average in genre '+delta(avg)+' ('+prev.length+')':''}</p>`}
+            <div class="o-actions"><button class="greenlight-btn o-btn" data-script-id="${esc(f.id)}">Cast &amp; budget</button>
+            ${compact||f.isSequel||f.letter?'':link('pin',f.pinned?'Unpin':'Pin',f.id)}</div></div></article>`;
+    }
+    function renderScripts() {
+        const s=state(), all=available();
+        if (!['all','pinned','sequels','letters'].includes(filter) && !all.some(f=>f.genre===filter)) filter='all';
+        let list = all.filter(x=>filter==='all'||filter==='letters'&&x.letter||filter==='pinned'&&x.pinned||filter==='sequels'&&x.isSequel||filter===x.genre);
+        list.sort((a,b)=>order==='budget'?a.budget-b.budget:order==='quality'?b.quality-a.quality:
+            order==='risk'?a.censorRisk-b.censorRisk:(b.arrivalWeek||0)-(a.arrivalWeek||0));
+        const select = (id,label,opts,chosen) => `<label>${label}<select id="${id}">${opts.map(([v,n])=>
+            `<option value="${esc(v)}" ${chosen===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+        by('available-scripts').innerHTML=`<div class="o-rule"><h2>Story department</h2>
+            <span>${s.activeFilms.length} of ${capacity()} production slots occupied</span></div>
+            <div class="o-toolbar">${select('o-genre','Show',[['all','All scripts'],['pinned','Pinned'],['letters','Personal projects'],['sequels','Sequels'],
+                ...Array.from(new Set(all.map(f=>f.genre))).sort().map(g=>[g,pretty(g)])],filter)}
+            ${select('o-order','Order by',[['delivery','Newest first'],['quality','Script score'],['budget','Lowest budget'],['risk','Least censor risk']],order)}
+            <p>${list.length} scripts · Prices before casting and revisions. Pin up to three to keep them beyond three monthly deliveries. Sequels stay on file.</p></div>
+            <div class="o-covers">${list.map(x=>scriptCard(x,false)).join('') || '<p class="o-empty">Nothing here yet. Change the filter or advance a month.</p>'}</div>`;
     }
 
+    function renderLibrary() {
+        const closed=state().completedFilms.filter(f=>f.distribution && !f.inTheaters);
+        const sum=k=>closed.reduce((n,f)=>n+(report(f)[k]||0),0);
+        const ranked=films().reverse().sort((a,b)=>shelf==='profit'?
+            (b.distribution?report(b).net:-Infinity)-(a.distribution?report(a).net:-Infinity):
+            shelf==='craft'?(b.finalQuality||0)-(a.finalQuality||0):new Date(b.startDate)-new Date(a.startDate));
+        const best=[...closed].sort((a,b)=>report(b).net-report(a).net)[0];
+        by('film-library').innerHTML=`<div class="o-rule"><h2>The picture library</h2>
+            ${link('go','Awards campaign →','achievements')}</div>
+            <div class="o-summary">${amount('Closed runs',closed.length)}${amount('Ticket sales',money(sum('gross')))}
+            ${amount('Picture net',delta(sum('net')))}${amount('Oscars',state().stats.oscarsWon || 0)}</div>
+            <p class="o-note">Closed runs include rights sales. Picture net excludes studio overhead. ${best?'Best result so far · '+esc(best.title)+' ('+delta(report(best).net)+').':''}</p>
+            <div class="o-actions"><button class="o-link" data-retrospective>Retrospective</button>${[['latest','Recent'],['profit','Net earnings'],['craft','Final quality']].map(([v,n])=>link('shelf',n,v,v===shelf?'o-btn':'o-link')).join('')}</div>
+            <div class="o-library">${ranked.map(f=>filmRow(f,inCut().includes(f))).join('') || '<p class="o-empty">Greenlight a script to start your library. Each picture keeps its cast, cut and financial results.</p>'}</div>`;
+    }
+
+    function renderBooks() {
+        const s=state(), loans=s.finances?.loans || [];
+        const pay=FinancialSystem.calculateTotalMonthlyPayments(s), overhead=s.monthlyBurn;
+        const offered=FinancialSystem.getAvailableLoans(), tx=FinancialSystem.getRecentTransactions(24);
+        const due=s.debtPaymentSchedule;
+        const debt=loans.reduce((a,x)=>a+x.remainingBalance,s.debt||0);
+        const perMonth=overhead+pay;
+        const averageDays=30.44;
+
+        const firstDate=s.activeFilms.length?Math.min(...s.activeFilms.map(f=>ProductionSystem.weeksRemaining(f,s))):null;
+        const burnToFirst=firstDate!=null?Math.ceil(firstDate*7/averageDays*perMonth):null;
+        by('financial-details').innerHTML=`<div class="o-rule"><h2>The books</h2>${link('go','Picture returns →','archive')}</div>
+            <div class="o-summary">${amount('Cash',money(s.cash))}${amount('Overhead / mo',money(overhead))}
+            ${amount('Next loan payments',money(pay))}${amount('Total principal owed',money(debt))}</div>
+            <p class="o-note">At today’s costs, cash covers approximately ${Math.max(0,s.cash/Math.max(1,perMonth)).toFixed(1)} months of overhead and loan service.
+            ${firstDate!=null?'Your next film needs roughly '+money(burnToFirst)+' of carrying time. ':''}Estimate excludes new receipts, estate payments and release costs.</p>
+            ${s.debt && due?`<div class="o-urgent">The estate owes ${money(s.debt)}. Next payment of ${money(Math.min(s.debt,due.amount))} in ${weeks(due.nextPayment-s.gameWeek+1)}.</div>`:''}
+            <div class="o-layout"><div>
+            <div class="o-rule"><h3>Recent entries</h3></div>
+            ${tx.map(t=>`<div class="o-entry"><small>${day(t.date)}</small><span>${esc(t.description)}</span><b class="${t.amount<0?'o-red':''}">${delta(t.amount)}</b></div>`).join('')||'<p>The ledger opens with your first transaction.</p>'}
+            </div><aside><div class="o-rule"><h3>Financing</h3></div>
+            ${loans.map(x=>`<p>${esc(x.lender)} · ${money(x.remainingBalance)} · ${x.paymentsRemaining} payments left</p>`).join('')}
+            ${s.finances?.mobFavorsOwed?`<p class="o-red">Favors owed to Carmine · ${s.finances.mobFavorsOwed}</p>`:''}
+            ${offered.map(x=>`<div class="o-loan"><h4>${esc(x.name)}</h4>
+                <p>Up to ${money(x.maxAmount)} · ${x.terms}</p>
+                ${link('borrow','Review terms →',x.type)}</div>`).join('')||'<p>No new credit available.</p>'}
+            </aside></div>`;
+    }
+    function borrow(id) {
+        const l=FinancialSystem.LOAN_TYPES[id];
+        const terms={MOB:'Carmine collects in favors. Each costs reputation and attracts federal attention.',
+            ADVANCE_DISTRIBUTOR:'While you owe money, new releases must book theaters. Your studio keeps 40% of ticket sales for the entire run, even after repayment.',
+            PRIVATE_INVESTOR:'Interest is charged monthly on the balance outstanding.',
+            BANK:'Payments include principal and interest on the outstanding balance.'};
+        HollywoodMogul.showModal(`<div class="o-sheet"><div class="o-kicker">Credit agreement</div><h2>${esc(l.name)}</h2>
+            <p>${terms[id]}</p><label>Amount · ${money(l.minAmount)} to ${money(l.maxAmount)}
+            <input id="credit-size" type="number" step="1" min="${l.minAmount}" max="${l.maxAmount}" value="${l.minAmount}"></label>
+            <p id="credit-terms"></p><div class="o-actions"><button class="o-btn" id="accept-credit">Accept loan</button>${link('close','Cancel')}</div></div>`,
+            {onShow:()=>{
+                const input=by('credit-size'), accept=by('accept-credit');
+                input.oninput=()=>{
+                    const n=input.valueAsNumber, term=FinancialSystem.calculateLoanTerm(n,l);
+                    accept.disabled=!Number.isSafeInteger(n)||n<l.minAmount||n>l.maxAmount;
+                    text('credit-terms',accept.disabled?'Enter a whole dollar amount within the range.':
+                        term+' months · '+(100*l.baseInterestRate).toFixed(1)+'% monthly · first payment '+money(Math.floor(n/term)+Math.floor(n*l.baseInterestRate))+
+                        (id==='MOB'?' · '+Math.ceil(n/100000)+' favor(s)':''));
+                };
+                input.oninput();
+                accept.onclick=()=>{
+                    const r=FinancialSystem.takeLoan(id,input.valueAsNumber);
+                    showNotification(r.success?'Loan received':'Loan declined',r.success?money(r.loan.originalAmount):r.message);
+                    updateDashboard();
+                };
+            }});
+    }
+    function showGuide() {
+        HollywoodMogul.showModal(`<div class="o-sheet"><div class="o-kicker">A new studio head’s first week</div><h2>Getting a picture made</h2>
+            <p><b>Read a script.</b> Compare the premise, script score and basic production cost. Pin one to keep it on your desk. Casting is free to explore.</p>
+            <p><b>Sign a company.</b> Choose a director, a lead and a schedule. Greenlighting pays the production cost up front. Keep several months of overhead and enough for prints. The books show your obligations.</p>
+            <p><b>Roll the camera.</b> Next decision skips up to thirteen weeks and stops for business. A quiet lot advances to the next script delivery. A month or a week lets you control timing.</p>
+            <p><b>Trust your audience.</b> Choose a cut at the preview. Craft, audience appeal, cash and an artist’s trust can pull in different directions. A director you back may send a personal project. Those offers last six months.</p>
+            <p><b>Book theaters.</b> Balance the cost of a wide opening against a limited run or a sale of rights. Check a limited opening after one week for expansion. Review results in Pictures and campaign for awards before the season closes.</p>
+            <p><b>Stay open through 1949.</b> Click the scenario objective for your particular assignment. Save in this browser or export a copy from Manage. Press ? for this guide.</p>
+            <div class="o-actions">${link('close','Back to work','','o-btn')}</div></div>`);
+    }
+    function production(f) {
+        if(!f)return;
+        const schedule=Object.entries(f.schedule||{});
+        HollywoodMogul.showModal(`<div class="o-sheet"><div class="o-kicker">Daily production report · ${day(state().currentDate)}</div>
+            <h2>${esc(f.title)}</h2><p>${esc(f.description)}</p>
+            <div class="o-summary">${amount('Committed',money(f.originalBudget))}${amount('Overages',money((f.actualBudget||f.originalBudget)-f.originalBudget))}
+            ${amount('Working score',Math.round(f.currentQuality || f.scriptQuality))}${amount('To go','~'+weeks(ProductionSystem.weeksRemaining(f,state())))}</div>
+            ${schedule.map(([phase,n])=>`<div class="o-entry"><span>${phase===f.phase?'Now →':''}</span>${pretty(phase)}<b>${weeks(n)}</b></div>`).join('')}
+            <p>${f.delayWeeks?'Delays remaining · '+weeks(f.delayWeeks)+'. ':''}The budget is prepaid. Normal weekly spending draws on that budget. New charges and overhead come out of cash.</p>
+            ${link('close','Back to work','','o-btn')}</div>`);
+    }
+    function onChange(e) {
+        if (e.target.id==='o-genre') filter=e.target.value;
+        else if (e.target.id==='o-order') order=e.target.value;
+        else return;
+        renderScripts(); by(e.target.id).focus({preventScroll:true});
+    }
+    function onClick(e) {
+        const button=e.target.closest?.('[data-office]');
+        if(!button)return;
+        const {office:key,id}=button.dataset;
+        switch(key) {
+            case 'go': return showSection(id);
+            case 'package': return Packaging.open(id);
+            case 'production': return production(films().find(f=>String(f.id)===id));
+            case 'pin': {
+                const x=ScriptLibrary.getScriptById(id);
+                if(x?.letter || x?.isSequel) return;
+                if(x && !x.pinned && available().filter(f=>f.pinned).length>=3) {
+                    return showNotification('Three scripts pinned','Unpin one to make room.','warning');
+                }
+                if(x) x.pinned=!x.pinned;
+                renderScripts();
+                return;
+            }
+            case 'cut': return Screening.open(id);
+            case 'release': return ReleaseDesk.open(id);
+            case 'shelf': shelf=id; return renderLibrary();
+            case 'step': return step();
+            case 'mission': return ScenarioUI.showScenarioProgress();
+            case 'guide': return showGuide();
+            case 'close': return HollywoodMogul.closeModal();
+            case 'press': return NewspaperSystem.showNewspaper(state());
+            case 'borrow': return borrow(id);
+        }
+    }
+    function showNotification(title,message,type='info') {
+        const node=document.createElement('div');
+        node.className='o-alert '+type;
+        node.textContent=title+' · '+message;
+        const root=by('notifications');
+        if(!root)return;
+        while(root.children.length>=2)root.firstChild.remove();
+        root.appendChild(node);
+        setTimeout(()=>node.remove(),3200);
+    }
+    function updateTalentSection() { window.TalentDesk?.updateTalentSection(); }
+    function updateAchievementsSection() { window.Honors?.render(); }
     return {
-        init: init,
-        destroy: destroy,
-        updateDashboard: updateDashboard,
-        showSection: showSection,
-        showNotification: showNotification,
-        showDistributionModal: showDistributionModal,
-        completePendingGreenlight: completePendingGreenlight,
-        showTechnologyModal: showTechnologyModal,
-        updateAchievementsSection: updateAchievementsSection,
-        showAchievementDetails: showAchievementDetails,
-        updateTalentSection: updateTalentSection,
-        signTalent: signTalent,
-        releaseContract: releaseContract
+        init, art, destroy, updateDashboard, showSection, showNotification, showGuide,
+        showDistributionModal: id=>ReleaseDesk.open(id),
+        updateAchievementsSection, updateTalentSection,
+        showTechnologyModal:()=>showSection('studio'),
+        signTalent:(...args)=>window.TalentDesk.signTalent(...args),
+        releaseContract:(...args)=>window.TalentDesk.releaseContract(...args),
+        completePendingGreenlight:()=>window.Integration.completeIntegrationGreenlight()
     };
 })();

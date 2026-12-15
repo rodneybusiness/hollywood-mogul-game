@@ -7,6 +7,8 @@
 window.EventSystem = (function() {
     'use strict';
 
+    const roll = () => window.HollywoodMogul?.random?.('events') ?? Math.random();
+
     // ========================================================================
     // COMPREHENSIVE EVENT DATABASE WITH BRANCHING CHOICES
     // ========================================================================
@@ -2532,7 +2534,7 @@ window.EventSystem = (function() {
      */
     function getEligibleEvents(gameState, film) {
         const allEvents = [];
-        const currentPhase = film.phase || 'PRODUCTION';
+        const currentPhase = film.phase === 'PRINCIPAL_PHOTOGRAPHY' ? 'PRODUCTION' : (film.phase || 'PRODUCTION');
         const currentYear = gameState.gameYear || 1940;
 
         // Gather all events from all categories
@@ -2620,19 +2622,21 @@ window.EventSystem = (function() {
         }
 
         // Pick random active film
-        const film = gameState.activeFilms[Math.floor(Math.random() * gameState.activeFilms.length)];
-        const eligibleEvents = getEligibleEvents(gameState, film);
+        const film = gameState.activeFilms[Math.floor(roll() * gameState.activeFilms.length)];
+        if (film.pendingIncident || film.eventChoice || window.Screening?.needsCut?.(film, gameState)) return null;
+        const recent = (gameState.completedFilms || []).slice(-12).map(f => f.eventChoice?.id);
+        const eligibleEvents = getEligibleEvents(gameState, film).filter(event => !recent.includes(event.id));
 
         if (eligibleEvents.length === 0) return null;
 
         // Weighted random selection based on probability
         let totalProbability = eligibleEvents.reduce((sum, e) => sum + (e.probability || 0.05), 0);
-        let roll = Math.random() * totalProbability;
+        let ticket = roll() * totalProbability;
         let cumulative = 0;
 
         for (const event of eligibleEvents) {
             cumulative += (event.probability || 0.05);
-            if (roll <= cumulative) {
+            if (ticket <= cumulative) {
                 return triggerEvent(event, film, gameState);
             }
         }
@@ -2644,6 +2648,7 @@ window.EventSystem = (function() {
      * Trigger an event and show choice modal
      */
     function triggerEvent(event, film, gameState) {
+        if (gameState.interactiveCuts) gameState.pendingIncident = { eventId: event.id, filmId: film.id };
         // Store event context for choice handling
         window.EventSystem._currentEvent = {
             event: event,
@@ -2652,7 +2657,7 @@ window.EventSystem = (function() {
         };
 
         // Display event modal with choices
-        showEventModal(event, film);
+        if (gameState.interactiveCuts) showEventModal(event, film);
 
         return {
             event: event,
@@ -2664,76 +2669,44 @@ window.EventSystem = (function() {
     /**
      * Display event modal with dramatic choices
      */
-    function showEventModal(event, film) {
-        const choicesHTML = event.choices.map((choice, index) => {
-            const costDisplay = choice.cost > 0 ? `<span class="choice-cost">Cost: $${choice.cost.toLocaleString()}</span>` : '';
-            return `
-                <div class="event-choice-card" onclick="EventSystem.selectChoice(${index})">
-                    <div class="choice-header">
-                        <h4>${choice.text}</h4>
-                        ${costDisplay}
-                    </div>
-                    <div class="choice-effects">
-                        ${formatEffects(choice.effects)}
-                    </div>
-                    <div class="choice-outcome">
-                        <em>"${choice.outcome}"</em>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        const modalHTML = `
-            <div class="crisis-event-modal">
-                <div class="crisis-header">
-                    <h2>🎬 PRODUCTION CRISIS</h2>
-                    <h3>${event.name}</h3>
-                </div>
-                <div class="crisis-film">
-                    <strong>Film:</strong> ${film.title}
-                </div>
-                <div class="crisis-description">
-                    <p>${event.description}</p>
-                </div>
-                <div class="crisis-choices">
-                    <h4>What do you do?</h4>
-                    ${choicesHTML}
-                </div>
-            </div>
-        `;
-
-        if (window.HollywoodMogul && window.HollywoodMogul.showModal) {
-            window.HollywoodMogul.showModal(modalHTML);
-        } else {
-            console.warn('[EVENT] Modal display system not available');
-            // Fallback: auto-select first choice
-            selectChoice(0);
-        }
+    function resume(gameState) {
+        const pending = gameState.pendingIncident;
+        const film = gameState.activeFilms.find(f => f.id === pending?.filmId);
+        const event = getEventById(pending?.eventId);
+        if (film && event) triggerEvent(event, film, gameState);
     }
 
-    /**
-     * Format effects for display
-     */
+    function showEventModal(event, film) {
+        const slip = document.createElement('section');
+        slip.className = 'career-slip';
+        slip.innerHTML = '<small></small><h2></h2><p></p>';
+        slip.querySelector('small').textContent = 'Production office  /  ' + film.title;
+        slip.querySelector('h2').textContent = event.name;
+        slip.querySelector('p').textContent = event.description;
+        event.choices.forEach((choice, index) => {
+            const button = document.createElement('button');
+            const description = document.createElement('b');
+            const terms = document.createElement('span');
+            description.textContent = choice.text;
+            terms.textContent = formatEffects(choice.effects);
+            button.append(description, terms);
+            button.addEventListener('click', () => selectChoice(index));
+            slip.append(button);
+        });
+        window.HollywoodMogul.showModal(slip, { required: true });
+    }
+
     function formatEffects(effects) {
-        const effectDescriptions = [];
-
-        if (effects.budget < 0) effectDescriptions.push(`💰 Cost: $${Math.abs(effects.budget).toLocaleString()}`);
-        if (effects.weeks > 0) effectDescriptions.push(`⏱️ Delay: +${effects.weeks} weeks`);
-        if (effects.weeks < 0) effectDescriptions.push(`⏱️ Ahead: ${effects.weeks} weeks`);
-        if (effects.quality > 0) effectDescriptions.push(`⭐ Quality: +${effects.quality}`);
-        if (effects.quality < 0) effectDescriptions.push(`⭐ Quality: ${effects.quality}`);
-        if (effects.reputation > 0) effectDescriptions.push(`🎭 Reputation: +${effects.reputation}`);
-        if (effects.reputation < 0) effectDescriptions.push(`🎭 Reputation: ${effects.reputation}`);
-        if (effects.scandal > 0) effectDescriptions.push(`📰 Scandal: +${effects.scandal}`);
-        if (effects.hype > 0) effectDescriptions.push(`📢 Hype: +${effects.hype}`);
-        if (effects.oscarPotential > 0) effectDescriptions.push(`🏆 Oscar Potential: +${effects.oscarPotential}`);
-        if (effects.morale > 0) effectDescriptions.push(`😊 Morale: +${effects.morale}`);
-        if (effects.morale < 0) effectDescriptions.push(`😞 Morale: ${effects.morale}`);
-        if (effects.boxOfficeBoost > 1) effectDescriptions.push(`💵 Box Office: +${Math.round((effects.boxOfficeBoost - 1) * 100)}%`);
-        if (effects.boxOfficeBoost < 1) effectDescriptions.push(`💵 Box Office: ${Math.round((effects.boxOfficeBoost - 1) * 100)}%`);
-        if (effects.randomOutcome) effectDescriptions.push(`🎲 Random Outcome`);
-
-        return effectDescriptions.join('<br>') || 'Various effects';
+        const terms = [];
+        const signed = n => n > 0 ? '+' + n : String(n);
+        if (effects.budget) terms.push((effects.budget < 0 ? 'Cost ' : 'Save ') + '$' + Math.abs(effects.budget).toLocaleString());
+        for (const key of ['weeks','quality','reputation','hype','morale']) {
+            if (effects[key]) terms.push(signed(effects[key]) + ' ' + key);
+        }
+        if (effects.boxOfficeBoost) terms.push(signed(Math.round((effects.boxOfficeBoost - 1) * 100)) + '% draw');
+        if (effects.randomOutcome) terms.push('A gamble');
+        if (effects.filmCancelled) terms.push('Cancel production');
+        return terms.join('  ·  ') || 'Keep the current budget';
     }
 
     /**
@@ -2756,6 +2729,14 @@ window.EventSystem = (function() {
 
         // Apply choice effects
         applyChoiceEffects(choice, film, gameState);
+        delete gameState.pendingIncident;
+        film.eventChoice = { id: event.id, title: event.name, choice: choice.text, outcome: choice.outcome };
+        if (Array.isArray(film.productionEvents)) film.productionEvents.push({
+            week: film.totalWeeks, type: event.name, description: choice.outcome, text: choice.text
+        });
+        window.HollywoodMogul?.addEvent?.({ type: 'production', title: event.name,
+            message: film.title + ' · ' + choice.text + '. ' + choice.outcome });
+        if (window.SaveLoadSystem?.isIronmanMode?.()) window.SaveLoadSystem.ironmanSave(gameState);
 
         // Show outcome
         if (window.HollywoodMogul && window.HollywoodMogul.addAlert) {
@@ -2791,14 +2772,27 @@ window.EventSystem = (function() {
         // P3.8 (audit DESIGN-007): consequences land on the fields the
         // production/box-office pipeline actually reads — the old writes
         // (film.quality / weeksRemaining / budgetSpent) were placebo.
-        if (effects.budget && window.HollywoodMogul && window.HollywoodMogul.spendCash) {
-            window.HollywoodMogul.spendCash(Math.abs(effects.budget));
-            film.spentToDate = (film.spentToDate || 0) + Math.abs(effects.budget);
+        if (effects.budget < 0) {
+            if (window.ProductionSystem?.chargeExtra) {
+                window.ProductionSystem.chargeExtra(film, -effects.budget, 'Incident', gameState);
+            } else {
+                window.HollywoodMogul?.spendCash?.(-effects.budget);
+                film.spentToDate = (film.spentToDate || 0) - effects.budget;
+            }
+        } else if (effects.budget > 0) {
+            const saving = Math.min((film.actualBudget || film.originalBudget) - 1, effects.budget);
+            gameState.cash += saving;
+            gameState.totalExpenses -= saving;
+            film.actualBudget = (film.actualBudget || film.originalBudget) - saving;
+            window.FinancialSystem?.addTransaction?.(saving, film.title + ' · production savings');
         }
-
-        if (effects.weeks) {
-            film.delayWeeks = (film.delayWeeks || 0) + Math.max(0, effects.weeks);
-            if (effects.weeks > 0) film.onSchedule = false;
+        if (effects.weeks > 0) {
+            film.delayWeeks = (film.delayWeeks || 0) + effects.weeks;
+            film.onSchedule = false;
+        } else if (effects.weeks < 0) {
+            // Never skip a phase or an unresolved preview.
+            film.weeksInCurrentPhase = Math.min(Math.max(0, (film.schedule?.[film.phase] || 1) - 1),
+                (film.weeksInCurrentPhase || 0) - effects.weeks);
         }
 
         if (effects.quality) {
@@ -2836,6 +2830,8 @@ window.EventSystem = (function() {
         if (effects.filmCancelled) {
             film.status = 'CANCELLED';
             film.active = false;
+            gameState.activeFilms = gameState.activeFilms.filter(item => item !== film);
+            (gameState.cancelledFilms ||= []).push(film);
         }
 
         if (effects.randomOutcome) {
@@ -2848,10 +2844,10 @@ window.EventSystem = (function() {
      * Handle random outcome events
      */
     function handleRandomOutcome(film) {
-        const isPositive = Math.random() > 0.5;
+        const isPositive = roll() > 0.5;
 
         if (isPositive) {
-            film.quality = Math.min(100, (film.quality || 50) + 15);
+            film.currentQuality = Math.min(100, (film.currentQuality ?? 50) + 15);
             film.morale = Math.min(100, (film.morale || 50) + 10);
             if (window.HollywoodMogul && window.HollywoodMogul.addAlert) {
                 window.HollywoodMogul.addAlert({
@@ -2862,7 +2858,7 @@ window.EventSystem = (function() {
                 });
             }
         } else {
-            film.quality = Math.max(0, (film.quality || 50) - 15);
+            film.currentQuality = Math.max(0, (film.currentQuality ?? 50) - 15);
             film.morale = Math.max(0, (film.morale || 50) - 15);
             if (window.HollywoodMogul && window.HollywoodMogul.addAlert) {
                 window.HollywoodMogul.addAlert({
@@ -2880,7 +2876,7 @@ window.EventSystem = (function() {
      */
     function processWeeklyEventCheck(gameState) {
         // 20% chance per week for a production event
-        if (Math.random() < 0.20) {
+        if (roll() < 0.20) {
             generateRandomEvent(gameState);
         }
     }
@@ -2901,6 +2897,7 @@ window.EventSystem = (function() {
     // ========================================================================
     return {
         generateRandomEvent,
+        resume,
         processWeeklyEventCheck,
         selectChoice,
         getEventById,

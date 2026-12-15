@@ -5,6 +5,8 @@
 
 window.FinancialSystem = (function() {
     'use strict';
+
+    const roll = () => window.HollywoodMogul?.random?.('finances') ?? Math.random();
     
     // Loan types and their brutal terms
     const LOAN_TYPES = {
@@ -32,7 +34,6 @@ window.FinancialSystem = (function() {
                 minReputation: 60,
                 profitableFilms: 3 // At least 3 profitable films
             },
-            profitShare: 0.20, // Investors take 20% of profits for 5 years
             description: 'Wealthy investors seeking long-term returns on quality pictures',
             riskLevel: 'MEDIUM'
         },
@@ -58,7 +59,7 @@ window.FinancialSystem = (function() {
             },
             distributionLock: true, // Must use their theaters
             revenueShare: 0.60, // They take 60% instead of normal 50%
-            description: 'Advance payment from theater chains against future film revenues',
+            description: 'For pictures booked before repayment, theaters keep 60% throughout the run. You cannot sell rights while the advance is outstanding.',
             riskLevel: 'MEDIUM'
         }
     };
@@ -171,8 +172,12 @@ window.FinancialSystem = (function() {
             // Apply payments
             gameState.cash -= (interestPayment + principalPayment);
             loan.remainingBalance -= principalPayment;
-            loan.totalInterestPaid += interestPayment;
+            gameState.totalExpenses = (gameState.totalExpenses || 0) + interestPayment;
+            loan.totalInterestPaid = (loan.totalInterestPaid || 0) + interestPayment;
             loan.paymentsRemaining -= 1;
+            loan.monthlyInterest = calculateInterestPayment(loan);
+            loan.monthlyPrincipal = calculatePrincipalPayment(loan);
+            addTransaction(-interestPayment - principalPayment, loan.lender + ' · principal and interest');
             
             // Check for loan completion
             if (loan.remainingBalance <= 0 || loan.paymentsRemaining <= 0) {
@@ -189,7 +194,7 @@ window.FinancialSystem = (function() {
         // accrue forever with zero consequence, making Carmine's 0% money
         // strictly free). Each month a favor is outstanding there's a
         // chance he collects: reputation and federal attention pay for it.
-        if (gameState.finances.mobFavorsOwed > 0 && Math.random() < 0.15) {
+        if (gameState.finances.mobFavorsOwed > 0 && roll() < 0.15) {
             gameState.finances.mobFavorsOwed -= 1;
             gameState.reputation = Math.max(0, gameState.reputation - 5);
             gameState.finances.fbiAttention = (gameState.finances.fbiAttention || 0) + 10;
@@ -210,6 +215,8 @@ window.FinancialSystem = (function() {
         });
         
         gameState.cash += monthlyInvestmentIncome;
+        gameState.totalRevenue = (gameState.totalRevenue || 0) + monthlyInvestmentIncome;
+        if (monthlyInvestmentIncome) addTransaction(monthlyInvestmentIncome, 'Investment income');
         
         // Update financial tracking
         const netCashFlow = monthlyInvestmentIncome - totalInterest - totalPrincipal;
@@ -236,7 +243,7 @@ window.FinancialSystem = (function() {
     /**
      * Show loan options to player
      */
-    function showLoanOptions(gameState) {
+    function showLoanOptions(gameState = window.HollywoodMogul.getGameState()) {
         if (!gameState.finances) {
             initializeFinancialSystem(gameState);
         }
@@ -406,10 +413,17 @@ window.FinancialSystem = (function() {
         
         // Calculate loan terms
         const termMonths = calculateLoanTerm(amount, loanType);
-        const monthlyInterest = amount * loanType.baseInterestRate;
-        const principalPayment = amount / termMonths;
-        const totalMonthlyPayment = monthlyInterest + principalPayment;
-        const totalInterest = monthlyInterest * termMonths;
+        const preview = {
+            originalAmount: amount, remainingBalance: amount, termMonths, paymentsRemaining: termMonths,
+            interestRate: loanType.baseInterestRate
+        };
+        const totalMonthlyPayment = calculateInterestPayment(preview) + calculatePrincipalPayment(preview);
+        let totalInterest = 0;
+        while (preview.paymentsRemaining) {
+            totalInterest += calculateInterestPayment(preview);
+            preview.remainingBalance -= calculatePrincipalPayment(preview);
+            preview.paymentsRemaining--;
+        }
         const totalRepayment = amount + totalInterest;
         
         previewDiv.innerHTML = `
@@ -424,7 +438,7 @@ window.FinancialSystem = (function() {
                     <span class="preview-value">${termMonths} months</span>
                 </div>
                 <div class="preview-item">
-                    <span class="preview-label">Monthly Payment:</span>
+                    <span class="preview-label">First payment:</span>
                     <span class="preview-value">$${totalMonthlyPayment.toLocaleString()}</span>
                 </div>
                 <div class="preview-item">
@@ -486,8 +500,8 @@ window.FinancialSystem = (function() {
             interestRate: loanType.baseInterestRate,
             termMonths: calculateLoanTerm(amount, loanType),
             paymentsRemaining: calculateLoanTerm(amount, loanType),
-            monthlyInterest: amount * loanType.baseInterestRate,
-            monthlyPrincipal: amount / calculateLoanTerm(amount, loanType),
+            monthlyInterest: Math.floor(amount * loanType.baseInterestRate),
+            monthlyPrincipal: Math.floor(amount / calculateLoanTerm(amount, loanType)),
             totalInterestPaid: 0,
             originationDate: new Date(gameState.currentDate),
             specialTerms: {
@@ -505,7 +519,9 @@ window.FinancialSystem = (function() {
         
         gameState.finances.loans.push(loan);
         gameState.cash += amount;
-        
+        addTransaction(amount, loan.lender + ' · borrowed');
+        window.EventBus?.emit('financial:updated', { cash: gameState.cash, change: amount });
+
         // Special handling for mob loans
         if (loanType.favorSystem) {
             gameState.finances.mobFavorsOwed += Math.ceil(amount / 100000); // 1 favor per $100k
@@ -675,6 +691,8 @@ window.FinancialSystem = (function() {
         
         // Make the investment
         gameState.cash -= investment.cost;
+        addTransaction(-investment.cost, investment.name + ' · purchased');
+        window.EventBus?.emit('financial:updated', { cash: gameState.cash, change: -investment.cost });
         
         if (!gameState.finances) {
             initializeFinancialSystem(gameState);
@@ -720,7 +738,7 @@ window.FinancialSystem = (function() {
         }
         
         // 15% chance per month if favors are owed
-        return Math.random() < 0.15;
+        return roll() < 0.15;
     }
     
     /**
@@ -737,7 +755,7 @@ window.FinancialSystem = (function() {
         
         if (availableFavors.length === 0) return;
         
-        const favor = availableFavors[Math.floor(Math.random() * availableFavors.length)];
+        const favor = availableFavors[Math.floor(roll() * availableFavors.length)];
         
         showMobFavorRequest(favor, gameState);
     }
@@ -848,7 +866,7 @@ window.FinancialSystem = (function() {
             'Your theater bookings mysteriously get "mixed up"'
         ];
         
-        const retaliationType = retaliation[Math.floor(Math.random() * retaliation.length)];
+        const retaliationType = retaliation[Math.floor(roll() * retaliation.length)];
         
         // Apply retaliation
         if (retaliationType.includes('$15,000')) {
@@ -884,6 +902,10 @@ window.FinancialSystem = (function() {
     function meetsLoanRequirements(loanType, gameState) {
         const req = loanType.requirements;
         
+        if (req.filmsInProduction && gameState.activeFilms.length < req.filmsInProduction) return false;
+        if (loanType.distributionLock && gameState.finances?.loans.some(l => l.type === 'ADVANCE_DISTRIBUTOR')) return false;
+        if (loanType.favorSystem && gameState.finances?.loans.filter(l => l.type === 'MOB').length >= 2) return false;
+
         // Check last film grossed
         if (req.lastFilmGrossed) {
             const lastFilm = gameState.completedFilms
@@ -908,7 +930,7 @@ window.FinancialSystem = (function() {
         // Check profitable films
         if (req.profitableFilms) {
             const profitableCount = gameState.completedFilms.filter(f => 
-                f.studioRevenue > f.spentToDate
+                (f.distribution?.netProfit ?? (f.studioRevenue - f.spentToDate)) > 0
             ).length;
             
             if (profitableCount < req.profitableFilms) {
@@ -958,11 +980,16 @@ window.FinancialSystem = (function() {
     }
     
     function calculateInterestPayment(loan) {
+        if (loan.fixedFee != null) {
+            const unpaid = loan.fixedFee - loan.totalInterestPaid;
+            return loan.paymentsRemaining <= 1 ? unpaid : Math.floor(loan.fixedFee / loan.termMonths);
+        }
         return Math.floor(loan.remainingBalance * loan.interestRate);
     }
     
     function calculatePrincipalPayment(loan) {
-        return Math.floor(loan.originalAmount / loan.termMonths);
+        if (loan.paymentsRemaining <= 1) return loan.remainingBalance;
+        return Math.min(loan.remainingBalance, Math.floor(loan.originalAmount / loan.termMonths));
     }
     
     function calculateTotalMonthlyPayments(gameState) {
@@ -971,7 +998,7 @@ window.FinancialSystem = (function() {
         }
         
         return gameState.finances.loans.reduce((total, loan) => {
-            return total + loan.monthlyInterest + loan.monthlyPrincipal;
+            return total + calculateInterestPayment(loan) + calculatePrincipalPayment(loan);
         }, 0);
     }
     
@@ -1053,7 +1080,7 @@ window.FinancialSystem = (function() {
         
         // Successful films
         const profitableFilms = gameState.completedFilms.filter(f => 
-            f.studioRevenue > f.spentToDate
+            (f.distribution?.netProfit ?? (f.studioRevenue - f.spentToDate)) > 0
         ).length;
         score += profitableFilms * 5;
         
@@ -1081,13 +1108,11 @@ window.FinancialSystem = (function() {
         }
         
         // Improve credit rating
-        gameState.reputation += 2;
+        gameState.reputation = Math.min(100, gameState.reputation + 2);
     }
     
     function checkFinancialAlerts(gameState, monthlyPayments) {
-        const runway = window.HollywoodMogul ? window.HollywoodMogul.calculateRunwayWeeks() : 0;
-        
-        if (monthlyPayments > gameState.cash * 0.8) {
+        if (gameState.cash > 0 && monthlyPayments > gameState.cash * 0.8) {
             if (window.HollywoodMogul) {
                 window.HollywoodMogul.addAlert({
                     type: 'danger',
@@ -1098,10 +1123,8 @@ window.FinancialSystem = (function() {
             }
         }
         
-        // Check for mob favor events
-        if (checkMobFavorEvent(gameState)) {
-            setTimeout(() => triggerMobFavor(gameState), 5000); // Delay for dramatic effect
-        }
+        // Favors settle once inside processMonthlyFinances. A second delayed
+        // request here used to follow the player into other saves.
     }
     
     function applyInvestmentBenefits(benefits, gameState) {
@@ -1151,11 +1174,11 @@ window.FinancialSystem = (function() {
     }
     
     function generateLoanId() {
-        return 'loan_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        return 'loan_' + Date.now() + '_' + Math.floor(roll() * 1000);
     }
     
     function generateInvestmentId() {
-        return 'investment_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        return 'investment_' + Date.now() + '_' + Math.floor(roll() * 1000);
     }
 
     /**
@@ -1244,8 +1267,9 @@ window.FinancialSystem = (function() {
         }
     }
 
+    let sequence = 0;
     function generateTransactionId() {
-        return 'txn_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        return 'txn_' + Date.now() + '_' + (++sequence);
     }
 
     /**
@@ -1274,6 +1298,7 @@ window.FinancialSystem = (function() {
         refuseMobFavor,
 
         // Utility functions
+        calculateLoanTerm,
         calculateTotalMonthlyPayments,
         updateCreditRating,
 

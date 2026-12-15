@@ -6,6 +6,11 @@
 
 window.ScriptLibrary = (function() {
     'use strict';
+    const roll = () => window.HollywoodMogul?.random?.('scripts') ?? Math.random();
+    const world = () => window.HollywoodMogul?.getGameState?.();
+    const stamp = state => state.currentDate.getFullYear() * 12 + state.currentDate.getMonth();
+    let batch = new Set();
+
 
     // Master script database with historical authenticity
     const SCRIPT_DATABASE = {
@@ -2417,29 +2422,53 @@ window.ScriptLibrary = (function() {
     /**
      * Generate initial script selection for game start
      */
-    function generateInitialScripts() {
-        const scripts = [];
-
-        // Always include a mix of budgets and genres for 1933
-        scripts.push(selectScriptByType('preCode', 'low_budget'));
-        scripts.push(selectScriptByType('preCode', 'medium_budget'));
-        scripts.push(selectScriptByType('bMovies', 'b_movie'));
-        scripts.push(selectScriptByType('preCode', 'high_risk'));
-        scripts.push(selectScriptByType('goldenAge', 'safe_bet'));
-
-        return scripts.map(addScriptMetadata);
+    function generateInitialScripts(state = world()) {
+        batch = new Set();
+        const year = state?.gameYear || 1933;
+        const category = year >= 1946 ? 'postWar' : year >= 1942 ? 'warYears'
+            : year >= 1935 ? 'goldenAge' : 'preCode';
+        const pool = SCRIPT_DATABASE[category];
+        const b = SCRIPT_DATABASE.bMovies;
+        const start = state?.scenario?.id;
+        const deals = [];
+        function offer(list) {
+            const fresh = list.filter(x=>!deals.includes(x));
+            const unique = fresh.filter(x=>!deals.some(y=>y.genre===x.genre));
+            const valid = unique.length ? unique : fresh.length ? fresh : pool.filter(x=>!deals.includes(x));
+            deals.push(valid[Math.floor(roll()*valid.length)]);
+        }
+        offer(b);
+        offer(pool.filter(x=>x.budget<=90000));
+        if (start === 'poverty_row') {
+            offer(b); offer(b); offer(b);
+        } else {
+            offer(start === 'war_effort' ? pool.filter(x=>x.genre==='war') : pool.filter(x=>x.genre==='comedy'||x.genre==='romance'));
+            offer(pool.filter(x=>x.quality>=80 && x.budget<160000));
+            offer(pool.filter(x=>x.quality>=75 && x.genre!=='drama'));
+        }
+        return deals.map(x=>addScriptMetadata({...x,year}));
     }
 
     /**
      * Generate new scripts monthly based on current year and industry conditions
      */
     function generateMonthlyScripts(gameState) {
+        batch = new Set();
+        // Offers circulate for a quarter. A pinned script or a sequel stays
+        // with the studio. Legacy markets get a full quarter of notice.
+        const now = stamp(gameState);
+        gameState.availableScripts = (gameState.availableScripts || []).filter(f=>{
+            if (f.available === false || f.optioned) return false;
+            if (f.arrived == null) f.arrived = now;
+            if (f.letter) return now - f.arrived < 6;
+            return f.isSequel || f.pinned || now - f.arrived < 3;
+        });
         const year = gameState.gameYear;
         const params = getEraParameters(year);
         const scripts = [];
 
         // Generate 2-4 new scripts per month
-        const scriptCount = 2 + Math.floor(Math.random() * 3);
+        const scriptCount = 2 + Math.floor(roll() * 3);
 
         for (let i = 0; i < scriptCount; i++) {
             const script = generateScriptForYear(year, params, gameState);
@@ -2475,7 +2504,7 @@ window.ScriptLibrary = (function() {
 
         for (var i = 0; i < categoryChecks.length; i++) {
             var check = categoryChecks[i];
-            if (check.chance && year >= check.minYear && year <= check.maxYear && Math.random() < check.chance) {
+            if (check.chance && year >= check.minYear && year <= check.maxYear && roll() < check.chance) {
                 if (SCRIPT_DATABASE[check.key] && SCRIPT_DATABASE[check.key].length > 0) {
                     availableCategories.push(check.key);
                 }
@@ -2483,7 +2512,7 @@ window.ScriptLibrary = (function() {
         }
 
         // B-movies available throughout
-        if (Math.random() < (params.bMovieChance || 0)) {
+        if (roll() < (params.bMovieChance || 0)) {
             availableCategories.push('bMovies');
         }
 
@@ -2510,7 +2539,7 @@ window.ScriptLibrary = (function() {
         }
 
         // Select category and script
-        const category = availableCategories[Math.floor(Math.random() * availableCategories.length)];
+        const category = availableCategories[Math.floor(roll() * availableCategories.length)];
         const scripts = SCRIPT_DATABASE[category];
 
         if (!scripts || scripts.length === 0) return null;
@@ -2522,7 +2551,21 @@ window.ScriptLibrary = (function() {
         );
 
         const selectedScripts = appropriateScripts.length > 0 ? appropriateScripts : scripts;
-        const baseScript = selectedScripts[Math.floor(Math.random() * selectedScripts.length)];
+        const live = new Set(gameState.availableScripts.map(x=>x.sourceTitle || x.title));
+        const made = new Set([...gameState.activeFilms,...gameState.completedFilms].map(f=>f.sourceTitle || f.title));
+        const free = x => !live.has(x.title) && !batch.has(x.title);
+        const newToStudio = x => free(x) && !made.has(x.title);
+        // A studio should see fresh properties before a remake. Draw from
+        // the neighboring years of this era if the local pool is exhausted.
+        // Some writers sell elsewhere each run. A returning writer gets a
+        // fresh chance when the era changes. Never cut the opening hand
+        // or exhaust a small genre pool just to enforce exclusivity.
+        const offered = x => window.GameRNG.forKey(gameState.runSeed,
+            'offer:' + category + ':' + Math.floor((year-1933)/3) + ':' + x.title) >= .33;
+        const candidates = [selectedScripts.filter(x=>offered(x) && newToStudio(x)),
+            scripts.filter(x=>offered(x) && newToStudio(x)), selectedScripts.filter(newToStudio), scripts.filter(newToStudio),
+            scripts.filter(free), SCRIPT_DATABASE.bMovies.filter(free), selectedScripts].find(pool=>pool.length);
+        const baseScript = candidates[Math.floor(roll() * candidates.length)];
 
         // Create variation of base script
         return createScriptVariation(baseScript, year, gameState);
@@ -2538,11 +2581,11 @@ window.ScriptLibrary = (function() {
         variation.year = currentYear;
 
         // Budget variations (+/- 20%)
-        const budgetVariation = 0.8 + (Math.random() * 0.4);
+        const budgetVariation = 0.8 + (roll() * 0.4);
         variation.budget = Math.floor(baseScript.budget * budgetVariation);
 
         // Quality variations (+/- 15 points)
-        const qualityVariation = -15 + (Math.random() * 30);
+        const qualityVariation = -15 + (roll() * 30);
         variation.quality = Math.max(30, Math.min(95, baseScript.quality + qualityVariation));
 
         // Adjust censor risk based on current era
@@ -2582,34 +2625,26 @@ window.ScriptLibrary = (function() {
     /**
      * Add metadata to script for game use
      */
-    // Recently-dealt titles: guards against intra-batch duplicates that the
-    // live-state check can't see (the batch isn't in availableScripts yet).
-    const recentTitles = [];
-
     function uniqueTitle(title) {
         const used = usedTitles();
-        recentTitles.forEach(t => used.add(t));
-        let candidate = title;
-        const numerals = [' II', ' III', ' IV', ' V'];
-        let i = 0;
-        while (used.has(candidate) && i < numerals.length) {
-            candidate = title + numerals[i++];
+        let name = title;
+        if (used.has(name) || batch.has(name)) {
+            const year = world()?.gameYear || 1933;
+            name = title + ' (' + year + ')';
+            let n=2;
+            while(used.has(name) || batch.has(name)) name = title + ' (' + year + ', draft ' + n++ + ')';
         }
-        // small template pools can exhaust the numeral ladder in a long
-        // campaign - fall through to an unbounded counter
-        let n = 6;
-        while (used.has(candidate)) {
-            candidate = title + ' No. ' + (n++);
-        }
-        recentTitles.push(candidate);
-        if (recentTitles.length > 60) recentTitles.shift();
-        return candidate;
+        batch.add(name);
+        return name;
     }
 
     function addScriptMetadata(script) {
         return {
             ...script,
             title: uniqueTitle(script.title),
+            sourceTitle: script.title,
+            arrivalWeek: world()?.gameWeek || 1,
+            arrived: world()?.currentDate ? stamp(world()) : null,
             id: generateScriptId(),
             available: true,
             optioned: false,
@@ -2886,6 +2921,7 @@ window.ScriptLibrary = (function() {
      * Greenlight a script for production
      */
     function greenlightScript(scriptId) {
+        if (world()?.interactiveCuts && window.Packaging) return window.Packaging.open(scriptId);
         // One greenlight path: Integration → censorship → ProductionSystem
         // (CODE-015/CODE-005 — this direct route silently bypassed the
         // entire censorship system).
@@ -2941,10 +2977,10 @@ window.ScriptLibrary = (function() {
     // dealt the same title twice).
     function usedTitles() {
         const used = new Set();
-        const s = window.HollywoodMogul ? window.HollywoodMogul.getGameState() : null;
+        const s = world();
         if (!s) return used;
         [].concat(s.availableScripts || [], s.activeFilms || [], s.completedFilms || [])
-            .forEach(x => { if (x && x.title) used.add(x.title.replace(/ (II|III|IV)$/, '')); });
+            .forEach(x => { if (x && x.title) used.add(x.title); });
         return used;
     }
 
@@ -2954,7 +2990,7 @@ window.ScriptLibrary = (function() {
         const used = usedTitles();
         const fresh = candidates.filter(c => !used.has(c.title));
         const pool = fresh.length ? fresh : candidates;
-        return pool[Math.floor(Math.random() * pool.length)];
+        return pool[Math.floor(roll() * pool.length)];
     }
 
     function selectScriptByType(category, type) {
@@ -2976,7 +3012,7 @@ window.ScriptLibrary = (function() {
             return scripts.find(s => s.censorRisk < 30) || scripts[0];
         }
         if (type === 'b_movie') {
-            return scripts[Math.floor(Math.random() * scripts.length)];
+            return scripts[Math.floor(roll() * scripts.length)];
         }
 
         return scripts[0];
@@ -2991,7 +3027,10 @@ window.ScriptLibrary = (function() {
     }
 
     function generateScriptId() {
-        return 'script_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const s = world();
+        if (!s) return 'script_' + Date.now() + '_' + Math.floor(roll()*1e6);
+        s.scriptSequence = (s.scriptSequence || 0) + 1;
+        return 'script_' + s.runSeed + '_' + s.scriptSequence;
     }
 
     /**

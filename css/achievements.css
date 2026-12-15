@@ -1,572 +1,293 @@
-/**
- * HOLLYWOOD MOGUL - ACHIEVEMENT SYSTEM CSS
- * Styles for achievement notifications and display
- */
-
-/* Achievement Notification */
-.achievement-notification {
-    position: fixed;
-    top: -200px;
-    right: 30px;
-    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-    border: 3px solid #d4af37;
-    border-radius: 8px;
-    padding: 20px;
-    min-width: 350px;
-    max-width: 400px;
-    box-shadow: 0 10px 40px rgba(212, 175, 55, 0.4);
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+/* Academy program, campaign desk and studio milestones. */
+#achievements-section, .honor-program, .achievement-notification {
+    --hon-ink: #132821;
+    --hon-page: #f6efda;
+    --hon-rule: #b9ad8d;
+    --hon-red: #9c3526;
+    --hon-gold: #e5bc78;
+    --hon-type: 'Playfair Display', Georgia, serif;
+    font: 16px/1.45 Lato, sans-serif;
+    color: var(--hon-ink);
+    overflow-wrap: anywhere;
 }
-
-.achievement-notification.show {
-    top: 30px;
-    animation: shake 0.5s ease-in-out 0.5s;
+#achievements-section > .section-header { display:none }
+#achievements-progress { display:block; margin:0; }
+.honor-ledger {
+    display:grid;
+    grid-template-columns: minmax(220px, 31%) minmax(0, 1fr);
+    border:1px solid var(--hon-ink);
+    background: var(--hon-page);
 }
-
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-    20%, 40%, 60%, 80% { transform: translateX(5px); }
+.honor-counts, .honor-campaign {
+    padding:clamp(18px, 2.4vw, 34px);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
 }
-
-/* Achievement Icon */
-.achievement-icon {
-    font-size: 3rem;
-    flex-shrink: 0;
-    animation: bounce 0.6s ease-in-out infinite;
+.honor-counts {
+    background:var(--hon-ink);
+    color:var(--hon-page);
+    border:5px double var(--hon-gold);
 }
-
-@keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+.honor-counts strong {
+    font:900 clamp(32px, 4.3vw, 65px)/1.2 var(--hon-type);
+    color:var(--hon-gold);
+    margin: 7px 0 3px;
 }
-
-/* Achievement Details */
-.achievement-details {
-    flex: 1;
+.honor-counts hr { margin:16px 0; width:40px; border:0; border-bottom:1px solid var(--hon-gold); }
+.honor-eyebrow, .honor-marquee small, #achievements-grid small {
+    font:700 11px/1.4 Lato, sans-serif;
+    letter-spacing:.13em;
+    text-transform:uppercase;
 }
-
-.achievement-title {
-    font-family: 'Cinzel', serif;
-    font-size: 0.85rem;
-    color: #d4af37;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 5px;
+.honor-campaign .honor-eyebrow { color:var(--hon-red); }
+#achievements-section .honor-campaign h3, #achievements-section h3.honor-heading, #modal-content .honor-program h2 {
+    font:900 clamp(24px, 2.3vw, 36px)/1.25 var(--hon-type);
+    color:var(--hon-ink);
+    text-align:left;
+    text-transform:none;
+    letter-spacing:0;
+    text-shadow:none;
+    margin: 6px 0;
 }
-
-.achievement-name {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.3rem;
-    color: #fff;
-    font-weight: 700;
-    margin-bottom: 5px;
+#achievements-section .honor-campaign p, #achievements-section .honor-rules p, #modal-content .honor-program p {
+    margin:0;
+    line-height:1.5;
+    color:inherit;
 }
-
-.achievement-description {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.9rem;
-    color: #b8b8b8;
-    line-height: 1.4;
-    margin-bottom: 8px;
-}
-
-.achievement-points {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.85rem;
-    color: #d4af37;
-    font-weight: 600;
-}
-
-/* Achievement List (for achievement screen) */
-.achievements-container {
-    padding: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.achievements-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
-}
-
-.achievement-card {
-    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-    border: 2px solid #444;
-    border-radius: 8px;
-    padding: 20px;
-    transition: all 0.3s ease;
-}
-
-.achievement-card.unlocked {
-    border-color: #d4af37;
-    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
-}
-
-.achievement-card.locked {
-    opacity: 0.5;
-    filter: grayscale(100%);
-}
-
-.achievement-card.unlocked:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
-}
-
-.achievement-card-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
-}
-
-.achievement-card-icon {
-    font-size: 2.5rem;
-}
-
-.achievement-card-info h3 {
-    font-family: 'Cinzel', serif;
-    font-size: 1.1rem;
-    color: #d4af37;
-    margin: 0 0 5px 0;
-}
-
-.achievement-card-category {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.75rem;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.achievement-card-description {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.9rem;
-    color: #b8b8b8;
-    line-height: 1.5;
-    margin-bottom: 15px;
-}
-
-.achievement-card-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 15px;
-    border-top: 1px solid #444;
-}
-
-.achievement-card-points {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.9rem;
-    color: #d4af37;
-    font-weight: 600;
-}
-
-.achievement-card-status {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.85rem;
-    color: #888;
-}
-
-.achievement-card-status.unlocked {
-    color: #4caf50;
-}
-
-/* Achievement Progress Bar */
-.achievement-progress {
-    margin: 30px 0;
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 8px;
-    border: 1px solid #444;
-}
-
-.achievement-progress-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.achievement-progress-title {
-    font-family: 'Cinzel', serif;
-    font-size: 1.2rem;
-    color: #d4af37;
-}
-
-.achievement-progress-stats {
-    font-family: 'Lato', sans-serif;
-    font-size: 1rem;
-    color: #b8b8b8;
-}
-
-.achievement-progress-bar {
-    width: 100%;
-    height: 30px;
-    background: rgba(0, 0, 0, 0.5);
-    border-radius: 15px;
-    overflow: hidden;
-    border: 1px solid #444;
-}
-
-.achievement-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #d4af37 0%, #e5c045 100%);
-    transition: width 0.5s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Lato', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #1a1a1a;
-}
-
-/* Category Filters */
-.achievement-categories {
-    display: flex;
-    gap: 10px;
+.honor-form {
+    display:flex;
     flex-wrap: wrap;
-    margin: 20px 0;
+    margin:16px 0 8px;
+    gap:8px;
+    width:100%;
+}
+.honor-form select, #achievements-section .honor-form button, #modal-content .honor-actions button {
+    max-width:100%;
+    padding:10px 16px;
+    font:700 16px/1.35 Lato, sans-serif;
+    border:1px solid var(--hon-ink);
+    border-radius:2px;
+    cursor:pointer;
+    color:var(--hon-page);
+    background:var(--hon-ink);
+    min-height:44px;
+}
+.honor-form select { flex:1; min-width:min(100%, 210px); color:var(--hon-ink); background:#fffaf0; }
+#achievements-section .honor-form button, #modal-content .honor-actions button:first-child {
+    background:var(--hon-red);
+    border-color:var(--hon-red);
+    color:#fff;
+}
+#achievements-section .honor-form button:hover, #modal-content .honor-actions button:hover { filter:brightness(1.15); }
+#achievements-section .honor-form button:disabled { opacity:.65; cursor:default; }
+.honor-footnote { font-size:14px; }
+#achievements-section .honor-rules, .honor-archive {
+    background: var(--hon-page);
+    border:1px solid var(--hon-rule);
+    border-top:0;
+    padding:14px 22px;
+}
+.honor-rules summary, .honor-program summary { cursor:pointer; font-weight:700; }
+#achievements-section .honor-rules p { margin:9px 0; }
+.honor-archive { max-height:255px; overflow:auto; }
+.honor-archive .honor-eyebrow { margin-bottom:7px; color:var(--hon-red); }
+#achievements-section .honor-archive button {
+    display:grid;
+    grid-template-columns:48px 1fr auto;
+    gap:12px;
+    background:none;
+    text-align:left;
+    align-items:center;
+    border:0;
+    border-top:1px solid var(--hon-rule);
+    color:var(--hon-ink);
+    width:100%;
+    min-height:44px;
+    padding:8px 0;
+    font:16px/1.35 Lato, sans-serif;
+    cursor:pointer;
+}
+#achievements-section .honor-archive button:hover { color:var(--hon-red); }
+.honor-archive button span:first-of-type { font:700 18px/1.2 var(--hon-type); }
+#achievements-section h3.honor-heading {
+    color:var(--hon-page);
+    background:var(--hon-ink);
+    padding:16px 20px;
+    margin:24px 0 0;
+}
+#achievement-categories { background:var(--hon-page); border-radius:0; margin:0; gap:4px; padding:12px; }
+#achievement-categories .category-btn {
+    font:700 11px/1.3 Lato,sans-serif;
+    letter-spacing:.05em;
+    border:1px solid transparent;
+    background:none;
+    box-shadow:none;
+    color:var(--hon-ink);
+    padding:8px 11px;
+    border-radius:1px;
+    min-height:38px;
+}
+#achievement-categories .category-btn.active { color:white; background:var(--hon-ink); }
+#achievement-categories .category-btn:hover { border-color:var(--hon-ink); }
+#achievements-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap:1px;
+    margin:0;
+    padding:1px;
+    background:var(--hon-rule);
+}
+#achievements-grid article { padding:16px 20px 20px; background:var(--hon-page); }
+#achievements-grid h4 { color:var(--hon-ink); font:700 19px/1.35 var(--hon-type); margin:5px 0; }
+#achievements-grid p { font:15px/1.4 Lato,sans-serif; color:#455048; margin:0; }
+#achievements-grid .honor-earned { background:#e8dfbd; box-shadow:inset 4px 0 var(--hon-red); }
+#achievements-grid .honor-earned small { color:var(--hon-red); }
+.achievement-notification {
+    pointer-events:none;
+    z-index:950;
+    position:fixed;
+    bottom:calc(92px + env(safe-area-inset-bottom));
+    left:50%;
+    transform:translateX(-50%);
+    max-width:calc(100% - 24px);
+    padding:9px 16px;
+    background:var(--hon-ink);
+    color:var(--hon-page);
+    text-align:center;
+    border:1px solid var(--hon-gold);
+    box-shadow:0 4px 16px #0003;
+    font-size:14px;
+    white-space:normal;
+    width:max-content;
+}
+.honor-program {
+    background:var(--hon-page);
+    color:var(--hon-ink);
+    padding:clamp(14px, 3vw, 32px);
+    border:4px double var(--hon-ink);
+}
+.honor-program .honor-eyebrow { color:var(--hon-red); }
+.honor-marquee {
+    margin:19px 0;
+    background:var(--hon-ink);
+    color:var(--hon-page);
+    display:grid;
+    gap:6px;
+    padding:18px;
+    text-align:center;
+}
+.honor-marquee small { color:var(--hon-gold); }
+.honor-marquee strong { font:900 clamp(24px, 3vw, 40px)/1.15 var(--hon-type); color:inherit; }
+.honor-marquee.honor-victory { background:var(--hon-red); }
+.honor-marquee.honor-victory small { color:var(--hon-page); }
+.honor-swing { padding-left:12px; border-left:3px solid var(--hon-red); }
+.honor-swing b { display:block; color:var(--hon-red); }
+#modal-content .honor-swing p { font-size:14px; }
+.honor-results, .honor-shortlist { margin:12px 0; }
+.honor-results details, #modal-content .honor-shortlist p { border-top:1px solid var(--hon-rule); padding:9px 0; }
+#modal-content .honor-results p, #modal-content .honor-shortlist p { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.honor-results summary { font-weight:400; }
+.honor-results summary b { font-weight:700; }
+.honor-shortlist b, .honor-results small { text-align:right; }
+.honor-results .honor-win summary { color:var(--hon-red); }
+.honor-results small { min-width:25%; }
+.honor-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:20px; }
+@media (max-width:680px) {
+    .honor-ledger { grid-template-columns:1fr; }
+    .honor-counts strong { font-size:32px; }
+    .honor-counts hr { display:none; }
+    .honor-counts span { font-size:14px; }
+    #achievements-section .honor-form button { width:100%; }
+    #achievements-section .honor-archive button { grid-template-columns:44px 1fr; gap:4px; }
+    .honor-archive button span:last-child { grid-column:2; font-size:14px; }
+    #modal-content .honor-actions button { flex:auto; }
+    #achievement-categories .category-btn { font-size:11px; min-height:44px; }
 }
 
-.category-btn {
-    padding: 8px 16px;
-    font-family: 'Lato', sans-serif;
-    font-size: 0.9rem;
-    background: rgba(212, 175, 55, 0.1);
-    border: 1px solid #d4af37;
-    color: #d4af37;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+/* A program that also opens over the final score. */
+dialog.hon-retro {
+    position:fixed; inset:0; margin:auto; padding:0;
+    width:min(830px,95vw); max-width:100%; max-height:92dvh;
+    border:1px solid #d5aa61; background:#f6efda; color:#132821;
+    box-shadow:0 24px 84px #0008; text-align:left;
+    font:16px/1.45 Lato,sans-serif; color-scheme:light;
+    overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
 }
-
-.category-btn:hover,
-.category-btn.active {
-    background: #d4af37;
-    color: #1a1a1a;
+.hon-retro::backdrop { background:#061614d9; }
+body:has(.hon-retro[open]) { overflow:hidden; }
+.hon-retro header {
+    position:sticky; top:0; z-index:2; display:flex; align-items:center;
+    background:#132821; color:#f6efda; padding:7px 12px; gap:5px;
 }
-
-/* Secret Achievement Badge */
-.achievement-secret {
-    display: inline-block;
-    background: linear-gradient(135deg, #8b4513 0%, #654321 100%);
-    color: #fff;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-left: 8px;
+.hon-retro button, .hon-retro select {
+    cursor:pointer; background:none; border:0; border-radius:1px; min-height:44px;
+    font:700 16px/1.3 Lato,sans-serif; padding:9px 13px; color:inherit;
 }
-
-/* Achievement Points Display */
-.achievement-points-display {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-    margin-top: 20px;
+.hon-retro button:hover:not(:disabled) { text-decoration:underline; }
+.hon-retro button:disabled { opacity:.55; cursor:default; }
+.hon-retro header button[aria-pressed=true] { background:#f6efda; color:#132821; }
+.hon-retro [data-retro-close] { margin-left:auto; color:#eec47d; }
+.hon-retro .retro-picker { display:flex; gap:5px; margin:14px 15px 0; }
+.hon-retro select { flex:1; min-width:0; background:#fff9ec; border:1px solid #847858; }
+.retro-main { padding:clamp(16px, 3vw, 30px); }
+.hon-retro small {
+    font:700 11px/1.45 Lato,sans-serif; text-transform:uppercase;
+    letter-spacing:.12em; color:#9c3526; display:block;
 }
-
-.points-card {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid #444;
-    border-radius: 8px;
-    padding: 15px;
-    text-align: center;
+.hon-retro h2 {
+    font:900 clamp(30px, 4vw, 47px)/1.14 'Playfair Display',Georgia,serif;
+    color:#132821; letter-spacing:-.025em; margin:6px 0 12px;
+    text-shadow:none; text-transform:none;
 }
-
-.points-label {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.85rem;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
+.hon-retro p { margin:6px 0; font:400 16px/1.5 Lato,sans-serif; color:inherit; }
+.retro-title { padding-bottom:14px; margin-bottom:18px; border-bottom:4px double #132821; }
+.hon-retro .retro-main p button, .hon-retro .retro-copy button {
+    padding:0; min-height:0; color:#9c3526; text-decoration:underline; text-underline-offset:2px;
 }
-
-.points-value {
-    font-family: 'Cinzel', serif;
-    font-size: 1.5rem;
-    color: #d4af37;
-    font-weight: 600;
+.hon-retro .retro-copy [data-season-index] { min-height:44px; }
+.retro-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:13px; }
+.hon-retro .retro-grid button {
+    display:flex; flex-direction:column; padding:0; text-align:left;
+    background:#fff8e6; border:1px solid #b9ad8d; font-weight:400;
 }
-
-/* Achievement Unlock Date */
-.achievement-unlock-date {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.8rem;
-    color: #4caf50;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #444;
-}
-
-/* Secret Achievement Styles */
-.achievement-card.secret-locked {
-    background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
-    border-color: #8b4513;
-}
-
-.achievement-card.secret-locked:hover {
-    border-color: #b8860b;
-    cursor: help;
-}
-
-/* Achievement Details Modal */
-.achievement-detail-modal {
-    max-width: 600px;
-    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-    border: 2px solid #d4af37;
-}
-
-.achievement-modal-icon {
-    font-size: 3rem;
-    margin-right: 15px;
-}
-
-.achievement-modal-title h3 {
-    font-family: 'Cinzel', serif;
-    font-size: 1.5rem;
-    color: #d4af37;
-    margin: 0;
-}
-
-.achievement-category-tag {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.8rem;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 5px;
-}
-
-.achievement-description-full {
-    font-family: 'Lato', sans-serif;
-    font-size: 1rem;
-    color: #b8b8b8;
-    line-height: 1.6;
-    margin: 20px 0;
-}
-
-.achievement-unlock-info {
-    background: rgba(76, 175, 80, 0.1);
-    border: 1px solid #4caf50;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 20px 0;
-    text-align: center;
-}
-
-.unlock-badge {
-    font-family: 'Cinzel', serif;
-    font-size: 1.2rem;
-    color: #4caf50;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-
-.unlock-date {
-    font-family: 'Lato', sans-serif;
-    font-size: 0.9rem;
-    color: #b8b8b8;
-}
-
-.achievement-rewards {
-    background: rgba(212, 175, 55, 0.1);
-    border: 1px solid #d4af37;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 20px 0;
-}
-
-.reward-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: 'Lato', sans-serif;
-}
-
-.reward-label {
-    font-size: 0.9rem;
-    color: #b8b8b8;
-}
-
-.reward-value {
-    font-size: 1.1rem;
-    color: #d4af37;
-    font-weight: 600;
-}
-
-.secret-badge-large {
-    background: linear-gradient(135deg, #8b4513 0%, #654321 100%);
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 8px;
-    text-align: center;
-    font-family: 'Cinzel', serif;
-    font-size: 1rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    margin-top: 15px;
-}
-
-/* Achievement Card Hover Effects */
-.achievement-card {
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-.achievement-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
-    transition: left 0.5s ease;
-}
-
-.achievement-card.unlocked:hover::before {
-    left: 100%;
-}
-
-/* Achievement Card Click Animation */
-.achievement-card:active {
-    transform: scale(0.98);
-}
-
-/* No Content Styling for Achievements */
-.achievements-grid .no-content {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 40px;
-    color: #888;
-    font-family: 'Lato', sans-serif;
-    font-size: 1.1rem;
-}
-
-/* Locked Achievement Shine Effect */
-.achievement-card.locked {
-    position: relative;
-}
-
-.achievement-card.locked::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.03) 50%, transparent 70%);
-    pointer-events: none;
-}
-
-/* Trophy Case Header Enhancement */
-.section-header {
-    margin-bottom: 30px;
-}
-
-/* Achievement Grid Entrance Animation */
-@keyframes achievementFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+.retro-grid button span:last-child { padding:14px; }
+.retro-grid b { display:block; font:700 22px/1.2 'Playfair Display',Georgia,serif; margin:4px 0 8px; }
+.retro-grid .o-art { max-height:230px; }
+@media (min-width:681px) {
+    .retro-grid .o-art::before { aspect-ratio:1; top:50%; bottom:auto; transform:translateY(-50%); }
+    .hon-retro .retro-grid button:only-child {
+        display:grid; grid-template-columns:210px minmax(0,1fr); align-items:center;
     }
 }
-
-.achievement-card {
-    animation: achievementFadeIn 0.4s ease-out;
-    animation-fill-mode: both;
+.hon-retro button.retro-last { border-top:1px solid #b9ad8d; margin-top:18px; width:100%; color:#9c3526; }
+.retro-focus { display:grid; grid-template-columns:minmax(0,42%) 1fr; align-items:start; gap:24px; }
+.retro-print { background:#132821; color:#f6efda; }
+.retro-print > div { padding:20px; }
+.retro-print small { color:#eec47d; }
+.hon-retro .retro-print h2 { color:#f6efda; font-size:clamp(24px,3vw,36px); }
+.hon-retro .retro-copy blockquote {
+    margin:12px 0 18px; font:700 clamp(20px,2.4vw,27px)/1.35 'Playfair Display',Georgia,serif;
+    color:#132821; border:none; background:none; padding:0;
 }
-
-.achievement-card:nth-child(1) { animation-delay: 0.05s; }
-.achievement-card:nth-child(2) { animation-delay: 0.1s; }
-.achievement-card:nth-child(3) { animation-delay: 0.15s; }
-.achievement-card:nth-child(4) { animation-delay: 0.2s; }
-.achievement-card:nth-child(5) { animation-delay: 0.25s; }
-.achievement-card:nth-child(6) { animation-delay: 0.3s; }
-
-/* Modal Header Flexbox */
-.achievement-detail-modal .modal-header {
-    display: flex;
-    align-items: center;
-    padding: 20px;
-    border-bottom: 1px solid #444;
-}
-
-.achievement-detail-modal .modal-content {
-    padding: 20px;
-}
-
-/* Category Button Enhancements */
-.category-btn {
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.category-btn:not(.active):hover {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.2);
-}
-
-/* Progress Bar Animation */
-.achievement-progress-fill {
-    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .achievement-notification {
-        right: 10px;
-        min-width: 300px;
-        max-width: calc(100% - 20px);
+.retro-money { margin:20px 0 10px; padding:14px 0; border-block:1px solid #b9ad8d; }
+.hon-retro .honor-program { padding:clamp(14px, 2vw, 22px); }
+.hon-retro .honor-results small { color:inherit; }
+.hon-retro .honor-marquee small { color:#e5bc78; }
+.hon-retro .honor-results p { display:flex; justify-content:space-between; gap:10px; }
+@media (max-width:680px) {
+    .hon-retro header { padding:5px 6px; gap:0; }
+    .hon-retro header button { font-size:clamp(12px,3.65vw,15px); padding:7px; }
+    .retro-grid, .retro-focus { grid-template-columns:1fr; }
+    .hon-retro .retro-grid button, .retro-print {
+        display:grid; grid-template-columns:31% minmax(0,1fr); align-items:center;
     }
-
-    .achievement-notification.show {
-        top: 10px;
-    }
-
-    .achievements-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .achievement-card {
-        padding: 15px;
-    }
-
-    .achievement-modal-icon {
-        font-size: 2rem;
-        margin-right: 10px;
-    }
-
-    .achievement-modal-title h3 {
-        font-size: 1.2rem;
-    }
-
-    .achievement-categories {
-        gap: 5px;
-    }
-
-    .category-btn {
-        padding: 6px 12px;
-        font-size: 0.8rem;
-    }
+    .retro-print > div { padding:12px; }
+    .retro-print p, .retro-grid span:last-child { font-size:14px; }
+    .retro-grid b { font-size:19px; }
+    .retro-grid button span:last-child { padding:10px; }
+    .retro-focus { gap:17px; }
+    .hon-retro .honor-results p { display:block; }
+    .hon-retro .honor-results small { text-align:left; }
 }

@@ -6,6 +6,10 @@
 window.RivalStudios = (function() {
     'use strict';
 
+    function roll() {
+        return window.HollywoodMogul?.random?.('rivals') ?? Math.random();
+    }
+
     // Define the 4 major rival studios with authentic personalities
     const RIVAL_STUDIOS = {
         mgm: {
@@ -238,6 +242,10 @@ window.RivalStudios = (function() {
         Object.keys(gameState.rivalStudios).forEach(studioId => {
             const studio = gameState.rivalStudios[studioId];
 
+            if (studio.countedYear !== gameState.gameYear) {
+                studio.countedYear = gameState.gameYear;
+                studio.filmsThisYear = 0;
+            }
             // Update existing productions
             updateRivalProductions(studio, gameState);
 
@@ -264,7 +272,7 @@ window.RivalStudios = (function() {
      * Update rival studio productions
      */
     function updateRivalProductions(studio, gameState) {
-        studio.activeProductions.forEach(production => {
+        studio.activeProductions.slice().forEach(production => {
             production.weeksInProduction = (production.weeksInProduction || 0) + 1;
 
             // Simple production timeline: 12-20 weeks total
@@ -289,7 +297,7 @@ window.RivalStudios = (function() {
         studio.completedFilms.push(production);
 
         // Schedule release in 2-4 weeks
-        const weeksUntilRelease = 2 + Math.floor(Math.random() * 3);
+        const weeksUntilRelease = 2 + Math.floor(roll() * 3);
         production.scheduledRelease = new Date(gameState.currentDate);
         production.scheduledRelease.setDate(production.scheduledRelease.getDate() + (weeksUntilRelease * 7));
         studio.upcomingReleases.push(production);
@@ -310,16 +318,15 @@ window.RivalStudios = (function() {
     function processRivalReleases(studio, gameState) {
         const now = new Date(gameState.currentDate);
 
-        studio.upcomingReleases.forEach(film => {
-            if (film.scheduledRelease && now >= film.scheduledRelease) {
-                releaseRivalFilm(studio, film, gameState);
-            }
+        // Saved slates contain serialized copies of the same film. Update the
+        // canonical entry so the awards and calendar desks see the release.
+        studio.upcomingReleases = studio.upcomingReleases.filter(queued => {
+            const release = new Date(queued.scheduledRelease);
+            if (release > now) return true;
+            const film = studio.completedFilms.find(f => f.id === queued.id) || queued;
+            if (!film.releaseDate) releaseRivalFilm(studio, film, gameState);
+            return false;
         });
-
-        // Remove released films from upcoming
-        studio.upcomingReleases = studio.upcomingReleases.filter(f =>
-            f.scheduledRelease && now < f.scheduledRelease
-        );
     }
 
     /**
@@ -330,7 +337,7 @@ window.RivalStudios = (function() {
         film.releaseDate = new Date(gameState.currentDate);
 
         // Calculate box office based on film quality and studio reputation
-        const baseGross = film.budget * (1.2 + Math.random() * 1.5);
+        const baseGross = film.budget * (1.2 + roll() * 1.5);
         const qualityMultiplier = film.quality / 70;
         const reputationMultiplier = studio.reputation / 80;
 
@@ -361,49 +368,8 @@ window.RivalStudios = (function() {
             studio.reputation = Math.max(30, studio.reputation - 1);
         }
 
-        // Check for same-weekend competition with player films
-        checkWeekendCompetition(studio, film, gameState);
-    }
-
-    /**
-     * Check if rival release competes with player's films
-     */
-    function checkWeekendCompetition(studio, rivalFilm, gameState) {
-        const playerFilmsInTheaters = (gameState.completedFilms || []).filter(f =>
-            f.inTheaters &&
-            f.releaseDate &&
-            Math.abs(new Date(rivalFilm.releaseDate) - new Date(f.releaseDate)) < 7 * 24 * 60 * 60 * 1000
-        );
-
-        if (playerFilmsInTheaters.length > 0) {
-            playerFilmsInTheaters.forEach(playerFilm => {
-                // Apply competition penalty to player's film
-                if (!playerFilm.competitionPenalty) {
-                    playerFilm.competitionPenalty = 0;
-                }
-
-                // Stronger competition if same genre
-                const penalty = rivalFilm.genre === playerFilm.genre ? 0.20 : 0.10;
-                playerFilm.competitionPenalty += penalty;
-
-                addIndustryNews(gameState, {
-                    type: 'rival_release_same_weekend',
-                    studio: studio.nickname,
-                    title: rivalFilm.title,
-                    message: `${studio.nickname} releases "${rivalFilm.title}" same weekend as your "${playerFilm.title}"! Box office competition expected.`,
-                    severity: 'warning'
-                });
-
-                if (window.HollywoodMogul && typeof window.HollywoodMogul.addAlert === 'function') {
-                    window.HollywoodMogul.addAlert({
-                        type: 'warning',
-                        icon: '⚔️',
-                        message: `${studio.nickname}'s "${rivalFilm.title}" opening same weekend as "${playerFilm.title}"!`,
-                        priority: 'high'
-                    });
-                }
-            });
-        }
+        // BoxOfficeSystem prices actual competing openers when the player
+        // books the picture. A second, deferred penalty would count twice.
     }
 
     /**
@@ -418,12 +384,12 @@ window.RivalStudios = (function() {
         }
 
         // Decision 2: Should we sign talent? (10% chance per week)
-        if (Math.random() < 0.10 * personality.aggression) {
+        if (roll() < 0.10 * personality.aggression) {
             signTalentToContract(studio, gameState);
         }
 
         // Decision 3: React to player actions
-        if (Math.random() < 0.15 * personality.competitiveness) {
+        if (roll() < 0.15 * personality.competitiveness) {
             reactToPlayer(studio, gameState);
         }
     }
@@ -454,48 +420,48 @@ window.RivalStudios = (function() {
             chance *= 1.3;
         }
 
-        return Math.random() < chance;
+        return roll() < chance;
     }
 
     /**
      * Greenlight a film for rival studio
      */
-    function greenlightRivalFilm(studio, gameState) {
+    function greenlightRivalFilm(studio, gameState, responseGenre) {
         const personality = studio.personality;
 
         // Select genre based on studio preference
-        const genre = selectRivalGenre(personality.genrePreference);
+        const genre = responseGenre || selectRivalGenre(personality.genrePreference);
 
         // Determine budget based on strategy
         let budget;
         if (personality.budgetStrategy === 'high') {
-            budget = 100000 + Math.floor(Math.random() * 150000);
+            budget = 100000 + Math.floor(roll() * 150000);
         } else if (personality.budgetStrategy === 'medium') {
-            budget = 60000 + Math.floor(Math.random() * 80000);
+            budget = 60000 + Math.floor(roll() * 80000);
         } else {
-            budget = 30000 + Math.floor(Math.random() * 50000);
+            budget = 30000 + Math.floor(roll() * 50000);
         }
 
         // Adjust budget based on cash reserves
         budget = Math.min(budget, studio.cash * 0.4);
 
         // Determine quality (influenced by studio reputation)
-        const baseQuality = 50 + Math.floor(Math.random() * 30);
+        const baseQuality = 50 + Math.floor(roll() * 30);
         const quality = Math.min(95, Math.floor(baseQuality + (studio.reputation - 70) * 0.3));
 
         // Generate film title
-        const title = generateRivalFilmTitle(genre);
+        const title = generateRivalFilmTitle(genre, studio);
 
         // Create production
         const production = {
-            id: 'rival_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+            id: 'rival_' + studio.id + '_' + gameState.gameWeek + '_' + roll().toString(36).slice(2, 11),
             title: title,
             genre: genre,
             budget: budget,
             quality: quality,
             studio: studio.id,
             studioName: studio.nickname,
-            productionLength: 12 + Math.floor(Math.random() * 8),
+            productionLength: 12 + Math.floor(roll() * 8),
             weeksInProduction: 0,
             status: 'in_production',
             startDate: new Date(gameState.currentDate)
@@ -524,20 +490,20 @@ window.RivalStudios = (function() {
      * Select genre for rival based on preferences
      */
     function selectRivalGenre(preferences) {
-        if (Math.random() < 0.7 && preferences.length > 0) {
+        if (roll() < 0.7 && preferences.length > 0) {
             // 70% chance to pick preferred genre
-            return preferences[Math.floor(Math.random() * preferences.length)];
+            return preferences[Math.floor(roll() * preferences.length)];
         } else {
             // 30% chance to pick any genre
             const allGenres = ['drama', 'comedy', 'western', 'musical', 'gangster', 'crime', 'romance', 'horror', 'noir', 'war', 'adventure'];
-            return allGenres[Math.floor(Math.random() * allGenres.length)];
+            return allGenres[Math.floor(roll() * allGenres.length)];
         }
     }
 
     /**
      * Generate rival film title
      */
-    function generateRivalFilmTitle(genre) {
+    function generateRivalFilmTitle(genre, studio) {
         const titleTemplates = {
             drama: ['The Human Heart', 'Life\'s Journey', 'The Final Chapter', 'Tomorrow\'s Promise', 'The Turning Point'],
             comedy: ['Laughing All the Way', 'The Merry Mixup', 'Love and Laughter', 'The Gay Divorcee', 'Bachelor\'s Delight'],
@@ -553,7 +519,18 @@ window.RivalStudios = (function() {
         };
 
         const templates = titleTemplates[genre] || titleTemplates.drama;
-        return templates[Math.floor(Math.random() * templates.length)];
+        const used = new Set([...studio.activeProductions, ...studio.completedFilms].map(f => f.title));
+        const pool = templates.filter(t => !used.has(t));
+        if (pool.length) return pool[Math.floor(roll() * pool.length)];
+        const adjectives = ['Little', 'Sweet', 'Last', 'Private', 'Midnight', 'Early', 'Foolish', 'Bright', 'Wild', 'Sunday', 'Velvet', 'Blind'];
+        const nouns = ['Mercy', 'Money', 'Holiday', 'Luck', 'Telegram', 'Rain', 'Secret', 'Alibi', 'Rose', 'Trouble', 'Company', 'Promise', 'Wedding', 'Fortune'];
+        const start = Math.floor(roll() * adjectives.length * nouns.length);
+        for (let index = 0; index < adjectives.length * nouns.length; index++) {
+            const n = start + index;
+            const title = adjectives[n % adjectives.length] + ' ' + nouns[Math.floor(n / adjectives.length) % nouns.length];
+            if (!used.has(title)) return title;
+        }
+        return 'Picture ' + (used.size + 1);
     }
 
     /**
@@ -571,7 +548,7 @@ window.RivalStudios = (function() {
         if (availableTalent.length === 0) return;
 
         // Select talent based on star power and affordability
-        const talent = availableTalent[Math.floor(Math.random() * Math.min(3, availableTalent.length))];
+        const talent = availableTalent[Math.floor(roll() * Math.min(3, availableTalent.length))];
 
         // Check if can afford
         if (studio.cash < talent.salary * 12) return;
@@ -601,27 +578,19 @@ window.RivalStudios = (function() {
         const personality = studio.personality;
 
         // Check if player recently had a hit
-        const playerRecentHits = (gameState.completedFilms || []).filter(f =>
-            f.boxOfficeGross > f.budget * 2 &&
-            f.releaseDate &&
-            (new Date(gameState.currentDate) - new Date(f.releaseDate)) < 90 * 24 * 60 * 60 * 1000
+        if (studio.cash < 100000 || studio.activeProductions.length >= 3) return;
+        const hit = (gameState.completedFilms || []).slice().reverse().find(f =>
+            f.releaseDate && f.phase === 'completed' && f.id !== studio.lastResponse &&
+            f.boxOfficeGross > (f.actualBudget || f.originalBudget || f.budget) * 2 &&
+            (new Date(gameState.currentDate) - new Date(f.releaseDate)) < 90 * 86400000
         );
-
-        if (playerRecentHits.length > 0 && Math.random() < personality.competitiveness) {
-            // React by greenlighting similar film
-            const hitFilm = playerRecentHits[0];
-
-            addIndustryNews(gameState, {
-                type: 'rival_competitive_response',
-                studio: studio.nickname,
-                message: `${studio.nickname} announces plans to produce competing ${hitFilm.genre} picture in response to your success`
-            });
-
-            // Chance to actually greenlight
-            if (Math.random() < 0.6) {
-                greenlightRivalFilm(studio, gameState);
-            }
-        }
+        if (!hit || roll() >= personality.competitiveness) return;
+        studio.lastResponse = hit.id;
+        greenlightRivalFilm(studio, gameState, hit.genre);
+        addIndustryNews(gameState, {
+            type: 'rival_competitive_response', studio: studio.nickname,
+            message: studio.nickname + ' follows “' + hit.title + '” with its own ' + hit.genre + ' picture.'
+        });
     }
 
     /**
@@ -643,7 +612,7 @@ window.RivalStudios = (function() {
         });
 
         // Financial trouble warning
-        if (studio.cash < 50000 && studio.cash > 0 && Math.random() < 0.1) {
+        if (studio.cash < 50000 && studio.cash > 0 && roll() < 0.1) {
             addIndustryNews(gameState, {
                 type: 'rival_financial_trouble',
                 studio: studio.nickname,
@@ -667,38 +636,23 @@ window.RivalStudios = (function() {
     function updateMarketShare(gameState) {
         if (!gameState.competitionData) return;
 
-        const marketShare = gameState.competitionData.marketShare;
-
-        // Calculate total industry box office
-        let totalIndustryGross = 0;
-        let playerGross = 0;
-
-        // Player's contribution
-        (gameState.completedFilms || []).forEach(film => {
-            if (film.boxOfficeGross) {
-                playerGross += film.boxOfficeGross;
-                totalIndustryGross += film.boxOfficeGross;
-            }
-        });
-
-        // Rivals' contribution
-        Object.values(gameState.rivalStudios || {}).forEach(studio => {
-            totalIndustryGross += studio.boxOfficeTotal;
-        });
-
-        // Update market share (slowly shift based on performance)
-        if (totalIndustryGross > 0) {
-            const newPlayerShare = (playerGross / totalIndustryGross) * 100;
-            marketShare.player = Math.floor(marketShare.player * 0.9 + newPlayerShare * 0.1);
-
-            // Redistribute among rivals
-            const remainingShare = 100 - marketShare.player;
-            Object.keys(gameState.rivalStudios || {}).forEach(studioId => {
-                const studio = gameState.rivalStudios[studioId];
-                const studioShare = (studio.boxOfficeTotal / totalIndustryGross) * 100;
-                marketShare[studioId] = Math.floor((marketShare[studioId] * 0.9 + studioShare * 0.1) * (remainingShare / 100));
-            });
-        }
+        // Cumulative reported grosses. Apportion residual percentage points
+        // by largest remainder so displayed shares always total exactly 100.
+        const gross = { player: (gameState.completedFilms || []).reduce((total, film) =>
+            total + (film.boxOfficeGross || film.totalGross || 0), 0) };
+        for (const [id, studio] of Object.entries(gameState.rivalStudios || {})) gross[id] = studio.boxOfficeTotal;
+        const total = Object.values(gross).reduce((n, v) => n + v, 0);
+        if (!total) return;
+        const shares = {};
+        let points = 100;
+        const parts = Object.entries(gross).map(([id, value]) => {
+            const pct = 100 * value / total;
+            shares[id] = Math.floor(pct);
+            points -= shares[id];
+            return { id, remainder: pct - shares[id] };
+        }).sort((a, b) => b.remainder - a.remainder);
+        for (let i = 0; i < points; i++) shares[parts[i].id]++;
+        gameState.competitionData.marketShare = shares;
     }
 
     /**
@@ -712,7 +666,7 @@ window.RivalStudios = (function() {
         const newsItem = {
             ...newsData,
             timestamp: new Date(gameState.currentDate),
-            id: Date.now() + Math.random()
+            id: Date.now() + roll()
         };
 
         gameState.competitionData.industryNews.push(newsItem);
@@ -821,7 +775,7 @@ window.RivalStudios = (function() {
             const canAfford = studio.cash >= script.budget * 1.2;
 
             // Check aggression level
-            const aggressive = Math.random() < personality.aggression;
+            const aggressive = roll() < personality.aggression;
 
             return canAfford && (genreMatch || aggressive);
         });
@@ -837,7 +791,7 @@ window.RivalStudios = (function() {
 
         return {
             studio: bidder,
-            bidAmount: Math.floor(script.budget * (1.1 + Math.random() * 0.3))
+            bidAmount: Math.floor(script.budget * (1.1 + roll() * 0.3))
         };
     }
 

@@ -38,7 +38,7 @@ window.AwardsSystem = (function() {
         },
         BEST_SCREENPLAY: {
             id: 'best_screenplay',
-            name: 'Best Original Screenplay',
+            name: 'Best Screenplay',
             nominees: 5,
             prestige: 60,
             icon: '📝'
@@ -52,8 +52,15 @@ window.AwardsSystem = (function() {
         }
     };
 
-    // Historical Oscar winners (1934-1949) - Real data for historical accuracy
+    // Keyed by the films’ eligibility year. Source for 1933–49 picture winners
+    // https://www.oscars.org/oscars/ceremonies/{year + 1}, including the
+    // extended 1932/33 season. The game uses calendar years throughout.
     const HISTORICAL_WINNERS = {
+        1933: {
+            best_picture: 'Cavalcade',
+            best_director: 'Frank Lloyd',
+            studio: 'Fox'
+        },
         1934: {
             best_picture: 'It Happened One Night',
             best_director: 'Frank Capra',
@@ -132,7 +139,7 @@ window.AwardsSystem = (function() {
         1949: {
             best_picture: 'All the King\'s Men',
             best_director: 'Joseph L. Mankiewicz (A Letter to Three Wives)',
-            studio: 'Columbia Pictures'
+            studio: 'Robert Rossen Productions'
         },
         1950: {
             best_picture: 'All About Eve',
@@ -441,615 +448,265 @@ window.AwardsSystem = (function() {
         }
     };
 
-    /**
-     * Check if it's time for Oscar ceremony (March each year)
-     */
-    function shouldTriggerOscars(gameState) {
-        const date = gameState.currentDate;
-        const month = date.getMonth(); // 0-based
-        const year = date.getFullYear();
+    const CAMPAIGN_FEE = 5000;
+    const CAMPAIGN_BOOST = 6;
+    const categories = Object.values(CATEGORIES);
+    const roll = () => window.HollywoodMogul?.random?.('awards') ?? Math.random();
 
-        // First Oscar ceremony was in 1934 (for 1933 films)
-        if (year < 1934) return false;
-
-        // Ceremony in March (month 2)
-        if (month === 2) {
-            // Check if we've already done ceremony this year
-            if (!gameState.oscarCeremonies) {
-                gameState.oscarCeremonies = [];
-            }
-
-            const alreadyDone = gameState.oscarCeremonies.some(c => c.year === year);
-            return !alreadyDone;
-        }
-
-        return false;
+    // Saved games from before the studio edition used a mixture of nested
+    // release dates, ISO strings and {year, month, day}. A production start
+    // date does not establish eligibility or belong on the release calendar.
+    function releaseYear(film) {
+        const dist = film.distribution;
+        const date = film.releaseDate || dist?.releaseDate ||
+            (dist?.strategy === 'states_rights' && dist.completedDate);
+        return Number(film.yearReleased || date?.year || (date && new Date(date).getFullYear())) || null;
     }
 
-    /**
-     * Trigger annual Oscar ceremony
-     */
-    function triggerOscarCeremony(gameState) {
-        const ceremonyYear = gameState.currentDate.getFullYear();
-        const eligibleYear = ceremonyYear - 1; // Oscars honor previous year's films
-
-
-        // Get eligible films (released in previous calendar year)
-        const eligibleFilms = getEligibleFilms(gameState, eligibleYear);
-
-        if (eligibleFilms.length === 0) {
-            // No player films eligible, show historical winner
-            showHistoricalOscarNotification(ceremonyYear, gameState);
-            return;
-        }
-
-        // Generate AI rival films for competition
-        const rivalFilms = generateRivalFilms(eligibleYear, gameState);
-        const allFilms = [...eligibleFilms, ...rivalFilms];
-
-        // Generate nominations
-        const nominations = generateNominations(allFilms, ceremonyYear);
-
-        // Determine winners
-        const winners = determineWinners(nominations, gameState);
-
-        // Record ceremony results
-        const ceremony = {
-            year: ceremonyYear,
-            honoringYear: eligibleYear,
-            nominations: nominations,
-            winners: winners,
-            playerNominations: countPlayerNominations(nominations, gameState),
-            playerWins: countPlayerWins(winners, gameState)
-        };
-
-        if (!gameState.oscarCeremonies) {
-            gameState.oscarCeremonies = [];
-        }
-        gameState.oscarCeremonies.push(ceremony);
-
-        // Show ceremony modal with dramatic reveals
-        showOscarCeremonyModal(ceremony, gameState);
-
-        // Apply Oscar benefits
-        applyOscarBenefits(ceremony, gameState);
-
-        // Update statistics
-        updateOscarStats(ceremony, gameState);
-
-        // Check for Oscar achievements
-        if (window.AchievementSystem) {
-            window.AchievementSystem.checkAchievements(gameState);
-        }
+    function getEligibleFilms(state, year) {
+        return (state.completedFilms || []).filter(film =>
+            releaseYear(film) === year && ['wide', 'limited'].includes(film.distribution?.strategy));
     }
 
-    /**
-     * Get films eligible for Oscars (released in specified year)
-     */
-    function getEligibleFilms(gameState, year) {
-        const eligible = [];
-
-        // Check completed films
-        if (gameState.completedFilms) {
-            gameState.completedFilms.forEach(film => {
-                const releaseYear = film.releaseDate ? new Date(film.releaseDate).getFullYear() :
-                                   film.yearReleased ||
-                                   (film.startDate ? new Date(film.startDate).getFullYear() : null);
-
-                if (releaseYear === year && film.phase === 'COMPLETED') {
-                    eligible.push(film);
-                }
-            });
-        }
-
-        return eligible;
-    }
-
-    /**
-     * Generate AI rival films for Oscar competition
-     */
-    function generateRivalFilms(year, gameState) {
-        const rivals = [];
-        const numRivals = 8 + Math.floor(Math.random() * 5); // 8-12 rival films
-
-        const titles = [
-            'The Magnificent Journey', 'Shadows of Tomorrow', 'Golden Dreams',
-            'The Last Paradise', 'Echoes of Eternity', 'City of Angels',
-            'The Wandering Heart', 'Midnight Serenade', 'The Silver Crown',
-            'Beyond the Horizon', 'The Crimson Rose', 'Starlight Symphony',
-            'The Velvet Touch', 'Whispers in the Dark', 'The Grand Illusion'
-        ];
-
-        const directors = [
-            'Frank Capra', 'John Ford', 'Howard Hawks', 'William Wyler',
-            'Billy Wilder', 'Alfred Hitchcock', 'Orson Welles', 'Michael Curtiz',
-            'George Cukor', 'John Huston', 'Elia Kazan', 'Victor Fleming'
-        ];
-
-        const genres = ['drama', 'romance', 'comedy', 'western', 'noir', 'musical', 'war'];
-
-        for (let i = 0; i < numRivals; i++) {
-            const quality = 40 + Math.floor(Math.random() * 50); // 40-90 quality
-            const boxOffice = 50000 + Math.floor(Math.random() * 300000);
-
-            rivals.push({
-                id: `rival_${year}_${i}`,
-                title: titles[i % titles.length] + (i >= titles.length ? ` ${Math.floor(i / titles.length) + 1}` : ''),
-                genre: genres[Math.floor(Math.random() * genres.length)],
-                director: { name: directors[Math.floor(Math.random() * directors.length)] },
-                quality: quality,
-                scriptQuality: quality,
-                finalQuality: quality,
-                boxOfficeGross: boxOffice,
-                yearReleased: year,
-                isRival: true,
-                studio: getRandomStudio()
-            });
-        }
-
-        return rivals;
-    }
-
-    /**
-     * Generate Oscar nominations across all categories
-     */
-    function generateNominations(films, ceremonyYear) {
-        const nominations = {};
-
-        // Best Picture - top 5 by combined quality + box office
-        nominations.best_picture = selectNominees(films, 5, (film) => {
-            const quality = film.finalQuality || film.quality || film.scriptQuality || 50;
-            const boxOffice = film.boxOfficeGross || film.totalGross || 0;
-            return quality * 0.6 + (boxOffice / 10000) * 0.4;
-        });
-
-        // Best Director - top 5 directors
-        nominations.best_director = selectNominees(films, 5, (film) => {
-            const quality = film.finalQuality || film.quality || film.scriptQuality || 50;
-            const directorSkill = film.directorSkill || 70;
-            return quality * 0.5 + directorSkill * 0.5;
-        });
-
-        // Best Actor/Actress - based on film quality and star power
-        nominations.best_actor = selectNominees(films, 5, (film) => {
-            const quality = film.finalQuality || film.quality || film.scriptQuality || 50;
-            return quality + Math.random() * 20;
-        });
-
-        nominations.best_actress = selectNominees(films, 5, (film) => {
-            const quality = film.finalQuality || film.quality || film.scriptQuality || 50;
-            return quality + Math.random() * 20;
-        });
-
-        // Best Screenplay - quality focused
-        nominations.best_screenplay = selectNominees(films, 5, (film) => {
-            return film.scriptQuality || film.quality || 50;
-        });
-
-        // Special Achievement - technical films
-        nominations.special_achievement = selectNominees(films, 3, (film) => {
-            const isTechnical = ['musical', 'western', 'adventure'].includes(film.genre);
-            const quality = film.finalQuality || film.quality || 50;
-            return quality + (isTechnical ? 20 : 0);
-        });
-
-        return nominations;
-    }
-
-    /**
-     * Select nominees using scoring function
-     */
-    function selectNominees(films, count, scoringFunc) {
-        const scored = films.map(film => ({
-            film: film,
-            score: scoringFunc(film)
+    function ceremonies(state) {
+        if (!state.oscarCeremonies) return [];
+        if (Array.isArray(state.oscarCeremonies)) return state.oscarCeremonies;
+        // Early saves indexed results by ceremony year.
+        return Object.entries(state.oscarCeremonies).map(([year, item]) => ({
+            year: Number(year), honoringYear: Number(year) - 1,
+            winner: item.bestPicture, ...item
         }));
-
-        // Sort by score descending
-        scored.sort((a, b) => b.score - a.score);
-
-        // Return top N
-        return scored.slice(0, count).map(s => s.film);
     }
 
-    /**
-     * Determine winners from nominees
-     */
-    function determineWinners(nominations, gameState) {
-        const winners = {};
+    function shouldTriggerOscars(state) {
+        const date = state.currentDate;
+        const year = date.getFullYear();
+        const start = state.scenario?.startDate;
+        return date.getMonth() === 2 && year > (start ? new Date(start).getFullYear() : 1933) &&
+            !ceremonies(state).some(c => c.year === year);
+    }
 
-        for (const category in nominations) {
-            const nominees = nominations[category];
-            if (nominees.length === 0) continue;
+    // Private screening is a once-per-year studio expense. It improves the
+    // nomination ballot only and never changes the picture's quality or gross.
+    function campaign(filmId) {
+        const game = window.HollywoodMogul;
+        const state = game.getGameState();
+        const year = state.gameYear;
+        const target = getEligibleFilms(state, year).find(f => String(f.id) === String(filmId));
+        if (state.gameEnded || !target || state.awardCampaigns?.[year] || state.cash < CAMPAIGN_FEE ||
+            ceremonies(state).some(c => c.honoringYear === year)) return false;
+        state.awardCampaigns = state.awardCampaigns || {};
+        state.awardCampaigns[year] = { filmId: target.id, title: target.title, cost: CAMPAIGN_FEE };
+        game.spendCash(CAMPAIGN_FEE);
+        window.FinancialSystem?.addTransaction(-CAMPAIGN_FEE, 'Awards screening · ' + target.title);
+        window.EventBus?.emit('state:changed', state);
+        return true;
+    }
 
-            // Score each nominee
-            const scores = nominees.map(film => {
-                let score = 0;
+    // A ballot has its own random stream. Reopening a season, ordering a
+    // screening or skipping a ceremony cannot reroll the rest of the economy.
+    function ballotRandom(state, year) {
+        return key => window.GameRNG?.forKey(state.runSeed || 0, 'awards:' + year + ':' + key) ?? roll();
+    }
 
-                // Quality is primary factor
-                const quality = film.finalQuality || film.quality || film.scriptQuality || 50;
-                score += quality * 0.5;
+    function playerEntry(film, state) {
+        const lead = film.leadActors?.[0];
+        const credit = lead?.gender ? lead : Object.values(window.TalentRoster?.ACTORS || {})
+            .find(actor => actor.name === lead?.name);
+        const money = window.BoxOfficeSystem?.getSettlement?.(film);
+        return {
+            id: film.id, title: film.title, genre: film.genre,
+            studio: state.studioName, isRival: false,
+            finalQuality: film.finalQuality ?? film.currentQuality ?? 50,
+            scriptQuality: film.scriptQuality ?? film.finalQuality ?? 50,
+            director: film.director?.name, directorSkill: film.directorSkill ?? 70,
+            star: lead?.name, gender: credit?.gender,
+            performance: (film.castChemistry ?? 70) * 0.7 + (lead?.starPower ?? 70) * 0.3,
+            gross: money?.gross ?? film.totalGross ?? 0, review: money?.review,
+            limited: film.distribution.strategy === 'limited'
+        };
+    }
 
-                // Box office success helps
-                const boxOffice = film.boxOfficeGross || film.totalGross || 0;
-                score += (boxOffice / 100000) * 0.2;
-
-                // Genre bias (dramas favored for Best Picture)
-                if (category === 'best_picture' && film.genre === 'drama') {
-                    score += 15;
-                }
-
-                // Random factor (Academy is unpredictable!)
-                score += Math.random() * 20;
-
-                // Slight bias against player (winning should be earned)
-                if (!film.isRival) {
-                    score -= 5;
-
-                    // HUAC long-tail (audit HIST-009: naming names used to be
-                    // mechanically dominant). Friendly witnesses are quietly
-                    // shunned by the Academy's talent branches; a defiant
-                    // stand earns artistic credibility at the industry's
-                    // political risk.
-                    const lte = gameState && gameState.longTermEffects;
-                    if (lte && lte.indexOf('cooperative_witness') !== -1) score -= 12;
-                    if (lte && lte.indexOf('blacklisted') !== -1) score += 6;
-                }
-
-                return { film, score };
+    function rivalEntries(state, year, random) {
+        const entries = [];
+        // Use titles and takings that actually competed against the studio.
+        Object.values(state.rivalStudios || {}).forEach(studio => {
+            (studio.completedFilms || []).filter(f => releaseYear(f) === year).forEach(f => {
+                entries.push({
+                    id: f.id, title: f.title, studio: studio.nickname || studio.name,
+                    genre: f.genre, finalQuality: f.quality, gross: f.boxOfficeGross, isRival: true
+                });
             });
-
-            // Sort and pick winner
-            scores.sort((a, b) => b.score - a.score);
-            winners[category] = scores[0].film;
+        });
+        // Smaller independents keep the ballot competitive in a thin year.
+        const titles = ['Sugar on Credit', 'Forty Miles of Sunday', 'Third Class to Reno',
+            'His Other Address', 'The Spare Room', 'How to Leave a Train',
+            'Brother, Can You Spare a Bride?', 'When the Band Goes Home'];
+        const genres = ['comedy', 'western', 'romance', 'drama', 'horror', 'adventure', 'comedy', 'musical'];
+        for (let i = 0; entries.length < 8; i++) {
+            const j = (year + i) % titles.length;
+            entries.push({ id: 'independent_' + year + '_' + j, title: titles[j], genre: genres[j],
+                studio: 'Independent', finalQuality: 67 + Math.floor(random('indie' + j) * 26),
+                gross: Math.round(random('gross' + j) * 600000), isRival: true });
         }
+        entries.forEach(entry => {
+            const key = entry.title + entry.studio;
+            // The rival simulation stores a premise score at greenlight
+            // (roughly 50–88), with no second roll for cast or edit. Let
+            // each rival bring a finished print to the Academy as we do.
+            entry.directorSkill = 67 + random('director:' + key) * 31;
+            entry.performance = 65 + random('lead:' + key) * 33;
+            entry.scriptQuality = Math.min(99, entry.finalQuality + random('script:' + key) * 19);
+            const polish = (entry.directorSkill - 70) * .25 + (entry.performance - 70) * .17;
+            entry.finalQuality = Math.min(100, entry.scriptQuality + polish + random('cut:' + key) * 12 - 8);
+            entry.review = ['mixed', 'positive', 'rave'][Math.floor(random('review:' + key) * 3)];
+        });
+        return entries;
+    }
 
+    function merit(film, category) {
+        const quality = film.finalQuality ?? film.quality ?? film.scriptQuality ?? 50;
+        const gross = film.gross ?? film.boxOfficeGross ?? film.totalGross ?? 0;
+        const review = { rave: 4, positive: 2, mixed: 0, negative: -2, savage: -4 }[film.review] || 0;
+        switch (category) {
+            case 'best_director': return quality * 0.5 + (film.directorSkill ?? 70) * 0.5;
+            case 'best_actor':
+            case 'best_actress': return quality * 0.48 + (film.performance ?? 70) * 0.52;
+            case 'best_screenplay': return quality * 0.25 + (film.scriptQuality ?? quality) * 0.75;
+            case 'special_achievement':
+                return quality + (['musical', 'western', 'adventure', 'war', 'horror'].includes(film.genre) ? 7 : 0);
+            default:
+                return quality + Math.min(6, gross / 100000) + review + (film.genre === 'drama' ? 3 : 0);
+        }
+    }
+
+    function generateNominations(entries, state, year, random) {
+        const ballot = {};
+        const changed = [];
+        let closest = null;
+        const promoted = state.awardCampaigns?.[year]?.filmId;
+        for (const {id, name, nominees} of categories) {
+            const field = entries.filter(f => {
+                if (f.isRival) return true;
+                if (id === 'best_actor') return f.gender === 'male';
+                if (id === 'best_actress') return f.gender === 'female';
+                if (id === 'best_director') return Boolean(f.director);
+                return true;
+            });
+            const ranked = field.map(film => {
+                const raw = merit(film, id) + (film.limited ? 2 : 0) +
+                    random('nom:' + id + ':' + film.studio + ':' + film.title) * 13;
+                const screened = !film.isRival && promoted != null && film.id === promoted;
+                return { film, raw, score: raw + (screened ? CAMPAIGN_BOOST : 0) };
+            }).sort((a, b) => b.score - a.score);
+            ballot[id] = ranked.slice(0, nominees).map(entry => entry.film);
+            // Explain the purchase against the very same votes, without
+            // drawing again or assuming every nomination was bought.
+            if (promoted != null && ballot[id].some(f => f.id === promoted)) {
+                const unboosted = ranked.slice().sort((a, b) => b.raw - a.raw);
+                if (!unboosted.slice(0, nominees).some(e => e.film.id === promoted)) {
+                    changed.push({ category: name, displaced: unboosted[nominees - 1].film.title });
+                }
+            }
+            const index = ranked.findIndex((entry, i) => i >= nominees && !entry.film.isRival);
+            if (index < 0) continue;
+            const gap = ranked[nominees - 1].score - ranked[index].score;
+            if (!closest || gap < closest.gap) {
+                closest = { category: name, title: ranked[index].film.title, gap,
+                    places: index - nominees + 1, withinReach: promoted == null && gap < CAMPAIGN_BOOST };
+            }
+        }
+        return { ballot, changed, closest };
+    }
+
+    function determineWinners(nominations, state, random = roll) {
+        const winners = {};
+        const effects = state.longTermEffects || [];
+        const standing = (effects.includes('cooperative_witness') ? -12 : 0)
+            + (effects.includes('blacklisted') ? 6 : 0);
+        for (const [category, nominees] of Object.entries(nominations)) {
+            let best = -Infinity;
+            for (const film of nominees) {
+                const score = merit(film, category) + (film.isRival ? 0 : standing) +
+                    random('win:' + category + ':' + film.studio + ':' + film.title) * 20;
+                if (score > best) {
+                    best = score;
+                    winners[category] = film;
+                }
+            }
+        }
         return winners;
     }
 
-    /**
-     * Show Oscar ceremony with dramatic reveals
-     */
-    function showOscarCeremonyModal(ceremony, gameState) {
-        const modal = document.createElement('div');
-        modal.className = 'modal-overlay oscar-ceremony-modal';
-
-        const playerNoms = ceremony.playerNominations;
-        const playerWins = ceremony.playerWins;
-
-        modal.innerHTML = `
-            <div class="modal oscar-modal">
-                <div class="oscar-header">
-                    <div class="oscar-statue">🏆</div>
-                    <h2 class="oscar-title">Academy Awards ${ceremony.year}</h2>
-                    <p class="oscar-subtitle">Honoring films of ${ceremony.honoringYear}</p>
-                </div>
-
-                <div class="modal-content oscar-content">
-                    ${playerNoms > 0 ? `
-                        <div class="oscar-summary">
-                            <div class="summary-stat">
-                                <span class="stat-label">Your Nominations</span>
-                                <span class="stat-value">${playerNoms}</span>
-                            </div>
-                            <div class="summary-stat">
-                                <span class="stat-label">Your Wins</span>
-                                <span class="stat-value wins">${playerWins}</span>
-                            </div>
-                        </div>
-                    ` : `
-                        <div class="no-nominations">
-                            <p>Your studio had no nominations this year.</p>
-                            <p class="historical-note">The competition was fierce in ${ceremony.honoringYear}.</p>
-                        </div>
-                    `}
-
-                    <div class="oscar-categories">
-                        ${Object.keys(CATEGORIES).map(categoryKey => {
-                            const category = CATEGORIES[categoryKey];
-                            const nominees = ceremony.nominations[category.id] || [];
-                            const winner = ceremony.winners[category.id];
-
-                            if (!winner) return '';
-
-                            const isPlayerWin = winner && !winner.isRival;
-
-                            return `
-                                <div class="oscar-category ${isPlayerWin ? 'player-win' : ''}">
-                                    <div class="category-header">
-                                        <span class="category-icon">${category.icon}</span>
-                                        <h3 class="category-name">${category.name}</h3>
-                                    </div>
-
-                                    <div class="nominees-list">
-                                        ${nominees.map(film => {
-                                            const isWinner = film.id === winner.id;
-                                            const isPlayerFilm = !film.isRival;
-                                            return `
-                                                <div class="nominee ${isWinner ? 'winner' : ''} ${isPlayerFilm ? 'player-film' : ''}">
-                                                    ${isWinner ? '<span class="winner-badge">WINNER</span>' : ''}
-                                                    <span class="film-title">${film.title}</span>
-                                                    ${isPlayerFilm ? '<span class="studio-badge">YOUR STUDIO</span>' : ''}
-                                                </div>
-                                            `;
-                                        }).join('')}
-                                    </div>
-
-                                    ${isPlayerWin ? `
-                                        <div class="win-celebration">
-                                            <div class="confetti">🎉</div>
-                                            <p class="win-message">Congratulations! "${winner.title}" wins ${category.name}!</p>
-                                        </div>
-                                    ` : ''}
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-
-                    ${getHistoricalContext(ceremony.year)}
-                </div>
-
-                <div class="modal-actions">
-                    <button class="close-oscar-btn cta-button">CONTINUE</button>
-                </div>
-            </div>
-        `;
-
-        document.body.appendChild(modal);
-
-        // Bind close button
-        modal.querySelector('.close-oscar-btn').onclick = () => {
-            modal.remove();
-
-            // Show achievement if won Oscar
-            if (playerWins > 0) {
-                if (window.DashboardUI) {
-                    window.DashboardUI.showNotification(
-                        'Oscar Winner!',
-                        `Your studio won ${playerWins} Academy Award${playerWins > 1 ? 's' : ''}!`,
-                        'success'
-                    );
-                }
-            }
-        };
-
-        // Close on overlay click
-        modal.onclick = (e) => {
-            if (e.target === modal) {
-                modal.remove();
-            }
-        };
+    // Store a compact credit instead of serializing the full film up to
+    // twelve times in each save (weekly grosses, production events, cast…).
+    function credit(film, category) {
+        let person;
+        if (category === 'best_director') person = film.director;
+        if (category === 'best_actor' || category === 'best_actress') person = film.star;
+        return { id: film.id, title: film.title, studio: film.studio, person, isRival: film.isRival };
     }
 
-    /**
-     * Show historical Oscar notification when player not nominated
-     */
-    function showHistoricalOscarNotification(year, gameState) {
-        const historical = HISTORICAL_WINNERS[year];
-
-        if (!historical) return;
-
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.addAlert({
-                type: 'historical',
-                icon: '🏆',
-                message: `Academy Awards ${year}: "${historical.best_picture}" wins Best Picture`,
-                priority: 'medium'
-            });
+    function triggerOscarCeremony(state, silent = false) {
+        const year = state.currentDate.getFullYear();
+        const honoringYear = year - 1;
+        const history = ceremonies(state);
+        const existing = history.find(c => c.year === year);
+        if (existing || year < 1934) return existing;
+        const eligible = getEligibleFilms(state, honoringYear);
+        const random = ballotRandom(state, honoringYear);
+        const field = [...eligible.map(f => playerEntry(f, state)), ...rivalEntries(state, honoringYear, random)];
+        const {ballot: nominations, changed, closest} = generateNominations(field, state, honoringYear, random);
+        const winners = determineWinners(nominations, state, random);
+        const ceremony = { year, honoringYear, nominations: {}, winners: {},
+            playerNominations: 0, playerWins: 0, eligible: eligible.length,
+            screeningChanges: changed, closestMiss: closest };
+        for (const {id} of categories) {
+            ceremony.nominations[id] = nominations[id].map(f => credit(f, id));
+            ceremony.winners[id] = credit(winners[id], id);
         }
-
-        // Still record the ceremony
-        if (!gameState.oscarCeremonies) {
-            gameState.oscarCeremonies = [];
+        for (const film of eligible) {
+            film.oscarCategories = categories.filter(c => winners[c.id].id === film.id).map(c => c.name);
+            film.oscarNominations = categories.filter(c => nominations[c.id].some(f => f.id === film.id)).length;
+            film.oscarWins = film.oscarCategories.length;
+            film.oscarNominated = film.oscarNominations > 0;
+            film.oscarWinner = film.oscarWins > 0;
+            ceremony.playerNominations += film.oscarNominations;
+            ceremony.playerWins += film.oscarWins;
         }
-
-        gameState.oscarCeremonies.push({
-            year: year,
-            honoringYear: year - 1,
-            historicalOnly: true,
-            winner: historical.best_picture
-        });
+        state.oscarCeremonies = [...history, ceremony];
+        state.stats = state.stats || {};
+        state.stats.oscarNominations = (state.stats.oscarNominations || 0) + ceremony.playerNominations;
+        state.stats.oscarsWon = (state.stats.oscarsWon || 0) + ceremony.playerWins;
+        if (ceremony.playerWins) state.isOscarWinningStudio = true;
+        // A long slate shouldn't max out the studio's reputation in one night.
+        const gain = Math.min(10, ceremony.playerNominations + 2 * ceremony.playerWins);
+        ceremony.reputationGain = Math.max(0, Math.min(100 - state.reputation, gain));
+        state.reputation += ceremony.reputationGain;
+        window.AchievementSystem?.checkAchievements(state);
+        if (!silent && eligible.length) window.Honors?.showCeremony(ceremony);
+        return ceremony;
     }
 
-    /**
-     * Apply benefits from Oscar wins/nominations
-     */
-    function applyOscarBenefits(ceremony, gameState) {
-        const wins = ceremony.playerWins;
-        const nominations = ceremony.playerNominations;
-
-        if (nominations === 0) return;
-
-        // Reputation boost for nominations
-        const reputationBoost = (nominations * 2) + (wins * 5);
-        gameState.reputation = Math.min(100, gameState.reputation + reputationBoost);
-
-        // Box office bump for Oscar-nominated films still in theaters
-        if (gameState.completedFilms) {
-            gameState.completedFilms.forEach(film => {
-                if (isFilmNominated(film, ceremony)) {
-                    // Mark film as Oscar-nominated for box office boost
-                    film.oscarNominated = true;
-                    film.oscarNominations = countFilmNominations(film, ceremony);
-
-                    if (isFilmWinner(film, ceremony)) {
-                        film.oscarWinner = true;
-                        film.oscarWins = countFilmWins(film, ceremony);
-                    }
-                }
-            });
-        }
-
-        // Increase salaries for Oscar-winning talent (future mechanic)
-        // This will be used when talent system is fully implemented
-
-        // Achievement: Oscar-Winning Studio
-        if (wins > 0) {
-            gameState.isOscarWinningStudio = true;
-        }
-
+    function closeFinalSeason(state) {
+        // The sim ends in January, before the usual March awards. Settle the
+        // 1949 ballot in the epilogue exactly once and include it in legacy.
+        if (state.gameYear !== 1950) return;
+        return triggerOscarCeremony(state, true);
     }
 
-    /**
-     * Update Oscar statistics in game state
-     */
-    function updateOscarStats(ceremony, gameState) {
-        if (!gameState.stats) {
-            gameState.stats = {};
-        }
-
-        gameState.stats.oscarNominations = (gameState.stats.oscarNominations || 0) + ceremony.playerNominations;
-        gameState.stats.oscarsWon = (gameState.stats.oscarsWon || 0) + ceremony.playerWins;
-
-    }
-
-    /**
-     * Check if film was nominated
-     */
-    function isFilmNominated(film, ceremony) {
-        for (const category in ceremony.nominations) {
-            const nominees = ceremony.nominations[category];
-            if (nominees.some(n => n.id === film.id)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Check if film won any awards
-     */
-    function isFilmWinner(film, ceremony) {
-        for (const category in ceremony.winners) {
-            const winner = ceremony.winners[category];
-            if (winner && winner.id === film.id) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Count nominations for specific film
-     */
-    function countFilmNominations(film, ceremony) {
-        let count = 0;
-        for (const category in ceremony.nominations) {
-            const nominees = ceremony.nominations[category];
-            if (nominees.some(n => n.id === film.id)) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    /**
-     * Count wins for specific film
-     */
-    function countFilmWins(film, ceremony) {
-        let count = 0;
-        for (const category in ceremony.winners) {
-            const winner = ceremony.winners[category];
-            if (winner && winner.id === film.id) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    /**
-     * Count player nominations across all categories
-     */
-    function countPlayerNominations(nominations, gameState) {
-        let count = 0;
-        for (const category in nominations) {
-            const nominees = nominations[category];
-            nominees.forEach(film => {
-                if (!film.isRival) {
-                    count++;
-                }
-            });
-        }
-        return count;
-    }
-
-    /**
-     * Count player wins across all categories
-     */
-    function countPlayerWins(winners, gameState) {
-        let count = 0;
-        for (const category in winners) {
-            const winner = winners[category];
-            if (winner && !winner.isRival) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    /**
-     * Get historical context for ceremony year
-     */
-    function getHistoricalContext(year) {
-        const historical = HISTORICAL_WINNERS[year];
-
-        if (!historical) return '';
-
-        return `
-            <div class="historical-context">
-                <h4>Historical Note</h4>
-                <p>In reality, <strong>"${historical.best_picture}"</strong> won Best Picture at the ${year} Academy Awards.</p>
-                <p>Directed by ${historical.best_director}, produced by ${historical.studio}.</p>
-            </div>
-        `;
-    }
-
-    /**
-     * Get random studio name for rival films
-     */
-    function getRandomStudio() {
-        const studios = [
-            'Metro-Goldwyn-Mayer',
-            'Warner Bros.',
-            'Paramount Pictures',
-            '20th Century Fox',
-            'RKO Pictures',
-            'Columbia Pictures',
-            'Universal Pictures',
-            'United Artists'
-        ];
-        return studios[Math.floor(Math.random() * studios.length)];
-    }
-
-    /**
-     * Get Oscar count for film (for UI display)
-     */
     function getFilmOscarCount(film) {
-        return {
-            nominations: film.oscarNominations || 0,
-            wins: film.oscarWins || 0
-        };
+        return { nominations: film.oscarNominations || 0, wins: film.oscarWins || 0 };
     }
 
-    /**
-     * Get total studio Oscar stats
-     */
-    function getStudioOscarStats(gameState) {
-        return {
-            totalNominations: gameState.stats?.oscarNominations || 0,
-            totalWins: gameState.stats?.oscarsWon || 0,
-            ceremonies: gameState.oscarCeremonies?.length || 0
-        };
+    function getStudioOscarStats(state) {
+        return { totalNominations: state.stats?.oscarNominations || 0,
+            totalWins: state.stats?.oscarsWon || 0, ceremonies: ceremonies(state).length };
     }
 
-    // Public API
     return {
-        determineWinners,
-        shouldTriggerOscars,
-        triggerOscarCeremony,
-        getFilmOscarCount,
-        getStudioOscarStats,
-        CATEGORIES,
-        HISTORICAL_WINNERS
+        determineWinners, shouldTriggerOscars, triggerOscarCeremony, closeFinalSeason,
+        getFilmOscarCount, getStudioOscarStats, ceremonies, releaseYear, getEligibleFilms,
+        campaign, CAMPAIGN_FEE, CAMPAIGN_BOOST, CATEGORIES, HISTORICAL_WINNERS
     };
 })();

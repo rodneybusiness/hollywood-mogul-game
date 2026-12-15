@@ -81,6 +81,35 @@ window.HollywoodMogul = (function() {
 
     // DOM event listener tracking for cleanup
     var domListeners = {};
+    var interactiveSession = false;
+    var advancing = false;
+    var stopReason = null;
+    var modalOptions = null;
+    var modalQueue = [];
+    var returnFocus = null;
+
+    // Keep game rolls independent of decorative animation, audio and UI work.
+    // Each stream resumes at the exact draw saved on disk. Headless callers
+    // can continue to inject a seeded Math.random in place of browser input.
+    function random(stream) {
+        if (!gameState.interactiveCuts || !window.GameRNG) return Math.random();
+        var draws = gameState.randomDraws || (gameState.randomDraws = {});
+        var next = draws[stream] || 0;
+        draws[stream] = next + 1;
+        return window.GameRNG.forKey(gameState.runSeed, stream + ':' + next);
+    }
+
+    function interrupt(reason) {
+        if (advancing && !stopReason) stopReason = reason;
+    }
+
+    if (window.EventBus) {
+        window.EventBus.on('film:readyForDistribution', function() { interrupt('release'); });
+        window.EventBus.on('film:boxOffice', function(report) {
+            if (report.week === 1) interrupt('opening');
+            if (report.complete) interrupt('settlement');
+        });
+    }
 
     // ================================================================
     // INITIALIZATION
@@ -106,6 +135,8 @@ window.HollywoodMogul = (function() {
     }
 
     function initializeEventListeners() {
+        if (interactiveSession) return;
+        interactiveSession = true;
         addDOMListener('btn-advance-week', 'click', function() { advanceTime('week'); });
         addDOMListener('btn-advance-month', 'click', function() { advanceTime('month'); });
 
@@ -118,20 +149,45 @@ window.HollywoodMogul = (function() {
         });
 
         addDOMListener('modal-overlay', 'click', function(e) {
-            if (e.target.id === 'modal-overlay') closeModal();
+            if (e.target.id === 'modal-overlay') dismissModal();
         });
 
         addDOMListener('btn-new-script', 'click', function() { showScriptLibrary(); });
         addDOMListener('btn-save-game', 'click', saveGame);
         addDOMListener('btn-load-game', 'click', showLoadDialog);
+        addDOMListener('btn-replay', 'click', function() {
+            hideGameOverScreen();
+            window.MainMenu.replay(gameState);
+        });
         addDOMListener('btn-restart', 'click', function() {
             hideGameOverScreen();
-            startNewGame();
+            if (window.MainMenu) window.MainMenu.show();
+            else startNewGame();
         });
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeModal();
+            if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
+            if (e.key === 'Tab') containDialogFocus(e);
+            if (e.key === 'Escape' && !document.querySelector('#save-load-modal:not(.hidden)')) dismissModal();
         });
+    }
+
+    function containDialogFocus(event) {
+        var panel = document.querySelector('#delete-confirm-modal:not(.hidden)') ||
+            document.querySelector('#save-load-modal:not(.hidden)') ||
+            document.querySelector('#modal-overlay:not(.hidden)');
+        if (!panel) return;
+        var focusable = Array.from(panel.querySelectorAll(
+            'button,a[href],input,select,textarea,[tabindex]'
+        )).filter(function(node) {
+            return node.tabIndex >= 0 && !node.disabled && node.getClientRects().length;
+        });
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (!panel.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first)?.focus();
+        }
     }
 
     function addDOMListener(elementId, event, handler) {
@@ -164,8 +220,12 @@ window.HollywoodMogul = (function() {
         startNewGameWithScenario('classic_start');
     }
 
-    function startNewGameWithScenario(scenarioId) {
+    function startNewGameWithScenario(scenarioId, seed) {
         scenarioId = scenarioId || 'classic_start';
+        resetModalState();
+        hideGameOverScreen();
+        if (window.HistoricalEvents) window.HistoricalEvents.reset?.();
+        if (interactiveSession && window.SaveLoadSystem?.isIronmanMode()) window.SaveLoadSystem.disableIronmanMode();
 
         // NOTE: do NOT EventBus.clear() here. All current subscriptions are
         // made once at init time (Integration, DashboardUI); clearing wiped
@@ -206,7 +266,9 @@ window.HollywoodMogul = (function() {
             // Per-run variety seed (ROADMAP P6.5): drawn from the session
             // RNG stream, so the sim harness stays deterministic per seed
             // while every browser campaign differs.
-            runSeed: Math.floor(Math.random() * 1e9)
+            runSeed: Number.isInteger(seed) && seed >= 0 && seed < 1e9 ?
+                seed : Math.floor(Math.random() * 1e9),
+            interactiveCuts: interactiveSession
         };
 
         if (window.TechnologySystem && window.TechnologySystem.initializeTechnologies) {
@@ -225,6 +287,8 @@ window.HollywoodMogul = (function() {
         if (window.StudioLotSystem && window.StudioLotSystem.initializeStudioLot) {
             window.StudioLotSystem.initializeStudioLot(gameState);
         }
+
+        calculateMonthlyBurn();
 
         // These systems hold per-game state and must be (re)initialized
         // against the NEW state object — Integration.init runs before any
@@ -248,34 +312,95 @@ window.HollywoodMogul = (function() {
         initializeUI();
         switchSection('dashboard');
         emitEvent('game:started', { scenario: scenarioId });
+        emitEvent('state:changed', gameState);
     }
 
     // ================================================================
     // TIME ADVANCEMENT
     // ================================================================
 
-    function advanceTime(period) {
-        if (gameState.gameEnded) return;
+    function restoreSession() {
+        resetModalState();
+        hideGameOverScreen();
+        window.MainMenu?.hide?.();
+        window.SaveLoadUI?.closeSaveModal?.();
+        // Older saves predate the screening room, debt ledger and rivals.
+        if (interactiveSession) gameState.interactiveCuts = true;
+        if (!gameState.finances) window.FinancialSystem?.initializeFinancialSystem?.(gameState);
+        window.RivalStudios?.init?.(gameState);
+        var logo = document.querySelector('.studio-logo h1');
+        if (logo) logo.textContent = gameState.studioName.toUpperCase();
+        initializeUI();
+        switchSection('dashboard');
+        emitEvent('game:loaded', gameState);
+        window.DashboardUI?.updateDashboard?.();
+        emitEvent('state:changed', gameState);
+        if (gameState.gameEnded) showGameOverScreen(gameState.endingType);
+        else if (gameState.interactiveCuts) {
+            window.ProductionSystem?.restorePendingEvents?.(gameState);
+            if (gameState.pendingCrisis) window.CrisisSystem?.resume?.(gameState);
+            if (gameState.pendingIncident) window.EventSystem?.resume?.(gameState);
+        }
+    }
 
-        if (period === 'week') {
-            advanceWeek();
-        } else if (period === 'month') {
-            advanceMonth();
+    function pendingCut() {
+        return gameState.interactiveCuts && window.Screening?.pending?.(gameState)?.[0];
+    }
+
+    function blocked() {
+        return gameState.interactiveCuts && (modalQueue.length ||
+            document.querySelector('.modal-overlay:not(.hidden), dialog[open], #main-menu'));
+    }
+
+    function advanceTime(period) {
+        if (gameState.gameEnded || !gameState.gameStarted || advancing || blocked()) return;
+        if (!['week', 'month', 'decision'].includes(period)) return;
+        var cut = pendingCut();
+        if (cut) return window.Screening.open(cut.id);
+        var startWeek = gameState.gameWeek;
+        var startMonth = gameState.currentDate.getMonth();
+        // A long skip on an idle lot should take the player to the next
+        // script delivery, never charge three months without a fresh choice.
+        var idle = !gameState.activeFilms.length && !gameState.completedFilms.some(function(film) {
+            return film.inTheaters;
+        });
+        var toMonth = period === 'month' || (period === 'decision' && idle);
+        var limit = period === 'week' ? 1 : (toMonth ? 5 : 13);
+        advancing = true;
+        stopReason = null;
+        try {
+            for (var i = 0; i < limit; i++) {
+                advanceWeek();
+                checkGameEndConditions();
+                if (gameState.gameEnded) break;
+                if (gameState.receivership) interrupt('receivership');
+                if (pendingCut()) interrupt('screening');
+                if (blocked()) interrupt('decision');
+                if (stopReason && (gameState.interactiveCuts || period === 'decision' ||
+                    stopReason === 'receivership')) break;
+                if (toMonth && gameState.currentDate.getMonth() !== startMonth) break;
+            }
+        } finally {
+            advancing = false;
         }
 
         updateDateDisplay();
         updateFinancialDisplay();
         updateStudioStatus();
-        checkGameEndConditions();
-
-        emitEvent('time:advanced', {
+        var summary = {
             period: period,
             date: gameState.currentDate,
             week: gameState.gameWeek,
-            year: gameState.gameYear
-        });
-
+            year: gameState.gameYear,
+            elapsed: gameState.gameWeek - startWeek,
+            reason: stopReason
+        };
+        emitEvent('time:advanced', summary);
         emitEvent('state:changed', gameState);
+
+        cut = pendingCut();
+        if (cut && !gameState.gameEnded && !blocked()) window.Screening.open(cut.id);
+        return summary;
     }
 
     // ONE tick pipeline. Historically advanceWeek and advanceMonth ran
@@ -290,8 +415,20 @@ window.HollywoodMogul = (function() {
         var oldMonth = gameState.currentDate.getMonth();
 
         gameState.gameWeek += 1;
+        // Replace the date instead of mutating dates held by earlier transactions.
+        gameState.currentDate = new Date(gameState.currentDate);
         gameState.currentDate.setDate(gameState.currentDate.getDate() + 7);
         gameState.gameYear = gameState.currentDate.getFullYear();
+        var founding = gameState.scenario?.startDate || new Date(1933, 0, 1);
+        gameState.stats.yearsSurvived = Math.max(0, (gameState.currentDate - founding) / 31557600000);
+        if (gameState.gameYear >= GAME_CONSTANTS.GAME_END_YEAR) {
+            // Close the awards year without charging January overhead or
+            // starting a new era outside the playable calendar.
+            window.AwardsSystem?.closeFinalSeason?.(gameState);
+            if (window.ScenarioSystem?.checkVictoryConditions?.(gameState)) gameState.scenarioVictoryAchieved = true;
+            return;
+        }
+        processInheritedDebt();
 
         var monthChanged = gameState.gameYear !== oldYear ||
             gameState.currentDate.getMonth() !== oldMonth;
@@ -330,15 +467,28 @@ window.HollywoodMogul = (function() {
         }
     }
 
-    function advanceMonth() {
-        var startMonth = gameState.currentDate.getMonth();
-        var startYear = gameState.gameYear;
-        var guard = 6; // a calendar month is at most 5 week-ticks away
-        while (!gameState.gameEnded && gameState.cash >= 0 && guard-- > 0 &&
-               gameState.currentDate.getMonth() === startMonth &&
-               gameState.gameYear === startYear) {
-            advanceWeek();
+    function processInheritedDebt() {
+        var schedule = gameState.debtPaymentSchedule;
+        if (!schedule || !(gameState.debt > 0) || !(schedule.frequency > 0)) return;
+        var elapsed = gameState.gameWeek - 1;
+        // Pre-edition saves never collected these instalments. Resume on
+        // the next due date instead of billing years of missed payments.
+        if (schedule.nextPayment < elapsed) {
+            schedule.nextPayment = Math.ceil(elapsed / schedule.frequency) * schedule.frequency;
         }
+        if (elapsed !== schedule.nextPayment) return;
+        var amount = Math.min(gameState.debt, schedule.amount);
+        schedule.nextPayment += schedule.frequency;
+        gameState.cash -= amount;
+        gameState.debt -= amount;
+        window.FinancialSystem?.addTransaction?.(-amount, 'Estate instalment');
+        addAlert({
+            type: 'financial', priority: 'high',
+            message: 'Estate instalment paid. $' + amount.toLocaleString() +
+                ' to the bank, $' + gameState.debt.toLocaleString() + ' outstanding.'
+        });
+        emitEvent('financial:updated', { cash: gameState.cash, change: -amount });
+        interrupt('instalment');
     }
 
     // ================================================================
@@ -349,6 +499,9 @@ window.HollywoodMogul = (function() {
         var monthlyBurn = calculateMonthlyBurn();
         gameState.cash -= monthlyBurn;
         gameState.totalExpenses += monthlyBurn;
+        window.FinancialSystem?.addTransaction?.(-monthlyBurn, 'Studio overhead and salaries');
+        window.TalentManagement?.processMonthlyContracts?.(gameState);
+        calculateMonthlyBurn();
 
         addAlert({
             type: 'financial',
@@ -397,6 +550,7 @@ window.HollywoodMogul = (function() {
             burn = Math.floor(burn * scaling.monthlyBurnMult);
         }
 
+        burn = Math.round((burn + (gameState.crisisOverhead || 0)) * (gameState.costMultiplier || 1));
         gameState.monthlyBurn = burn;
         return burn;
     }
@@ -425,7 +579,7 @@ window.HollywoodMogul = (function() {
         if (window.AchievementSystem && window.AchievementSystem.checkAchievements) {
             window.AchievementSystem.checkAchievements(gameState);
         }
-        if (Math.random() < 0.1) {
+        if (random('events') < 0.1 && (!gameState.interactiveCuts || !blocked())) {
             if (window.EventSystem && window.EventSystem.generateRandomEvent) {
                 window.EventSystem.generateRandomEvent(gameState);
             }
@@ -465,10 +619,6 @@ window.HollywoodMogul = (function() {
                 });
             }
         }
-
-        var startDate = new Date(1933, 0, 1);
-        var daysSurvived = Math.floor((gameState.currentDate - startDate) / (1000 * 60 * 60 * 24));
-        gameState.stats.yearsSurvived = daysSurvived / 365.25;
 
         emitEvent('month:processed', { date: gameState.currentDate, year: gameState.gameYear });
     }
@@ -532,12 +682,15 @@ window.HollywoodMogul = (function() {
     function computeLegacyScore() {
         var s = gameState.stats;
         var score = 0;
-        score += Math.max(0, gameState.cash) / 10000;          // solvency
+        var debt = (gameState.finances?.loans || []).reduce(function(sum, loan) {
+            return sum + loan.remainingBalance + Math.max(0, (loan.fixedFee || 0) - (loan.totalInterestPaid || 0));
+        }, gameState.debt || 0);
+        score += Math.max(0, gameState.cash - debt) / 10000;          // solvency
         score += s.boxOfficeTotal / 50000;                     // audience reach
         score += s.filmsProduced * 20;                         // body of work
         score += s.oscarsWon * 250;                            // acclaim
         score += gameState.reputation * 5;                     // standing
-        score = Math.floor(score);
+        score = Math.floor(score * (1 - (gameState.equityLoss || 0) / 100));
 
         var tier;
         if (score >= 4000) tier = 'A Hollywood Legend';
@@ -555,7 +708,11 @@ window.HollywoodMogul = (function() {
         if (endingType === 'survived') {
             gameState.legacy = computeLegacyScore();
         }
-        showGameOverScreen(endingType);
+        if (gameState.interactiveCuts && modalOptions) {
+            modalQueue.push(function() { showGameOverScreen(endingType); });
+        } else {
+            showGameOverScreen(endingType);
+        }
         emitEvent('game:ended', {
             type: endingType,
             stats: gameState.stats,
@@ -566,7 +723,8 @@ window.HollywoodMogul = (function() {
 
     function updateFinancialWarnings() {
         var runway = calculateRunwayWeeks();
-        if (runway <= GAME_CONSTANTS.RUNWAY_DANGER_WEEKS && runway > 0) {
+        if (gameState.receivership) return;
+        if (runway <= GAME_CONSTANTS.RUNWAY_DANGER_WEEKS && runway >= 0) {
             addAlert({
                 type: 'danger',
                 icon: '\u26A0\uFE0F',
@@ -643,6 +801,9 @@ window.HollywoodMogul = (function() {
         getGameState: function() { return gameState; },
 
         advanceTime: advanceTime,
+        calculateMonthlyBurn: calculateMonthlyBurn,
+        random: random,
+        restoreSession: restoreSession,
         getCurrentDate: function() { return gameState.currentDate; },
         formatDate: function(date) { return formatDate(date || gameState.currentDate); },
 
@@ -667,7 +828,8 @@ window.HollywoodMogul = (function() {
         startNewGame: startNewGame,
         startNewGameWithScenario: startNewGameWithScenario,
 
-        showModal: function(content) { showModal(content); },
+        showModal: showModal,
+        dismissModal: dismissModal,
         closeModal: closeModal,
         switchSection: switchSection,
 
@@ -872,7 +1034,7 @@ window.HollywoodMogul = (function() {
         var filmsEl = document.getElementById('films-produced-display');
         var boxOfficeEl = document.getElementById('total-box-office-display');
 
-        if (repEl) repEl.textContent = gameState.reputation || 50;
+        if (repEl) repEl.textContent = gameState.reputation ?? 50;
         if (filmsEl) filmsEl.textContent = (gameState.completedFilms || []).length;
         if (boxOfficeEl) {
             var total = gameState.stats ? (gameState.stats.boxOfficeTotal || 0) : 0;
@@ -967,10 +1129,8 @@ window.HollywoodMogul = (function() {
             case 'survived':
                 title = (gameState.legacy && gameState.legacy.tier) ?
                     gameState.legacy.tier.toUpperCase() : 'VICTORY';
-                message = 'January 1950. Television is coming, the Paramount Decree has ' +
-                    'broken the old order, and the golden age is over — but your studio ' +
-                    'lived it all, from pre-Code freedom to the post-war boom.' +
-                    (gameState.legacy ? ' Legacy score: ' + gameState.legacy.score.toLocaleString() + '.' : '');
+                message = 'January 1950. The lots are selling off their theaters. Television sets are going into living rooms. ' +
+                    'The lights are still on at ' + gameState.studioName + '.';
                 break;
             default:
                 title = 'THE END';
@@ -999,9 +1159,7 @@ window.HollywoodMogul = (function() {
 
             var films = gameState.completedFilms || [];
             var topFilm = films.reduce(function (best, f) {
-                var rev = f.studioRevenue || (f.distribution && f.distribution.totalRevenue) ||
-                    (f.distribution && f.distribution.boxOfficeResults &&
-                     f.distribution.boxOfficeResults.totalStudioRevenue) || 0;
+                var rev = window.BoxOfficeSystem?.getSettlement?.(f)?.gross ?? f.totalGross ?? 0;
                 return (!best || rev > best.rev) ? { title: f.title, rev: rev } : best;
             }, null);
 
@@ -1016,6 +1174,9 @@ window.HollywoodMogul = (function() {
             if (topFilm && topFilm.rev > 0) {
                 statsList.splice(4, 0, { label: 'Biggest Picture', value: '"' + topFilm.title + '" ($' + topFilm.rev.toLocaleString() + ')' });
             }
+            if (gameState.runSeed != null) statsList.push({label:'Replay number', value:String(gameState.runSeed)});
+            if (gameState.scenario) statsList.push({ label: gameState.scenario.name, value: gameState.scenarioVictoryAchieved ? 'Assignment complete' : 'Assignment unfinished' });
+            if (gameState.equityLoss) statsList.push({ label: 'Silent partner', value: gameState.equityLoss + '% of legacy' });
             if (gameState.legacy) {
                 statsList.push({ label: 'Legacy Score', value: gameState.legacy.score.toLocaleString() + ' — ' + gameState.legacy.tier });
             }
@@ -1035,19 +1196,70 @@ window.HollywoodMogul = (function() {
         if (gameOverScreen) gameOverScreen.classList.add('hidden');
     }
 
-    function showModal(content) {
-        var modalOverlay = document.getElementById('modal-overlay');
-        var modalContent = document.getElementById('modal-content');
-
-        if (modalOverlay && modalContent) {
-            modalContent.innerHTML = content;
-            modalOverlay.classList.remove('hidden');
+    // A single week can finish a film, trigger a crisis and cross an era
+    // boundary. Queue these in simulation order. User-driven drilldowns
+    // outside the clock (e.g. loan details) still replace their parent.
+    function showModal(content, options) {
+        options = options || {};
+        var overlay = document.getElementById('modal-overlay');
+        var panel = document.getElementById('modal-content');
+        if (!overlay || !panel) return;
+        if (gameState.interactiveCuts && !options.replace && !overlay.classList.contains('hidden') &&
+            (advancing || modalOptions?.required || options.required)) {
+            modalQueue.push(function() { showModal(content, options); });
+            return;
         }
+        if (overlay.classList.contains('hidden')) returnFocus = document.activeElement;
+        modalOptions = options;
+        if (content && content.nodeType) panel.replaceChildren(content);
+        else panel.innerHTML = content;
+        overlay.classList.remove('hidden');
+        panel.scrollTop = 0;
+        overlay.scrollTop = 0;
+        if (options.onShow) options.onShow(panel);
+        if (gameState.interactiveCuts && !panel.contains(document.activeElement)) {
+            var heading = panel.querySelector('h1,h2,h3');
+            overlay.setAttribute('aria-label', heading?.textContent.trim() || 'Studio decision');
+            var first = panel.querySelector('[autofocus], button:not([disabled]), [tabindex="0"]');
+            if (first) first.focus({ preventScroll: true });
+        }
+        interrupt('decision');
+    }
+
+    function dismissModal() {
+        if (modalOptions?.required) return;
+        var overlay = document.getElementById('modal-overlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+        closeModal();
+        if (!gameState.gameStarted || gameState.gameEnded) window.MainMenu?.show?.();
+    }
+
+    function resetModalState() {
+        modalQueue.length = 0;
+        modalOptions = null;
+        returnFocus = null;
+        document.getElementById('modal-overlay')?.classList.add('hidden');
+        document.getElementById('modal-content')?.replaceChildren();
+        if (window.EventSystem) window.EventSystem._currentEvent = null;
     }
 
     function closeModal() {
-        var modalOverlay = document.getElementById('modal-overlay');
-        if (modalOverlay) modalOverlay.classList.add('hidden');
+        var overlay = document.getElementById('modal-overlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+        overlay.classList.add('hidden');
+        modalOptions = null;
+        if (returnFocus && returnFocus.isConnected) returnFocus.focus?.({ preventScroll: true });
+        returnFocus = null;
+        if (gameState.interactiveCuts) {
+            // Let the originating choice finish updating state before
+            // moving focus or rendering the next one.
+            var owner = gameState;
+            queueMicrotask(function() {
+                if (owner !== gameState) return;
+                if (modalQueue.length && overlay.classList.contains('hidden')) modalQueue.shift()();
+                emitEvent('state:changed', gameState);
+            });
+        }
     }
 
     function switchSection(section) {
@@ -1069,7 +1281,8 @@ window.HollywoodMogul = (function() {
             targetSection.style.display = 'block';
         }
 
-        if (section === 'scripts') populateScriptsSection();
+        if (window.DashboardUI?.showSection) window.DashboardUI.showSection(section);
+        else if (section === 'scripts') populateScriptsSection();
 
         emitEvent('section:changed', { section: section });
     }
@@ -1112,7 +1325,9 @@ window.HollywoodMogul = (function() {
 
             var btn = card.querySelector('.greenlight-btn');
             btn.addEventListener('click', function() {
-                if (window.ScriptLibrary && window.ScriptLibrary.greenlightScript) {
+                if (window.Packaging?.open) {
+                    window.Packaging.open(script.id);
+                } else if (window.ScriptLibrary && window.ScriptLibrary.greenlightScript) {
                     window.ScriptLibrary.greenlightScript(script.id);
                     populateScriptsSection();
                     updateFinancialDisplay();
@@ -1133,7 +1348,9 @@ window.HollywoodMogul = (function() {
     }
 
     function showScriptLibrary() {
-        if (window.ScriptLibrary && window.ScriptLibrary.showScriptSelection) {
+        if (window.DashboardUI?.showSection) {
+            switchSection('scripts');
+        } else if (window.ScriptLibrary && window.ScriptLibrary.showScriptSelection) {
             window.ScriptLibrary.showScriptSelection(gameState);
         } else {
             showModalSafe('Script Library', 'Script library not available.');

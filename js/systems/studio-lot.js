@@ -146,7 +146,7 @@ window.StudioLotSystem = (function() {
             description: 'Professional sound recording and mixing - essential for talkies',
             benefits: {
                 soundQualityBonus: 5,
-                musicalBonus: 10, // Extra bonus for musicals
+                musicalBonus: 4, // Extra bonus for musicals
                 qualityBonus: 5
             },
             requirements: {
@@ -177,6 +177,7 @@ window.StudioLotSystem = (function() {
             description: 'Private theater for test screenings and executive previews',
             benefits: {
                 testScreenings: true,
+                qualityBonus: 2,
                 qualityInsight: true,
                 reputationBonus: 5
             },
@@ -196,9 +197,17 @@ window.StudioLotSystem = (function() {
                 backlots: [],
                 specialFacilities: [],
                 totalMaintenanceCost: 0,
-                maxConcurrentProductions: 1 // Base: 1 production at a time
+                maxConcurrentProductions: Math.max(1,gameState.soundStages||1)*2
             };
         }
+        const sets = { western:'WESTERN_TOWN', nyc:'NYC_STREETS', jungle:'JUNGLE_SET' };
+        for (const [key, kind] of Object.entries(sets)) {
+            const set = BACKLOTS[kind];
+            if (gameState.backlots?.[key] && !hasBacklot(set.id,gameState)) {
+                gameState.studioLot.backlots.push({ id:set.id, name:set.name, benefits:set.benefits, maintenanceCost:0, inherited:true });
+            }
+        }
+        updateMaxConcurrentProductions(gameState);
     }
 
     /**
@@ -408,11 +417,12 @@ window.StudioLotSystem = (function() {
                 if (!facilityDef) return;
 
                 bonus += facilityDef.benefits.qualityBonus || 0;
-                bonus += facilityDef.benefits.soundQualityBonus || 0;
+                if (film.genre === 'musical') bonus += facilityDef.benefits.musicalBonus || 0;
             });
         }
 
-        return bonus;
+        // Better equipment has diminishing returns once the basics are covered.
+        return bonus <= 5 ? bonus : 5 + Math.round((bonus - 5) * .25);
     }
 
     /**
@@ -460,7 +470,7 @@ window.StudioLotSystem = (function() {
      */
     function canStartNewProduction(gameState) {
         const activeCount = gameState.activeFilms ? gameState.activeFilms.length : 0;
-        const maxAllowed = gameState.studioLot ? gameState.studioLot.maxConcurrentProductions : 1;
+        const maxAllowed = getMaxConcurrentProductions(gameState);
 
         return activeCount < maxAllowed;
     }
@@ -473,10 +483,10 @@ window.StudioLotSystem = (function() {
             return 1;
         }
 
-        let max = 1; // Base
+        let max = Math.max(1,gameState.soundStages||1)*2;
         gameState.studioLot.soundStages.forEach(stage => {
             const additional = stage.benefits.concurrentProductions || 0;
-            max = Math.max(max, additional);
+            max += additional;
         });
 
         return max;
@@ -669,6 +679,10 @@ window.StudioLotSystem = (function() {
 
     function updateMonthlyBurn(gameState) {
         // Recalculate monthly burn including studio maintenance
+        if(window.HollywoodMogul?.getGameState?.()===gameState && window.HollywoodMogul?.calculateMonthlyBurn) {
+            window.HollywoodMogul.calculateMonthlyBurn();
+            return;
+        }
         const baseBurn = 30000; // Base studio operations
         const studioMaintenance = gameState.studioLot ? gameState.studioLot.totalMaintenanceCost : 0;
 

@@ -4256,16 +4256,15 @@ window.HistoricalEvents = (function() {
         // Apply event effects to game state
         applyEventEffects(event, gameState);
 
-        // Show modal if present
-        if (event.modal) {
-            showEventModal(event);
-        }
+        // Passive dispatches belong on the wire and in History. They have
+        // no choices. The crisis and era systems still interrupt the clock.
+        const headline = event.title || event.modal?.title || 'News from Hollywood';
 
         // Add alert
         window.HollywoodMogul.addAlert({
             type: event.type === 'censorship' || event.type === 'political' ? 'warning' : 'info',
             icon: getEventIcon(event.type),
-            message: event.title,
+            message: headline,
             priority: event.importance === 'major' ? 'high' : 'normal'
         });
 
@@ -4277,7 +4276,7 @@ window.HistoricalEvents = (function() {
             id: event.id,
             year: event.year,
             month: event.month,
-            title: event.title
+            title: headline
         });
 
         return event;
@@ -4494,25 +4493,6 @@ window.HistoricalEvents = (function() {
             gameState.__unhandledEffects.push(event.id + ':' + key);
             console.warn('Unhandled historical effect key: ' + key + ' (event ' + event.id + ')');
         });
-    }
-
-    /**
-     * Show event modal
-     */
-    function showEventModal(event) {
-        const modal = event.modal;
-
-        window.HollywoodMogul.showModal(`
-            <div class="historical-event-modal">
-                <h2>${modal.title}</h2>
-                ${modal.content}
-                <div class="modal-actions">
-                    <button onclick="HollywoodMogul.closeModal()" class="action-btn primary">
-                        CONTINUE
-                    </button>
-                </div>
-            </div>
-        `);
     }
 
     /**
