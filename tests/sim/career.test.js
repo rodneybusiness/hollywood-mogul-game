@@ -178,7 +178,7 @@ describe('career continuity', () => {
         expect(saves.loadGame(4).saveInfo.name).toBe('Source');
     });
 
-    test('the estate collects its first instalment at 26 elapsed weeks', () => {
+    test('the estate collects its first installment at 26 elapsed weeks', () => {
         const state = start('the_inheritance', false);
         for (let i = 0; i < 25; i++) game.tickWeek();
         expect(state.debt).toBe(500000);

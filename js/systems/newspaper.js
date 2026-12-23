@@ -131,7 +131,7 @@ window.NewspaperSystem = (() => {
         if (s.debtPaymentSchedule) {
             const schedule = s.debtPaymentSchedule;
             notes.unshift({ headline:'The estate account', copy:s.debt > 0 ? cash(s.debt) + ' remains outstanding. The next ' +
-                cash(Math.min(schedule.amount,s.debt)) + ' instalment falls due in ' +
+                cash(Math.min(schedule.amount,s.debt)) + ' installment falls due in ' +
                 count(Math.max(0,schedule.nextPayment - (s.gameWeek - 1)), 'week') + '.' : 'The estate debt has been paid in full.' });
         }
         const active = rivals.filter(r => r.activeProductions?.length).map(r => ({studio:r.nickname, film:r.activeProductions[0].title}));

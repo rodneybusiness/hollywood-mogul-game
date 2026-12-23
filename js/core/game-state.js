@@ -456,7 +456,7 @@ window.HollywoodMogul = (function() {
         var schedule = gameState.debtPaymentSchedule;
         if (!schedule || !(gameState.debt > 0) || !(schedule.frequency > 0)) return;
         var elapsed = gameState.gameWeek - 1;
-        // Pre-edition saves never collected these instalments. Resume on
+        // Pre-edition saves never collected these installments. Resume on
         // the next due date instead of billing years of missed payments.
         if (schedule.nextPayment < elapsed) {
             schedule.nextPayment = Math.ceil(elapsed / schedule.frequency) * schedule.frequency;
@@ -466,14 +466,14 @@ window.HollywoodMogul = (function() {
         schedule.nextPayment += schedule.frequency;
         gameState.cash -= amount;
         gameState.debt -= amount;
-        window.FinancialSystem?.addTransaction?.(-amount, 'Estate instalment');
+        window.FinancialSystem?.addTransaction?.(-amount, 'Estate installment');
         addAlert({
             type: 'financial', priority: 'high',
-            message: 'Estate instalment paid. $' + amount.toLocaleString() +
+            message: 'Estate installment paid. $' + amount.toLocaleString() +
                 ' to the bank, $' + gameState.debt.toLocaleString() + ' outstanding.'
         });
         emitEvent('financial:updated', { cash: gameState.cash, change: -amount });
-        interrupt('instalment');
+        interrupt('installment');
     }
 
     // ================================================================
@@ -638,8 +638,8 @@ window.HollywoodMogul = (function() {
                 addAlert({
                     type: 'warning',
                     icon: '🏦',
-                    message: 'Receivership: ' + gameState.receivership.weeksRemaining +
-                        ' week(s) to reach positive cash.',
+                    message: 'Receivership: ' + weeks(gameState.receivership.weeksRemaining) +
+                        ' to reach positive cash.',
                     priority: 'high'
                 });
             }
@@ -713,17 +713,21 @@ window.HollywoodMogul = (function() {
             addAlert({
                 type: 'danger',
                 icon: '\u26A0\uFE0F',
-                message: 'CRITICAL: Only ' + runway + ' weeks of cash remaining!',
+                message: 'CRITICAL: Only ' + weeks(runway) + ' of cash remaining!',
                 priority: 'critical'
             });
         } else if (runway <= GAME_CONSTANTS.RUNWAY_WARNING_WEEKS) {
             addAlert({
                 type: 'warning',
                 icon: '\uD83D\uDCB8',
-                message: 'Cash running low: ' + runway + ' weeks remaining',
+                message: 'Cash running low: ' + weeks(runway) + ' remaining',
                 priority: 'high'
             });
         }
+    }
+
+    function weeks(n) {
+        return n + (n === 1 ? ' week' : ' weeks');
     }
 
     function calculateRunwayWeeks() {
@@ -869,7 +873,7 @@ window.HollywoodMogul = (function() {
             if (runway > 100) {
                 runwayElement.textContent = '\u221E';
             } else {
-                runwayElement.textContent = runway + ' weeks';
+                runwayElement.textContent = weeks(runway);
             }
 
             if (runwayStatusElement) {

@@ -755,7 +755,7 @@ window.BoxOfficeSystem = (function() {
             window.HollywoodMogul.addAlert({
                 type: 'financial',
                 icon: '&#x1F4C0;',
-                message: '"' + film.title + '" ancillary revenue: $' + result.total.toLocaleString() +
+                message: '“' + film.title + '” brings in another $' + result.total.toLocaleString() +
                     ' (' + breakdownParts.join(', ') + ')',
                 priority: 'medium'
             });

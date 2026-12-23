@@ -325,9 +325,9 @@ window.CensorshipSystem = (function() {
             return 'Script approved without reservations. Proceed with production.';
         }
         if (approved && violations.length > 0) {
-            return prefix + ` has flagged ${violations.length} issue(s). Minor changes required before filming.`;
+            return prefix + ` has flagged ${violations.length} ${violations.length === 1 ? 'issue' : 'issues'}. Minor changes required before filming.`;
         }
-        return prefix + ` has REJECTED this script. ${violations.length} serious violation(s) identified. Major revisions required.`;
+        return prefix + ` has REJECTED this script. ${violations.length} serious ${violations.length === 1 ? 'violation' : 'violations'} identified. Major revisions required.`;
     }
 
     // ================================================================
@@ -355,7 +355,7 @@ window.CensorshipSystem = (function() {
                     '<strong>' + icon + ' ' + violation.type.toUpperCase() + ':</strong> ' +
                     violation.description + '<br>' +
                     '<em>Penalty: ' + violation.penalty.quality + ' quality, +$' +
-                    violation.penalty.budget.toLocaleString() + ', +' + violation.penalty.weeks + ' weeks</em>' +
+                    violation.penalty.budget.toLocaleString() + ', +' + violation.penalty.weeks + (violation.penalty.weeks === 1 ? ' week</em>' : ' weeks</em>') +
                     '</li>';
             }
             violationsHTML += '</ul>';
@@ -378,7 +378,7 @@ window.CensorshipSystem = (function() {
                 '<p>Revise the script to comply. Costs time and money but ensures PCA seal.</p>' +
                 '<ul><li>Total penalty: ' + totalQuality + ' quality</li>' +
                 '<li>Additional cost: $' + totalBudget.toLocaleString() + '</li>' +
-                '<li>Delay: +' + totalWeeks + ' weeks</li></ul></div>' +
+                '<li>Delay: +' + totalWeeks + (totalWeeks === 1 ? ' week' : ' weeks') + '</li></ul></div>' +
                 '<div class="option-card risky"><h4>2. Proceed Anyway (Risky)</h4>' +
                 '<p>Ignore PCA. <strong>Film cannot be widely exhibited without PCA seal.</strong></p></div>' +
                 '<div class="option-card"><h4>3. Abandon Project</h4>' +

@@ -7,6 +7,7 @@ window.TalentDesk = (function () {
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const money = n => '$' + n.toLocaleString('en-US');
+    const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
     const caption = (name, person, type) =>
         '<div class="pkg-head">' + window.Faces.html({ id: person?.id, name }) + '<div><div class="pkg-byline">' + esc(type) +
         (person ? '  /  ' + (type === 'actor' ? 'Draw ' + (person.starPower >= 50 ? '+' : '') + (person.starPower - 50) + '%'
@@ -18,7 +19,7 @@ window.TalentDesk = (function () {
         const films = s.completedFilms.filter(f => f.director?.talentId === id || f.leadActors?.[0]?.talentId === id);
         if (!films.length) return '';
         const recent = films.at(-1);
-        return '<div class="pkg-history">' + films.length + (films.length === 1 ? ' credit' : ' credits') + ' · Last seen in ' +
+        return '<div class="pkg-history">' + count(films.length, 'credit') + ' · Last seen in ' +
             esc(recent.title) + ' (' + Math.round(recent.finalQuality || 0) + ')</div>';
     }
 
@@ -52,7 +53,7 @@ window.TalentDesk = (function () {
             .filter(p => !contracts.some(c => c.talentId === p.id));
         const intro = section.querySelector('.section-description');
         const away = [...s.activeFilms,...s.completedFilms].filter(f=>f.letter?.awayUntil>s.gameWeek)
-            .map(f=>f.letter.from + ' won’t work with you for ' + (f.letter.awayUntil-s.gameWeek) + ' more weeks after the recut of “' + f.title + '”.');
+            .map(f=>f.letter.from + ' won’t work with you for ' + count(f.letter.awayUntil-s.gameWeek, 'more week') + ' after the recut of “' + f.title + '”.');
         intro.textContent = 'A contract waives freelance fees and adds two points to skill or chemistry. Salaries continue between pictures. Base payroll now ' + money(payroll) + ' a month. ' + away.join(' ');
         container.innerHTML = contracts.length ? contracts.map(c => {
             const id = c.talentId || c.id;
@@ -62,7 +63,7 @@ window.TalentDesk = (function () {
             return `<article class="pkg-player">
                 ${caption(c.name, person, type)}
                 <p>${c.isLegendary ? '+30% shoot · +20 quality' :
-                    money(c.weeklyRate * 4) + ' / mo · ' + (c.monthsRemaining ?? c.yearsRemaining * 12) + ' months left'}</p>
+                    money(c.weeklyRate * 4) + ' / mo · ' + count(c.monthsRemaining ?? c.yearsRemaining * 12, 'month') + ' left'}</p>
                 <div class="pkg-deal">${c.filmsCompleted || 0} wrapped · ${busy ? esc(busy.title) : 'Off set'}</div>
                 ${!c.isLegendary && !busy ? '<button data-buyout="' + esc(id) + '">Buy out · ' + money(service().buyout(c)) + '</button>' : ''}
             </article>`;

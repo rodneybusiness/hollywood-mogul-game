@@ -19,7 +19,9 @@ window.DashboardUI = (() => {
     const inCut = () => window.Screening?.pending(state()) || [];
     const capacity = () => StudioLotSystem.getMaxConcurrentProductions(state());
     const opening = f => f.inTheaters && report(f)?.week === 1;
-    const weeks = n => n + (n === 1 ? ' week' : ' weeks');
+    const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
+    const weeks = n => count(n, 'week');
+    const mailbags = n => n + (n === 1 ? ' delivery left' : ' deliveries left');
     const amount = (k,n) => `<div class="o-number"><span>${k}</span><strong>${n}</strong></div>`;
     let current = 'dashboard', filter = 'all', order = 'delivery', shelf = 'latest', initialized=false;
     let lastBalance, batch, previous, queued=false;
@@ -195,7 +197,7 @@ window.DashboardUI = (() => {
         const s=state(), base=money(f.budget), risk=Number(f.censorRisk)||0;
         const prev=s.completedFilms.filter(x=>x.genre===f.genre && x.distribution && !x.inTheaters);
         const age=f.arrived==null?0:s.currentDate.getFullYear()*12+s.currentDate.getMonth()-f.arrived;
-        const term=f.letter?'Personal project · '+(6-age)+' deliveries left':f.isSequel?'Series rights held':f.pinned?'Pinned':age>=2?'Leaves next month':(3-age)+' deliveries left';
+        const term=f.letter?'Personal project · '+mailbags(6-age):f.isSequel?'Series rights held':f.pinned?'Pinned':age>=2?'Leaves next month':mailbags(3-age);
         const codes = CensorshipSystem.getCensorshipStatus(s).regulationType;
         const heat = f.isSequel ? 'Sequel' : codes==='none'?'Pre-Code': risk>=65?'High Code risk':risk>=35?'Some Code risk':'Low Code risk';
         const avg=prev.length?prev.reduce((a,x)=>a+report(x).net,0)/prev.length:0;
@@ -204,7 +206,7 @@ window.DashboardUI = (() => {
             <div class="o-script-body">
             <div class="o-kicker">${f.letter ? 'From '+esc(f.letter.from)+' · personal project' : pretty(f.genre)}</div>
             <h4>${esc(f.title)}</h4><p>${esc(f.description)}</p>
-            ${f.letter ? `<p class="o-letter">“${esc(f.letter.pitch)}” <br>After <i>${esc(f.letter.previous)}</i> · ${6-age} deliveries left</p>`:''}
+            ${f.letter ? `<p class="o-letter">“${esc(f.letter.pitch)}” <br>After <i>${esc(f.letter.previous)}</i> · ${mailbags(6-age)}</p>`:''}
             <div class="o-terms"><b>${base}</b><span>Script ${Math.round(f.quality)}/100</span></div>
             ${compact?'':`<p class="o-extra">${heat} · ${f.shootingDays} shooting days<br>${term}
                 ${prev.length?'<br>Studio average in genre '+delta(avg)+' ('+prev.length+')':''}</p>`}
@@ -224,7 +226,7 @@ window.DashboardUI = (() => {
             <div class="o-toolbar">${select('o-genre','Show',[['all','All scripts'],['pinned','Pinned'],['letters','Personal projects'],['sequels','Sequels'],
                 ...Array.from(new Set(all.map(f=>f.genre))).sort().map(g=>[g,pretty(g)])],filter)}
             ${select('o-order','Order by',[['delivery','Newest first'],['quality','Script score'],['budget','Lowest budget'],['risk','Least censor risk']],order)}
-            <p>${list.length} scripts · Prices before casting and revisions. Pin up to three to keep them beyond three monthly deliveries. Sequels stay on file.</p></div>
+            <p>${count(list.length,'script')} · Prices before casting and revisions. Pin up to three to keep them beyond three monthly deliveries. Sequels stay on file.</p></div>
             <div class="o-desk">${list.map(x=>scriptCard(x,false)).join('') || '<p class="o-empty">Nothing here yet. Change the filter or advance a month.</p>'}</div>`;
     }
 
@@ -297,7 +299,7 @@ window.DashboardUI = (() => {
             <div class="o-rule"><h3>Recent entries</h3></div>
             ${tx.map(t=>`<div class="o-entry"><small>${day(t.date)}</small><span>${esc(t.description)}</span><b class="${t.amount<0?'o-red':''}">${delta(t.amount)}</b></div>`).join('')||'<p>The ledger opens with your first transaction.</p>'}
             </div><aside><div class="o-rule"><h3>Financing</h3></div>
-            ${loans.map(x=>`<p>${esc(x.lender)} · ${money(x.remainingBalance)} · ${x.paymentsRemaining} payments left</p>`).join('')}
+            ${loans.map(x=>`<p>${esc(x.lender)} · ${money(x.remainingBalance)} · ${count(x.paymentsRemaining,'payment')} left</p>`).join('')}
             ${s.finances?.mobFavorsOwed?`<p class="o-red">Favors owed to Carmine · ${s.finances.mobFavorsOwed}</p>`:''}
             ${offered.map(x=>`<div class="o-loan"><h4>${esc(x.name)}</h4>
                 <p>Up to ${money(x.maxAmount)} · ${x.terms}</p>
@@ -321,7 +323,7 @@ window.DashboardUI = (() => {
                     accept.disabled=!Number.isSafeInteger(n)||n<l.minAmount||n>l.maxAmount;
                     text('credit-terms',accept.disabled?'Enter a whole dollar amount within the range.':
                         term+' months · '+(100*l.baseInterestRate).toFixed(1)+'% monthly · first payment '+money(Math.floor(n/term)+Math.floor(n*l.baseInterestRate))+
-                        (id==='MOB'?' · '+Math.ceil(n/100000)+' favor(s)':''));
+                        (id==='MOB'?' · '+count(Math.ceil(n/100000),'favor'):''));
                 };
                 input.oninput();
                 accept.onclick=()=>{

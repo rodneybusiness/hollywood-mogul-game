@@ -570,7 +570,7 @@ window.ScriptLibrary = (function() {
                 year: 1937,
                 budget: 135000,
                 quality: 82,
-                description: "A ballet dancer and a tap dancer fall in love despite pretending not to be married.",
+                description: "A ballet dancer and a tap dancer fall in love while the papers insist they are already married.",
                 censorRisk: 12,
                 shootingDays: 34,
                 themes: ["dance", "fame", "romance"],
@@ -605,7 +605,7 @@ window.ScriptLibrary = (function() {
                 themes: ["youth", "showbusiness", "perseverance"],
                 castRequirements: { male_lead: 1, female_lead: 1, supporting: 20 },
                 locationNeeds: ["theater", "barn", "small_town"],
-                historicalNotes: "Mickey Rooney and Selma Harrington's first pairing"
+                historicalNotes: "First of the backyard musicals with Mickey Rooney and Selma Harrington"
             },
             {
                 title: "Broadway Rhapsody of 1940",
@@ -722,7 +722,7 @@ window.ScriptLibrary = (function() {
                 themes: ["passion", "revenge", "class"],
                 castRequirements: { male_lead: 1, female_lead: 1, supporting: 8 },
                 locationNeeds: ["manor_house", "moors", "farmhouse"],
-                historicalNotes: "Gothic romance, Laurence Olivier's Hollywood debut"
+                historicalNotes: "Gothic romance that made Laurence Olivier a Hollywood star"
             },
             {
                 title: "Mr. Sutton Goes to Washington",
@@ -792,7 +792,7 @@ window.ScriptLibrary = (function() {
                 themes: ["death", "love", "redemption"],
                 castRequirements: { male_lead: 2, female_lead: 1, supporting: 6 },
                 locationNeeds: ["mansion", "hospital", "countryside"],
-                historicalNotes: "Vivian Barrington' iconic tearjerker performance"
+                historicalNotes: "Vivian Barrington's iconic tearjerker performance"
             },
             {
                 title: "Delilah of the Delta",
@@ -892,7 +892,7 @@ window.ScriptLibrary = (function() {
                 themes: ["politics", "romance", "transformation"],
                 castRequirements: { male_lead: 1, female_lead: 1, supporting: 6 },
                 locationNeeds: ["paris_hotel", "cafe", "nightclub"],
-                historicalNotes: "Garbo laughs! Sophisticated Cold War era romance"
+                historicalNotes: "Garbo laughs! A sophisticated romance with a Soviet envoy"
             },
 
             // ADVENTURE
@@ -1702,7 +1702,7 @@ window.ScriptLibrary = (function() {
                 year: 1949,
                 budget: 158000,
                 quality: 89,
-                description: "A idealistic politician becomes corrupted by power in this Southern political drama.",
+                description: "An idealistic politician becomes corrupted by power in this Southern political drama.",
                 censorRisk: 40,
                 shootingDays: 32,
                 themes: ["corruption", "power", "politics"],
@@ -2144,7 +2144,7 @@ window.ScriptLibrary = (function() {
 
             // PSYCHOLOGICAL THRILLERS
             { title: "Cape of Dread", genre: "thriller", year: 1962, budget: 1500000, quality: 81, description: "A convicted rapist terrorizes the family of the lawyer who put him away, turning a houseboat vacation into a nightmare.", censorRisk: 55, shootingDays: 25, themes: ["revenge", "fear", "protection"], castRequirements: { male_lead: 2, female_lead: 1, supporting: 3 }, locationNeeds: ["houseboat", "southern_town", "swamp"], historicalNotes: "Pushing sexual menace boundaries accelerated the Hays Code's collapse" },
-            { title: "Whatever Happened to Baby Judith?", genre: "thriller", year: 1962, budget: 1000000, quality: 82, description: "Two aging sisters -- one a former child star, the other a crippled ex-actress -- descend into madness in their decaying Hollywood mansion.", censorRisk: 40, shootingDays: 22, themes: ["jealousy", "madness", "aging"], castRequirements: { male_lead: 0, female_lead: 2, supporting: 4 }, locationNeeds: ["decaying_mansion", "beach_house", "bedroom"], historicalNotes: "Hagsploitation films gave aging female stars powerful comeback roles" },
+            { title: "Whatever Happened to Baby Judith?", genre: "thriller", year: 1962, budget: 1000000, quality: 82, description: "Two aging sisters -- one a former child star, the other a paralyzed ex-actress -- descend into madness in their decaying Hollywood mansion.", censorRisk: 40, shootingDays: 22, themes: ["jealousy", "madness", "aging"], castRequirements: { male_lead: 0, female_lead: 2, supporting: 4 }, locationNeeds: ["decaying_mansion", "beach_house", "bedroom"], historicalNotes: "Hagsploitation films gave aging female stars powerful comeback roles" },
 
             // SOCIAL DRAMAS
             { title: "Freedom March", genre: "drama", year: 1963, budget: 800000, quality: 83, description: "A Black minister leads his community in nonviolent protest against segregation in a small Southern town, facing brutal opposition.", censorRisk: 50, shootingDays: 22, themes: ["civil_rights", "nonviolence", "justice"], castRequirements: { male_lead: 1, female_lead: 1, supporting: 10 }, locationNeeds: ["church", "courthouse", "southern_town"], historicalNotes: "Civil rights dramas emerged as Hollywood slowly engaged with the movement" },

@@ -936,7 +936,7 @@ window.PreviewSave = {
       {
         "type": "warning",
         "icon": "⚠️",
-        "message": "National Recovery Act Affects Studios",
+        "message": "Washington Sets the Working Week",
         "priority": "normal",
         "id": 1797305238285.4722,
         "timestamp": {
@@ -1013,7 +1013,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Meridian greenlights \"The Racket\", a gangster picture with $70,490.416 budget",
+        "message": "Meridian greenlights \"The Racket\", a gangster picture with a $70,490 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -1061,7 +1061,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Pinnacle greenlights \"City Streets\", a gangster picture with $72,094.565 budget",
+        "message": "Pinnacle greenlights \"City Streets\", a gangster picture with a $72,095 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -1097,7 +1097,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with $55,569.064 budget",
+        "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with a $55,569 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -1121,7 +1121,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with $137,652 budget",
+        "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with a $137,652 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -2257,7 +2257,7 @@ window.PreviewSave = {
           "title": "Stardust Romance",
           "genre": "romance",
           "budget": 79695.11111111118,
-          "message": "Meridian greenlights \"Stardust Romance\", a romance picture with $79,695.111 budget",
+          "message": "Meridian greenlights \"Stardust Romance\", a romance picture with a $79,695 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-05-14T08:00:00.000Z",
@@ -2284,7 +2284,7 @@ window.PreviewSave = {
           "title": "The Racket",
           "genre": "gangster",
           "budget": 70490.41637426907,
-          "message": "Meridian greenlights \"The Racket\", a gangster picture with $70,490.416 budget",
+          "message": "Meridian greenlights \"The Racket\", a gangster picture with a $70,490 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-05-28T08:00:00.000Z",
@@ -2335,7 +2335,7 @@ window.PreviewSave = {
           "title": "City Streets",
           "genre": "gangster",
           "budget": 72094.56483516474,
-          "message": "Pinnacle greenlights \"City Streets\", a gangster picture with $72,094.565 budget",
+          "message": "Pinnacle greenlights \"City Streets\", a gangster picture with a $72,095 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-05-28T08:00:00.000Z",
@@ -2375,7 +2375,7 @@ window.PreviewSave = {
           "title": "The Turning Point",
           "genre": "drama",
           "budget": 55569.06445054937,
-          "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with $55,569.064 budget",
+          "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with a $55,569 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-06-04T08:00:00.000Z",
@@ -2402,7 +2402,7 @@ window.PreviewSave = {
           "title": "The Underworld",
           "genre": "gangster",
           "budget": 137652,
-          "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with $137,652 budget",
+          "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with a $137,652 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-06-18T08:00:00.000Z",
