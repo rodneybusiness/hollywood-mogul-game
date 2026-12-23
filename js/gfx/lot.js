@@ -540,6 +540,9 @@ window.LotView = (() => {
         // What the studio's pictures open on.
         emblem: { eye: [9, 2.6, 68], at: [13, 27, 0], fov: 38, span: 48 },
         premiere: { eye: [80, 5.4, 74], at: [92, 12.6, 20], fov: 34, span: 42 },
+        // The newsreel's, from an airplane and then from the kerb.
+        flyover: { eye: [-74, 96, 150], at: [12, 0, -14], fov: 34, span: 46 },
+        street: { eye: [-34, 5.2, 104], at: [12, 15, 4], fov: 36, span: 47 },
         // Letterboxed views for the department pages. The header hangs over the top third.
         writers: { eye: [67, 5.4, 78], at: [54, 8.1, 20], fov: 14.5, span: 40 },
         casting: { eye: [47, 4.6, 74], at: [34, 7.2, 28], fov: 14.5, span: 36 },

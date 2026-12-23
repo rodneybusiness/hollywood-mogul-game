@@ -169,6 +169,7 @@ window.DashboardUI = (() => {
             ${canMake && !market.length ? '<p class="o-empty">Fresh scripts arrive at the beginning of each month. Advance to the next delivery.</p>' : ''}
             ${closed.length ? `<div class="o-rule"><h3>Final returns</h3>${link('go','All pictures →','archive')}</div>${FrontOffice.wall(closed,hung)}`:''}
             </div><aside>${FrontOffice.paper(s)}
+                ${Newsreel.card(s)}
                 <div class="o-rule"><h3>Studio wire</h3></div>
                 <ol class="o-wire">${alerts.length?alerts.map(memo).join(''):`<li><small>Business affairs</small>Keep a reserve for prints and publicity. Your first ticket sale may be months away.</li>`}</ol>
                 <div class="o-rule"><h3>${esc(s.scenario?.name || 'Studio')}</h3></div>
@@ -385,6 +386,7 @@ window.DashboardUI = (() => {
             case 'guide': return showGuide();
             case 'close': return HollywoodMogul.closeModal();
             case 'press': return NewspaperSystem.showNewspaper(state());
+            case 'newsreel': return Newsreel.show(state());
             case 'borrow': return borrow(id);
         }
     }

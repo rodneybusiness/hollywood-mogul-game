@@ -299,6 +299,7 @@ window.Honors = (function () {
             return `<div class="retro-title">
                 <small>Studio retrospective · ${count(films.length, 'picture')}</small>
                 <h2>${escape(state.studioName)}</h2><p>${story}</p>
+                ${films.length && window.Newsreel.can() ? '<button type="button" data-career-reel>Run the newsreel’s story of the studio</button>' : ''}
                 </div>
                 <div class="retro-grid">${[...picks.entries()].slice(0,3).map(([i, [label, note]]) => `
                     <button type="button" data-reel="${i}">${window.OneSheet.sheet(films[i], { snipe: window.OneSheet.snipe(films[i]) })}
@@ -392,8 +393,10 @@ window.Honors = (function () {
     }
 
     document.addEventListener('click', e => {
-        const button = e.target.closest?.('[data-retrospective]');
-        if (button) openRetrospective(button.dataset.retrospective);
+        const button = e.target.closest?.('[data-retrospective], [data-career-reel]');
+        if (!button) return;
+        if (button.dataset.careerReel == null) openRetrospective(button.dataset.retrospective);
+        else window.Newsreel.run(window.Newsreel.career(window.HollywoodMogul.getGameState()));
     });
 
     function clear() {

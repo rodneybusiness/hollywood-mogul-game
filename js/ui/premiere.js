@@ -198,6 +198,12 @@ window.Premiere = (() => {
     const billing = (title, star, unlit) => star ?
         [{ text: star + ' in', from: .3, tall: .235, red: !unlit }, { text: title, from: .93, tall: .545 }] :
         [{ text: title, from: .85, tall: .68 }];
+    const BOX = [SIGN.x / FRONT[0], 1 - (SIGN.y + SIGN.h) / FRONT[1], SIGN.w / FRONT[0], SIGN.h / FRONT[1]];
+    /** The front of the Palace with a picture's name already up, for the newsreel to photograph. */
+    function front(film, night) {
+        const dark = dimout(night), board = letters(billing(film.title, film.leadActors?.[0]?.name || '', true));
+        return { still: dark ? 'palace-dimout' : 'palace', heart: [1, .5], fx: dark ? { spark: .06 } : { beam: .34, spark: .5 }, sign: { art: board.art, letters: board.letters, box: BOX, each: .05, from: -99 } };
+    }
 
     /* ---------------- The night itself ---------------- */
     function canvas(w, h) {
@@ -227,7 +233,7 @@ window.Premiere = (() => {
         const reels = await showing(film);
         const lights = p.dark ? { spark: .06 } : { beam: .34, spark: .5 };
         const each = Math.min(.075, 1.7 / board.letters);
-        const sign = { art: board.art, letters: board.letters, box: [SIGN.x / FRONT[0], 1 - (SIGN.y + SIGN.h) / FRONT[1], SIGN.w / FRONT[0], SIGN.h / FRONT[1]], each };
+        const sign = { art: board.art, letters: board.letters, box: BOX, each };
         // Under the marquee, where a phone would be looking anyway.
         const arrive = { ...front, heart: tall ? [[.6, .87], .5] : [1, .5], fx: lights, secs: tall ? 6 : 9, move: tall ? { zoom: [1.02, 1.14], dolly: [0, .1], aimX: .55, aimY: .52 } : { zoom: [1.02, 1.16], dolly: [0, .16], aimX: .54, aimY: .47 }, sign: { ...sign, from: 1 } };
         const carpet = { ...front, heart: tall ? [.8, .5] : [1, .5], fx: lights, secs: 11, move: tall ? { zoom: [1.12, 1.22], dolly: [.1, .2], aimX: .55, aimY: .44 } : { zoom: [1.3, 1.44], dolly: [.1, .26], aimX: [.58, .62], aimY: .4 }, sign: { ...sign, from: -99 } };
@@ -304,5 +310,5 @@ window.Premiere = (() => {
         run(film, options).catch(() => window.Stage.open?.close());
         return true;
     }
-    return { plan, letters, billing, attend };
+    return { plan, letters, billing, front, dimout, attend };
 })();

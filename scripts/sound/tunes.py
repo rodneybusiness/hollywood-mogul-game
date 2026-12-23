@@ -554,45 +554,47 @@ def bed_colors():
 # Two of them, because not everything that happens is a parade. Both are laid
 # out alike at 120 to the minute: a title, four subjects and a last chord.
 
-NEWS = dict(title=(0, 6), shot=(6, 12), end=(54, 6))
+NEWS = dict(title=(0, 6), shot=(6, 16), end=(70, 6))
 SUBJECTS = [NEWS['shot'][0] + n * NEWS['shot'][1] for n in range(4)]
 
 
 def bed_newsreel():
     """Bridges, bathing suits and the Governor, all at one tempo."""
     q = Cue('newsreel', 120, tail=2)
-    form = chart('F6 Db9 |') + [(4, 2, Chord('C7'))] + chart('F6 | Dm7 G9 | Gm7 C7 | Bb6 | Bbm6 Eb9 | F6 C7 | Dm7 | G9 | Gm7 C7 | F6 D7b9 | G9 C7 | F6 C7 |', 6) + [(54, 6, Chord('F6'))]
+    form = chart('F6 Db9 |') + [(4, 2, Chord('C7'))] + chart('''F6 | Dm7 | Gm7 | C7 | Bb6 | Bbm6 Eb9 | F6 D7b9 | Gm7 C7 |
+        Dm7 | G9 | Gm7 | C7 | F6 | D7b9 | G9 C7 | F6 C7 |''', 6) + [(70, 6, Chord('F6'))]
     call = line('C5:.75 C5:.25 F5:.5 A5:.5 Ab5:.75 F5:.25 Ab5:.5 B5:.5 |') + line('Bb5 G5:.5 E5:.5 |', 4, meter=2)
-    tune = line('''C6:.5 A5:.5 F5:.5 A5:.5 C6:.5 D6:.5 C6 | D6:.5 C6:.5 A5:.5 F5:.5 B5:.5 A5:.5 G5 | Bb5:.5 D6:.5 F6:.5 D6:.5 E6:.5 C6:.5 Bb5 |
-        D6:.5 Bb5:.5 G5:.5 Bb5:.5 D6:.5 F6:.5 D6 | Db6:.5 Bb5:.5 G5:.5 Bb5:.5 Db6:.5 F6:.5 Eb6 | C6:.5 A5:.5 F5:.5 A5:.5 G5:.5 Bb5:.5 C6 |
-        A5:.5 F5:.5 D5:.5 F5:.5 A5:.5 C6:.5 D6 | B5:.5 A5:.5 G5:.5 F5:.5 D5:.5 F5:.5 A5 | Bb5:.5 D6:.5 F6 E6:.5 C6:.5 Bb5 |
-        A5:.5 C6:.5 F6 Eb6:.5 C6:.5 A5 | B5:.5 D6:.5 F6:.5 D6:.5 E6:.5 C6:.5 Bb5 | A5:.5 C6:.5 F6:.5 A6:.5 G6:.5 E6:.5 C6 | F6:.5 C6:.5 A5:.5 C6:.5 F6 r |''', 6)
+    tune = line('''C6:.5 A5:.5 F5:.5 A5:.5 C6:.5 D6:.5 C6 | A5:.5 F5:.5 D5:.5 F5:.5 A5:.5 C6:.5 D6 | Bb5:.5 D6:.5 F6 D6:.5 Bb5:.5 G5 | E6:.5 C6:.5 Bb5:.5 G5:.5 E5:.5 G5:.5 Bb5 |
+        D6:.5 Bb5:.5 G5:.5 Bb5:.5 D6:.5 F6:.5 D6 | Db6:.5 Bb5:.5 G5:.5 Bb5:.5 Db6:.5 F6:.5 Eb6 | C6:.5 A5:.5 F5:.5 A5:.5 Eb6:.5 C6:.5 A5 | Bb5:.5 D6:.5 F6 E6:.5 C6:.5 Bb5 |
+        A5:.5 F5:.5 D5:.5 F5:.5 A5:.5 C6:.5 D6 | B5:.5 A5:.5 G5:.5 F5:.5 D5:.5 F5:.5 A5 | G5:.5 Bb5:.5 D6 F6:.5 D6:.5 Bb5 | E5:.5 G5:.5 Bb5:.5 C6:.5 E6:.5 D6:.5 C6 |
+        A5:.5 C6:.5 F6 F6:.5 C6:.5 A5 | F#5:.5 A5:.5 C6:.5 Eb6:.5 D6:.5 C6:.5 A5 | B5:.5 D6:.5 F6:.5 D6:.5 E6:.5 C6:.5 Bb5 | A5:.5 C6:.5 F6:.5 A6:.5 G6:.5 E6:.5 C6 | F6:.5 C6:.5 A5:.5 C6:.5 F6 r |''', 6)
     strings(q, tune, 0, swing=False)
     q.add('piccolo', BAND['piccolo'], shift(tune, up=12), -7, room=.35, swing=False, short=(.5, .7))
-    brass(q, [x + y for x, y in zip(block(form, call), stabs(form, [(t + k, d) for t in SUBJECTS for k, d in ((0, .4), (3.5, .3), (4, .5), (8, .4))] + [(54, .5), (56, 1.4)], 60, 79, 4, v=106))], -1, swing=False)
+    brass(q, [x + y for x, y in zip(block(form, call), stabs(form, [(t + k, d) for t in SUBJECTS for k, d in ((0, .4), (3.5, .3), (4, .5), (8, .4), (11.5, .3), (12, .5))] + [(70, .5), (72, 1.4)], 60, 79, 4, v=106))], -1, swing=False)
     q.add('tenors', BAND['horns'], guide(form[3:-1], 60, 53, 67, 88), -4, sing=20, room=.4, swing=False)
     q.add('basses', BAND['basses'], two(form), -6, room=.3, swing=False)
     q.add('tuba', BAND['tuba'], two(form), -8, room=.25, swing=False)
-    beat = [[t + o, .08, SNARE, v] for t in range(6, 54) for o, v in ((0, 84), (.25, 48), (.5, 68), (.75, 56))]
-    q.add('drum', BAND['kit'], roll(0, .7, SNARE, 60, 100) + roll(4, 2, SNARE, 40, 104) + beat + [[t, 1.5, CRASH, 92] for t in (0, *SUBJECTS, 54, 56)] + [[t, .3, 35, 100] for t in range(6, 57, 2)], -9, room=.25, swing=False)
-    q.add('timp', BAND['timp'], roll(4, 2, 36, 40, 104, 10) + [[t, 1, p, 104] for t, p in ((0, 41), (6, 41), (18, 46), (30, 38), (42, 41), (54, 41), (56, 41))], -9, room=.35, swing=False)
+    beat = [[t + o, .08, SNARE, v] for t in range(6, 70) for o, v in ((0, 84), (.25, 48), (.5, 68), (.75, 56))]
+    q.add('drum', BAND['kit'], roll(0, .7, SNARE, 60, 100) + roll(4, 2, SNARE, 40, 104) + beat + [[t, 1.5, CRASH, 92] for t in (0, *SUBJECTS, 70, 72)] + [[t, .3, 35, 100] for t in range(6, 73, 2)], -9, room=.25, swing=False)
+    q.add('timp', BAND['timp'], roll(4, 2, 36, 40, 104, 10) + [[t, 1, p, 104] for t, p in ((0, 41), (6, 41), (22, 46), (38, 38), (54, 41), (70, 41), (72, 41))], -9, room=.35, swing=False)
     return q
 
 
 def bed_grave():
     """The other kind of news."""
     q = Cue('newsreel_grave', 120, tail=3)
-    form = [(0, 4, Chord('Cm')), (4, 2, Chord('G7b9'))] + chart('Cm | Ab6 | G7 | Cm | Fm6 | G7 | Abmaj7 | Dm7b5 | G7b9 | Cm | Ab6 | G7 |', 6) + [(54, 6, Chord('Cm'))]
-    tune = line('C4:2 Eb4 G4 |') + line('Ab4 B4 |', 4, meter=2) + line('''G4:3 C5 | Eb5:2 D5 C5 | B4:3 D5 | G4:2 C5 Eb5 | D5:2 C5 Ab4 | B4:4 |
-        C5:2 Eb5 G5 | F5:2 D5 Ab4 | B4:3 D5 | G5:3 Eb5 | C5:2 D5 Eb5 | D5:2 B4:2 |''', 6) + line('C5:6 |', 54, meter=6)
+    form = [(0, 4, Chord('Cm')), (4, 2, Chord('G7b9'))] + chart('''Cm | Ab6 | Fm6 | G7 | Cm | Abmaj7 | Dm7b5 | G7b9 |
+        Fm6 | Cm | Dm7b5 | G7 | Cm | Ab6 | Fm6 | G7 |''', 6) + [(70, 6, Chord('Cm'))]
+    tune = line('C4:2 Eb4 G4 |') + line('Ab4 B4 |', 4, meter=2) + line('''G4:3 C5 | Eb5:2 D5 C5 | D5:1.5 C5:.5 Ab4:2 | B4:4 | C5:2 D5 Eb5 | G5:3 Eb5 | F5:1.5 Eb5:.5 D5 Ab4 | B4:4 |
+        Ab4:2 C5 D5 | Eb5:3 C5 | F5:2 D5 Ab4 | B4:2 D5:2 | G5:3 Eb5 | C5:2 D5 Eb5 | D5:1.5 C5:.5 Ab4:2 | D5:2 B4:2 |''', 6) + line('C5:6 |', 70, meter=6)
     q.add('horns', BAND['horns'], tune, 0, sing=16, room=.5, swing=False)
     q.add('trombones', BAND['trombone'], hold(form, 46, 62, 3, 74), -5, sing=14, room=.45, swing=False)
-    strings(q, shift([n for n in tune if n[0] >= 30], up=12), -4, low=guide(form, 55, 46, 60, 78), swing=False)
+    strings(q, shift([n for n in tune if n[0] >= 38], up=12), -4, low=guide(form, 55, 46, 60, 78), swing=False)
     q.add('basses', BAND['basses'], [[t, n * .97, near(ch.bass, 33, 28, 40), 84] for t, n, ch in form], -6, room=.35, swing=False)
-    slow = [[t + o, .1, SNARE, v] for t in range(6, 54, 4) for o, v in ((0, 76), (1.5, 48), (1.75, 54), (2, 68), (3, 58), (3.5, 46), (3.75, 52))]
-    q.add('muffled drum', BAND['kit'], roll(0, 6, SNARE, 22, 74, 12) + slow + roll(54, 4, SNARE, 60, 20, 12), -11, room=.4, swing=False, bright=2600)
-    q.add('timp', BAND['timp'], roll(4, 2, 43, 36, 96, 9) + [[t, 1.6, p, 96] for t, p in ((0, 36), (6, 36), (18, 36), (30, 44), (42, 36), (54, 36))] + roll(54, 4, 36, 92, 30, 9), -7, room=.45, swing=False)
-    q.add('toll', BAND['chimes'], [[0, 4, 48, 84], [30, 4, 48, 70], [54, 4, 48, 92]], -11, room=.7, swing=False)
+    slow = [[t + o, .1, SNARE, v] for t in range(6, 70, 4) for o, v in ((0, 76), (1.5, 48), (1.75, 54), (2, 68), (3, 58), (3.5, 46), (3.75, 52))]
+    q.add('muffled drum', BAND['kit'], roll(0, 6, SNARE, 22, 74, 12) + slow + roll(70, 4, SNARE, 60, 20, 12), -11, room=.4, swing=False, bright=2600)
+    q.add('timp', BAND['timp'], roll(4, 2, 43, 36, 96, 9) + [[t, 1.6, p, 96] for t, p in ((0, 36), (6, 36), (22, 36), (38, 41), (54, 36), (70, 36))] + roll(70, 4, 36, 92, 30, 9), -7, room=.45, swing=False)
+    q.add('toll', BAND['chimes'], [[0, 4, 48, 84], [38, 4, 48, 70], [70, 4, 48, 92]], -11, room=.7, swing=False)
     return q
 
 

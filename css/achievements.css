@@ -245,6 +245,8 @@ body:has(.hon-retro[open]) { overflow:hidden; }
 }
 .hon-retro p { margin:6px 0; font:400 16px/1.5 Lato,sans-serif; color:inherit; }
 .retro-title { padding-bottom:14px; margin-bottom:18px; border-bottom:4px double #132821; }
+.hon-retro [data-career-reel] { margin:10px 0 4px; padding:11px 17px; min-height:44px; background:#ad3a24; color:#fff; font:700 15px/1.2 Lato,sans-serif; border:1px solid #913323; }
+.hon-retro [data-career-reel]:hover { background:#872915; text-decoration:none; }
 .hon-retro .retro-main p button, .hon-retro .retro-copy button {
     padding:0; min-height:0; color:#9c3526; text-decoration:underline; text-underline-offset:2px;
 }

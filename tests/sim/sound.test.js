@@ -225,7 +225,7 @@ describe('the shelf', () => {
     test('every record, bed and effect is there and is an MP3', () => {
         const genres = Object.keys(w.FOOTAGE.LINES), beds = [...new Set(genres.map(genre => w.Trailers.script({ id: 1, title: 'X', genre }).bed))];
         expect(beds.length).toBe(6);
-        const tunes = [...Object.keys(A.RECORDS), ...beds];
+        const tunes = [...Object.keys(A.RECORDS), ...beds, 'newsreel', 'newsreel_grave'];
         for (const name of tunes) {
             const [pack, table] = open(name);
             expect({ name, pack, ok: isDisc(table['audio/' + name]) }).toEqual({ name, pack: 'audio/' + name, ok: true });

@@ -329,5 +329,5 @@ window.Trailers = (() => {
         window.Palace.run(() => order(film), { label: 'Trailer for ' + film.title, ...options });
         return true;
     }
-    return { script, order, run, can };
+    return { script, order, run, can, paint: { board, line, even, sunburst } };
 })();

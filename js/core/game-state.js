@@ -1189,6 +1189,8 @@ window.HollywoodMogul = (function() {
             });
         }
 
+        var reelButton = gameOverScreen.querySelector('[data-career-reel]');
+        if (reelButton) reelButton.hidden = !window.Newsreel?.can();
         gameOverScreen.classList.remove('hidden');
     }
 

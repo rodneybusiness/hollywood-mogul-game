@@ -198,7 +198,7 @@ body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #gam
 .gate-seed{text-align:left;font:400 15px/1.42 Lato;margin:0 0 18px}
 .gate-seed summary{color:#f6d087;cursor:pointer;padding:4px 0}
 #main-menu .gate-seed p{text-align:left;font:400 14px/1.45 Lato;margin:8px 0}
-#package-sheet [hidden]{display:none!important}
+.mogul [hidden]{display:none!important}
 .mogul #main-menu #gate-preview{display:block;margin:8px auto 4px;padding:11px 5px;min-height:44px;color:#ffdf9a;font:700 16px Lato;text-shadow:0 1px 4px #000}
 .mogul #main-menu #gate-preview:hover{text-decoration:underline;text-underline-offset:4px}
 .mogul #main-menu #gate-preview span{margin-left:5px}

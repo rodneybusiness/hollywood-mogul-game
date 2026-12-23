@@ -64,6 +64,8 @@ describe('the wire', () => {
         expect(new Set(events.map(e => e.id)).size).toBe(events.length);
         const wrong = events.filter(e => e.year < 1933 || e.year > 1949 || !e.place || !e.text || e.text.length > 104 || !e.title || e.title.length > 34);
         expect(wrong.map(e => e.id)).toEqual([]);
+        // The solemn ones are given a second card, and nobody else is.
+        expect(events.filter(e => !!e.then !== !!e.grave || e.then?.text.length > 104).map(e => e.id)).toEqual([]);
     });
 
     test('every dispatch has footage in the vault', () => {
@@ -72,8 +74,9 @@ describe('the wire', () => {
             held[pack] ??= fs.existsSync(path.join(vault, pack + '.js')) ? fs.readFileSync(path.join(vault, pack + '.js'), 'utf8') : '';
             return held[pack].includes('"' + key + '"');
         };
-        const lost = events.filter(e => !holds('newsreel', e.shot) && !holds(w.FOOTAGE.pack(e.shot), e.shot));
-        expect(lost.map(e => e.id + ' wants ' + e.shot)).toEqual([]);
+        const wanted = events.flatMap(e => [e.shot, e.then?.shot].filter(Boolean).map(shot => [e.id, shot]));
+        const lost = wanted.filter(([, shot]) => !holds('newsreel', shot) && !holds(w.FOOTAGE.pack(shot), shot));
+        expect(lost).toEqual([]);
     });
 
     test('what a dispatch says it does is what it does', () => {

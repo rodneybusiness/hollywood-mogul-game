@@ -167,6 +167,7 @@ window.TimelineUI = (function () {
         root.innerHTML = ribbon(seasons, current, founding, year) + `
             <div class="yr-ledger">
                 <div class="yr-label"><b>${year}</b><span>${esc(period?.name)} · ${label}</span>
+                    ${year < state.gameYear && window.Newsreel.can() ? `<button type="button" data-newsreel="${year}">Run the newsreel for ${year}</button>` : ''}
                     ${year !== current ? `<button type="button" data-season="${current}">Return to ${current}</button>` : ''}</div>
                 ${archiveOnly ? '' : results(item, previous)}
                 <div class="yr-columns">
@@ -187,6 +188,8 @@ window.TimelineUI = (function () {
                 root.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
             } else if (data.report) {
                 window.ReleaseDesk.open(data.report);
+            } else if (data.newsreel) {
+                window.Newsreel.run(window.Newsreel.year(state, Number(data.newsreel)));
             } else if (data.ceremony) {
                 window.Honors.showCeremony(window.AwardsSystem.ceremonies(state)
                     .find(c => String(c.year) === data.ceremony), true);

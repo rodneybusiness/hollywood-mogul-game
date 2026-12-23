@@ -450,7 +450,7 @@ window.RivalStudios = (function() {
         const quality = Math.min(95, Math.floor(baseQuality + (studio.reputation - 70) * 0.3));
 
         // Generate film title
-        const title = generateRivalFilmTitle(genre, studio);
+        const title = generateRivalFilmTitle(genre, gameState);
 
         // Create production
         const production = {
@@ -501,26 +501,12 @@ window.RivalStudios = (function() {
     }
 
     /**
-     * Generate rival film title
+     * A title nobody in town has used lately. One roll, whatever is left in the pool.
      */
-    function generateRivalFilmTitle(genre, studio) {
-        const titleTemplates = {
-            drama: ['The Human Heart', 'Life\'s Journey', 'The Final Chapter', 'Tomorrow\'s Promise', 'The Turning Point'],
-            comedy: ['Laughing All the Way', 'The Merry Mixup', 'Love and Laughter', 'The Reluctant Divorcee', 'Bachelor\'s Delight'],
-            western: ['Thunder Valley', 'The Lone Deputy', 'Sunset Trail', 'Desert Justice', 'The Quick Draw'],
-            musical: ['Broadway Rhythm', 'Melody Time', 'Dancing Through Life', 'The Song is You', 'Stars and Chorus Girls'],
-            gangster: ['The Underworld', 'City Hall Steps', 'The Big Shot', 'Mob Rule', 'The Policy Racket'],
-            crime: ['The Setup', 'Night Beat', 'The Night Whistle', 'Crime Wave', 'The Dragnet'],
-            romance: ['Love\'s Eternal Flame', 'Hearts Entwined', 'The Years Between Us', 'Forever Yours', 'Stardust Romance'],
-            horror: ['The House on Crane Hill', 'Midnight Terror', 'The Unknown', 'Chamber of Horrors', 'The Doctor on Third Street'],
-            noir: ['Shadow on the Stair', 'The Wrong Corner', 'City of Fear', 'The Prowler', 'Night Without Sleep'],
-            war: ['Wings of Victory', 'The Battle Cry', 'Heroes at War', 'The Longest Night', 'Destination Withheld'],
-            adventure: ['The Lost Expedition', 'Jungle Quest', 'High Adventure', 'The Treasure Seekers', 'Perilous Journey']
-        };
-
-        const templates = titleTemplates[genre] || titleTemplates.drama;
-        const used = new Set([...studio.activeProductions, ...studio.completedFilms].map(f => f.title));
-        const pool = templates.filter(t => !used.has(t));
+    function generateRivalFilmTitle(genre, gameState) {
+        const now = gameState.gameYear, recent = f => !f.releaseDate || now - new Date(f.releaseDate).getFullYear() < 9;
+        const used = new Set(Object.values(gameState.rivalStudios).flatMap(r => [...r.activeProductions, ...r.completedFilms]).filter(recent).map(f => f.title));
+        const pool = (window.RIVAL_TITLES[genre] || window.RIVAL_TITLES.drama).filter(t => !used.has(t));
         if (pool.length) return pool[Math.floor(roll() * pool.length)];
         const adjectives = ['Little', 'Sweet', 'Last', 'Private', 'Midnight', 'Early', 'Foolish', 'Bright', 'Wild', 'Sunday', 'Velvet', 'Blind'];
         const nouns = ['Mercy', 'Money', 'Holiday', 'Luck', 'Telegram', 'Rain', 'Secret', 'Alibi', 'Rose', 'Trouble', 'Company', 'Promise', 'Wedding', 'Fortune'];

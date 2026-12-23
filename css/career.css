@@ -129,7 +129,6 @@
 }
 #save-load-modal .danger,#delete-confirm-modal .danger {background:#ae3927;color:white;border-color:#ae3927}
 #save-load-modal :focus-visible,#delete-confirm-modal :focus-visible {outline:3px solid #ae3927;outline-offset:2px}
-#save-load-modal [hidden] {display:none}
 #save-load-modal .action-btn:hover,#delete-confirm-modal .action-btn:hover {background:#344e43;border-color:#344e43}
 #save-load-modal .storage-info {background:none;padding:0;border:0}
 #save-load-modal .ironman-info .warning-text {color:#943423}
