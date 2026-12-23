@@ -5,12 +5,12 @@
 .one-sheet-fold { fill: none; stroke: #fff; stroke-opacity: .13; stroke-width: .7; }
 .o-art { display: block; overflow: hidden; background: #132821; }
 .o-art img { display: block; width: 100%; }
-.mogul .o-cover, .mogul .o-thumb, .mogul .o-hung { all: unset; box-sizing: border-box; cursor: pointer; display: block; }
-.o-cover .one-sheet, .o-thumb .one-sheet, .o-hung .one-sheet, .pic-sheet .one-sheet {
+.mogul .o-cover,.mogul .o-hung { all: unset; box-sizing: border-box; cursor: pointer; display: block; }
+.o-cover .one-sheet,.o-hung .one-sheet,.pic-sheet .one-sheet {
     box-shadow: 0 1px 2px #1a120a55, 0 14px 22px -16px #1a120acc; transition: transform .25s, box-shadow .25s;
 }
 .o-cover:hover .one-sheet, .o-hung:hover .one-sheet { transform: translateY(-4px); box-shadow: 0 2px 3px #1a120a44, 0 22px 26px -16px #1a120acc; }
-.mogul .o-cover:focus-visible, .mogul .o-thumb:focus-visible, .mogul .o-hung:focus-visible { outline: 3px solid #d48331; outline-offset: 3px; }
+.mogul .o-cover:focus-visible,.mogul .o-hung:focus-visible { outline: 3px solid #d48331; outline-offset: 3px; }
 
 /* The three on your desk */
 .o-covers .o-script { background: none; border: none; box-shadow: none; }

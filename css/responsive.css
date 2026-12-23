@@ -18,10 +18,6 @@
         padding: var(--space-8);
     }
 
-    .dashboard-grid {
-        grid-template-columns: repeat(4, 1fr);
-    }
-
     .scripts-grid,
     .talent-grid {
         grid-template-columns: repeat(4, 1fr);
@@ -50,14 +46,6 @@
         font-size: var(--text-2xl);
     }
 
-    #financial-dashboard .dashboard-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .finance-card .card-value {
-        font-size: var(--text-3xl);
-    }
-
     #game-navigation {
         gap: var(--space-1);
         padding: var(--space-2);
@@ -67,14 +55,6 @@
     .nav-btn {
         min-width: 80px;
         padding: var(--space-2) var(--space-3);
-    }
-
-    .nav-icon {
-        font-size: var(--text-xl);
-    }
-
-    .nav-label {
-        font-size: 0.65rem;
     }
 
     #dashboard-section {
@@ -115,24 +95,6 @@
 
     #current-date {
         font-size: var(--text-lg);
-    }
-
-    /* Financial Cards */
-    #financial-dashboard .dashboard-grid {
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: var(--space-3);
-    }
-
-    .finance-card {
-        padding: var(--space-4);
-    }
-
-    .finance-card .card-header {
-        font-size: 0.65rem;
-    }
-
-    .finance-card .card-value {
-        font-size: var(--text-2xl);
     }
 
     /* Panels */
@@ -210,39 +172,6 @@
         font-size: 0.6rem;
     }
 
-    /* Financial Dashboard - Full Width Stack */
-    #financial-dashboard .dashboard-grid {
-        grid-template-columns: 1fr;
-        gap: var(--space-2);
-    }
-
-    .finance-card {
-        padding: var(--space-3);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        text-align: left;
-        border-radius: var(--radius-lg);
-    }
-
-    .finance-card::before {
-        height: 100%;
-        width: 3px;
-        right: auto;
-        left: 0;
-        top: 0;
-    }
-
-    .finance-card .card-header {
-        font-size: 0.6rem;
-        margin-bottom: 0;
-    }
-
-    .finance-card .card-value {
-        font-size: var(--text-xl);
-        margin-bottom: 0;
-    }
-
     /* Panels */
     .game-panel {
         padding: var(--space-3);
@@ -283,15 +212,6 @@
         border-radius: var(--radius-lg);
     }
 
-    .nav-icon {
-        font-size: var(--text-lg);
-    }
-
-    .nav-label {
-        font-size: 0.55rem;
-        letter-spacing: 0;
-    }
-
     /* Time Controls */
     #time-controls {
         flex-direction: column;
@@ -301,8 +221,7 @@
         border-radius: var(--radius-lg);
     }
 
-    .time-btn,
-    .utility-btn {
+    .time-btn {
         width: 100%;
         padding: var(--space-3);
         font-size: var(--text-sm);
@@ -333,10 +252,6 @@
         max-height: calc(100vh - var(--space-12));
     }
 
-    .modal-title {
-        font-size: var(--text-lg);
-    }
-
     /* Loading Screen */
     .studio-logo.large h1 {
         font-size: var(--text-4xl);
@@ -352,11 +267,6 @@
         right: var(--space-3);
         left: var(--space-3);
     }
-
-    .notification {
-        min-width: 100%;
-        max-width: 100%;
-    }
 }
 
 /* ===== Mobile Portrait (<576px) ===== */
@@ -370,23 +280,11 @@
         font-size: var(--text-base);
     }
 
-    .finance-card .card-value {
-        font-size: var(--text-lg);
-    }
-
     .action-btn,
     .btn {
         padding: var(--space-2) var(--space-4);
         font-size: var(--text-xs);
         min-height: 40px;
-    }
-
-    .nav-icon {
-        font-size: var(--text-base);
-    }
-
-    .nav-label {
-        display: none; /* Hide labels on very small screens */
     }
 
     /* Alerts */
@@ -421,22 +319,12 @@
         grid-column: auto;
     }
 
-    #financial-dashboard .dashboard-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .finance-card {
-        flex-direction: column;
-        text-align: center;
-    }
-
     #time-controls {
         flex-direction: row;
         flex-wrap: wrap;
     }
 
-    .time-btn,
-    .utility-btn {
+    .time-btn {
         width: auto;
         flex: 1;
     }
@@ -449,11 +337,6 @@
     .nav-btn {
         padding: var(--space-1-5) var(--space-2);
     }
-
-    .nav-label {
-        display: block;
-        font-size: 0.5rem;
-    }
 }
 
 /* ===== Touch Device Optimizations ===== */
@@ -464,17 +347,13 @@
     .nav-button,
     .nav-btn,
     .time-btn,
-    .utility-btn,
     .filter-btn,
     .category-btn {
         min-height: 44px;
     }
 
     /* Disable hover effects */
-    .finance-card:hover,
     .script-card:hover,
-    .production-card:hover,
-    .talent-card:hover,
     .game-panel:hover {
         transform: none;
     }
@@ -492,8 +371,7 @@
         transform: scale(0.95);
     }
 
-    .script-card:active,
-    .finance-card:active {
+    .script-card:active {
         transform: scale(0.98);
         box-shadow: var(--glow-gold-sm);
     }
@@ -508,9 +386,7 @@
 /* ===== High DPI Display Support ===== */
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
     /* Sharper borders */
-    .glass-panel,
     .game-panel,
-    .finance-card,
     .script-card {
         border-width: 0.5px;
     }
@@ -545,18 +421,11 @@
     }
 
     /* No hover transforms */
-    .finance-card:hover,
     .script-card:hover,
     .nav-button:hover,
     .nav-btn:hover,
     .btn:hover {
         transform: none !important;
-    }
-
-    /* Remove shimmer effects */
-    .animate-shimmer-wave,
-    .animate-gold-shimmer {
-        animation: none !important;
     }
 }
 
@@ -569,15 +438,12 @@
         --color-text-tertiary: rgba(255, 255, 255, 0.8);
     }
 
-    .glass-panel,
     .game-panel,
-    .finance-card,
     #game-navigation {
         border-width: 2px;
         border-color: rgba(255, 255, 255, 0.4);
     }
 
-    .btn-primary,
     .action-btn {
         border-width: 2px;
     }
@@ -615,9 +481,7 @@
         max-width: 100%;
     }
 
-    .glass-panel,
-    .game-panel,
-    .finance-card {
+    .game-panel {
         border: 1px solid #ccc;
         backdrop-filter: none;
     }
@@ -641,15 +505,13 @@
     }
 
     @container (min-width: 600px) {
-        .script-card,
-        .talent-card {
+        .script-card {
             padding: var(--space-5);
         }
     }
 
     @container (max-width: 300px) {
-        .script-card,
-        .talent-card {
+        .script-card {
             padding: var(--space-3);
         }
     }
