@@ -31,7 +31,9 @@ window.LotStage = (() => {
         if (!host || lot || !window.LotView || !window.WebGL2RenderingContext)
             return void document.body.classList.add('no-lot');
         try {
-            lot = LotView.create(host, { onPick, onHover, onLost, onFrame });
+            const headroom = () =>
+                by('game-navigation').getBoundingClientRect().bottom - host.getBoundingClientRect().top;
+            lot = LotView.create(host, { onPick, onHover, onLost, onFrame, headroom });
         } catch (error) {
             lot = null;
             host.querySelector('canvas')?.remove();
@@ -112,7 +114,12 @@ window.LotStage = (() => {
         hung.forEach((sign, i) => {
             let up = 0;
             for (const below of hung.slice(0, i))
-                if (sign.left < below.right + 4 && sign.right > below.left - 4 && sign.bottom - up > below.top - 4 && sign.top - up < below.bottom)
+                if (
+                    sign.left < below.right + 4 &&
+                    sign.right > below.left - 4 &&
+                    sign.bottom - up > below.top - 4 &&
+                    sign.top - up < below.bottom
+                )
                     up = sign.bottom - below.top + 4;
             if (!up) return;
             sign.top -= up;

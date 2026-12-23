@@ -503,14 +503,16 @@ window.LotView = (() => {
 
     /* ---------------- Cameras ---------------- */
     // `span` is the least width of view, in degrees, that still tells the story. Narrow screens step back to keep it.
+    // `sign` keeps the letters on the hill clear of the header.
     const SHOTS = {
         office: {
             eye: [30, 38, 166],
             at: [7, 25.5, -34],
             fov: 32.5,
-            span: 51,
+            span: 61,
             shift: [0.25, -0.13],
-            tall: { eye: [40, 24, 150], at: [8, 30, -34], fov: 20, span: 30, shift: [0, -0.1] }
+            sign: true,
+            tall: { eye: [40, 24, 150], at: [8, 30, -34], fov: 20, span: 30, shift: [0.09, -0.1] }
         },
         lot: {
             eye: [24, 92, 158],
@@ -835,9 +837,25 @@ window.LotView = (() => {
             }
             dirty = true;
         }
-        // On a phone the headline sits below the picture, so nothing leans aside for it and the lens is longer.
-        const frame = id =>
-            host.clientWidth < 740 ? Object.assign({}, SHOTS[id], { shift: [0, 0] }, SHOTS[id].tall) : SHOTS[id];
+        const angle = (c, aspect) =>
+                Math.max((c.fov * Math.PI) / 180, 2 * Math.atan(Math.tan((c.span * Math.PI) / 360) / aspect)),
+            lens = (c, eye, aspect) =>
+                mat.multiply(
+                    mat.perspective(angle(c, aspect), aspect, 4, 1400, c.shift[0], c.shift[1]),
+                    mat.lookAt(eye, c.at, [0, 1, 0])
+                );
+        // On an upright phone the headline sits below the picture, so nothing leans aside for it and the lens is longer.
+        const frame = id => {
+            const high = host.clientHeight,
+                tall = host.clientWidth < 740 && high > host.clientWidth * 0.6,
+                s = pose(Object.assign({}, SHOTS[id], tall && Object.assign({ shift: [0, 0] }, SHOTS[id].tall)));
+            if (!SHOTS[id].sign || !high) return s;
+            const [x0, , z0, x1, y1] = byId.sign.box,
+                top = mat.project(lens(s, s.eye, host.clientWidth / high), (x0 + x1) / 2, y1, z0)[1],
+                lid = 1 - 2 * ((options.headroom?.() || 0) / high + 0.025);
+            s.shift[1] += Math.max(0, top - lid);
+            return s;
+        };
         function shoot(id, secs) {
             if (!SHOTS[id]) return;
             shot = id;
@@ -900,7 +918,7 @@ window.LotView = (() => {
             for (const p of parts) {
                 const on = visible(p);
                 if (on && !p.on && !first && !p.plot && !p.of) {
-                    p.lift = 1;
+                    p.lift = still() ? 0 : 1;
                     shadowDirty = true;
                 }
                 p.on = on;
@@ -1210,13 +1228,7 @@ window.LotView = (() => {
                 cam.eye[2]
             ];
             eyeNow = eye;
-            const wide = Math.max(
-                    (cam.fov * Math.PI) / 180,
-                    2 * Math.atan(Math.tan((cam.span * Math.PI) / 360) / aspect)
-                ),
-                proj = mat.perspective(wide, aspect, 4, 1400, cam.shift[0], cam.shift[1]),
-                look = mat.lookAt(eye, cam.at, [0, 1, 0]);
-            vp = mat.multiply(proj, look);
+            vp = lens(cam, eye, aspect);
             const L = lightMatrix(day.dir);
             shadows(L);
             if (reflects(day)) {
@@ -1263,7 +1275,7 @@ window.LotView = (() => {
                 gl.uniform1f(u.uBrush, options.brush ?? (T.level >= 2 || soft ? Math.max(0.8, H / 900) : 0));
                 gl.uniform1f(u.uScale, SCALE);
                 gl.uniform1f(u.uFade, fade);
-                gl.uniform1f(u.uZoom, ((H / 700) * 0.54) / wide);
+                gl.uniform1f(u.uZoom, ((H / 700) * 0.54) / angle(cam, aspect));
             });
             dirty = false;
             options.onFrame?.(api);
@@ -1461,7 +1473,7 @@ window.LotView = (() => {
         const grow = window.ResizeObserver
             ? new ResizeObserver(() => {
                   if (SHOTS[shot]) {
-                      goal = pose(frame(shot));
+                      goal = frame(shot);
                       if (flight >= 1) cam = pose(goal);
                   }
                   dirty = true;

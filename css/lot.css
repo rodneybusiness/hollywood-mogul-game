@@ -83,18 +83,19 @@ body.at-gate{overflow:hidden}
   .mogul #financial-dashboard{justify-content:space-between;border-top:1px solid #e7c18452;padding:9px 0 8px;width:100%}
   #lot-stage::before{background:linear-gradient(180deg,#041a19ee 0,#041a19d6 140px,#041a1970 186px,transparent 240px)}
 }
+@media(min-width:741px) and (orientation:portrait){body.mogul[data-section=dashboard]{--window:clamp(320px,40vh,520px)}}
 @media(max-width:740px){
   body.mogul[data-section=dashboard]{--window:clamp(210px,36vh,330px)}
   body.mogul[data-section=studio]{--window:clamp(280px,48vh,460px)}
   body.mogul{--window:104px}
   #top-line{padding:0 14px;column-gap:10px}
   .mogul .studio-logo{padding:10px 0 7px}
-  .mogul .studio-logo h1{font-size:20px}
+  .mogul .studio-logo h1{font-size:clamp(17px,5vw,20px)}
   .mogul .game-date #current-date{font-size:15px}
   .mogul #current-era,.mogul .studio-logo .studio-tagline{font-size:10px;letter-spacing:.06em}
-  .mogul .audio-controls{width:auto}
-  .mogul .audio-controls button{width:36px;flex:none}
-  .mogul .audio-controls button[data-office=guide],.mogul .audio-controls #audio-settings-toggle{display:none}
+  .mogul .audio-controls{width:auto;margin-right:-7px}
+  .mogul .audio-controls button{width:35px;flex:none}
+  .mogul .audio-controls #audio-settings-toggle{display:none}
   #top-line{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo tools" "date date" "cash cash" "nav nav"}
   .mogul .game-date{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:7px;width:100%}
   .mogul #current-era{margin:0}
@@ -117,4 +118,28 @@ body.at-gate{overflow:hidden}
   .gate-form label{margin:9px 0 4px}
   #main-menu .gate-form p{font-size:15px;margin:4px 0 6px;max-width:none}
   .gate-seed{margin-bottom:10px}
+}
+/* A phone on its side. One line of header, and a picture that fits between it and the week bar. */
+@media(max-height:480px) and (orientation:landscape){
+  body.mogul{--window:48px}
+  body.mogul:is([data-section=dashboard],[data-section=studio]){--window:max(210px,calc(100dvh - 134px))}
+  #top-line{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"logo cash date tools" "nav nav nav nav";column-gap:14px;padding:0 16px}
+  .mogul .studio-logo{padding:7px 0 6px}
+  .mogul .studio-logo h1{font-size:17px}
+  .mogul .studio-logo .studio-tagline,.mogul #current-era,.mogul #financial-dashboard .office-change{display:none}
+  .mogul .game-date{display:block;width:auto;padding:0}
+  .mogul .game-date #current-date{font-size:15px;white-space:nowrap}
+  .mogul #financial-dashboard{width:auto;padding:0;border:0;gap:16px;font-size:9px}
+  .mogul #financial-dashboard b{font-size:15px;margin:0}
+  .mogul .audio-controls button{width:31px;height:38px}
+  .mogul .audio-controls #audio-settings-toggle{display:none}
+  .mogul #game-navigation{margin:0 -16px;padding:0 8px}
+  .mogul #game-navigation button{padding:8px 4px 7px;font-size:12px}
+  .mogul #time-controls{padding-block:6px}
+  .mogul #time-controls button{min-height:36px;padding-block:8px}
+  #lot-stage::before{background:linear-gradient(180deg,#041a19ee 0,#041a19c9 48px,#041a1960 80px,transparent 112px)}
+  [data-section=dashboard] #lot-stage::after{background:linear-gradient(0deg,#0a2422 0,#0a242200 26px),radial-gradient(120% 110% at 0 80%,#041d1cf2 0,#041d1cc4 30%,#041d1c4d 50%,transparent 64%)}
+  .mogul .o-hero{position:absolute;margin:0;width:min(46%,390px);padding:0 0 14px 18px;background:none}
+  .mogul .o-hero h2{font-size:30px;margin:3px 0 7px}
+  .mogul .o-hero p{font-size:15px;margin-bottom:10px}
 }
