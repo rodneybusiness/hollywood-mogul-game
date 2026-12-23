@@ -38,7 +38,7 @@ window.PinnacleNews = (() => {
         ['Atlantic City', 'comedy0', 'Waiter Saves the Champagne', 'He slipped on Friday and has not come down yet. Guests are asking for his table.'],
         ['Toledo', 'comedy3', 'Sleepwalker Crosses a State Line', 'He left in his pajamas on Sunday night. Michigan has mailed him back.'],
         ['Abilene, Kansas', 'western5', 'Cattle Take the Short Way', 'Two hundred head crossed the river and the ninth green. The club has ruled them a hazard.'],
-        ['Bonneville, Utah', 'western0', 'Speed Record Attempt Is Postponed', 'The car has not come. The driver has set out on foot to see where it is.'],
+        ['Bonneville, Utah', 'western0', 'Speed Record Attempt Is Postponed', 'The car has not come. The driver has borrowed a horse and gone to look for it.'],
         ['Deadwood, South Dakota', 'western3', 'Stagecoach Beats the Bus', 'It was got up for the visitors and meant as a joke. The bus company wants another race.'],
         ['Cheyenne', 'western4', 'Cowboy Song Reaches Last Verse', 'It has ninety-one of them. The cattle left at forty.'],
         ['Hartford', 'musical1', 'Stenographers Form a Daisy', 'It was the insurance company’s annual show. Claims will be looked at again on Monday.'],
