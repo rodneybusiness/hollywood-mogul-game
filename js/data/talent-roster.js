@@ -14,7 +14,7 @@ window.TalentRoster = (function() {
         // A-LIST STARS (Star power 85-99) - The Icons
         // ========================================================================
 
-        clark_gable: {
+        vincent_ashcroft: {
             id: 'vincent_ashcroft',
             name: 'Vincent Ashcroft',
             gender: 'male',
@@ -23,14 +23,14 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'adventure', 'comedy'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1944 (Air Force)
-            oscarWinner: true, // It Happened One Night (1934)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 12,
             chemistry: 85
         },
 
-        bette_davis: {
+        vivian_barrington: {
             id: 'vivian_barrington',
             name: 'Vivian Barrington',
             gender: 'female',
@@ -38,14 +38,14 @@ window.TalentRoster = (function() {
             weeklyRate: 4500,
             genres: ['drama', 'melodrama', 'thriller', 'noir'],
             availableFrom: 1933,
-            availableTo: 1962, // Career extended through Baby Jane era
-            oscarWinner: true, // Dangerous (1935), Jezebel (1938)
+            availableTo: 1962,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 18,
             chemistry: 78
         },
 
-        humphrey_bogart: {
+        harold_caldwell: {
             id: 'harold_caldwell',
             name: 'Harold Caldwell',
             gender: 'male',
@@ -53,13 +53,13 @@ window.TalentRoster = (function() {
             weeklyRate: 4800,
             genres: ['noir', 'crime', 'drama', 'war', 'thriller'],
             availableFrom: 1936,
-            availableTo: 1957, // Died January 1957
+            availableTo: 1957,
             oscarPotential: 22,
             scandalRisk: 10,
             chemistry: 90
         },
 
-        katharine_hepburn: {
+        dorothea_devereaux: {
             id: 'dorothea_devereaux',
             name: 'Dorothea Devereaux',
             gender: 'female',
@@ -67,14 +67,14 @@ window.TalentRoster = (function() {
             weeklyRate: 4500,
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1933,
-            availableTo: 1981, // On Golden Pond (1981) was final great role
-            oscarWinner: true, // Morning Glory (1933)
+            availableTo: 1981,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 20,
             chemistry: 82
         },
 
-        cary_grant: {
+        raymond_ellsworth: {
             id: 'raymond_ellsworth',
             name: 'Raymond Ellsworth',
             gender: 'male',
@@ -88,7 +88,7 @@ window.TalentRoster = (function() {
             chemistry: 96
         },
 
-        james_stewart: {
+        walter_fairweather: {
             id: 'walter_fairweather',
             name: 'Walter Fairweather',
             gender: 'male',
@@ -96,15 +96,15 @@ window.TalentRoster = (function() {
             weeklyRate: 4000,
             genres: ['drama', 'western', 'comedy', 'thriller'],
             availableFrom: 1935,
-            availableTo: 1968, // Last major films in late 1960s
-            draftRisk: true, // Served 1941-1945 (bomber pilot)
-            oscarWinner: true, // The Philadelphia Story (1940)
+            availableTo: 1968,
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 2,
             chemistry: 88
         },
 
-        barbara_stanwyck: {
+        evelyn_galloway: {
             id: 'evelyn_galloway',
             name: 'Evelyn Galloway',
             gender: 'female',
@@ -118,7 +118,7 @@ window.TalentRoster = (function() {
             chemistry: 85
         },
 
-        gary_cooper: {
+        eugene_hartline: {
             id: 'eugene_hartline',
             name: 'Eugene Hartline',
             gender: 'male',
@@ -127,13 +127,13 @@ window.TalentRoster = (function() {
             genres: ['western', 'drama', 'war', 'adventure'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Sergeant York (1941)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 14,
             chemistry: 82
         },
 
-        joan_crawford: {
+        constance_ingersoll: {
             id: 'constance_ingersoll',
             name: 'Constance Ingersoll',
             gender: 'female',
@@ -142,13 +142,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'melodrama', 'noir', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Mildred Pierce (1945)
+            oscarWinner: true,
             oscarPotential: 26,
             scandalRisk: 15,
             chemistry: 80
         },
 
-        spencer_tracy: {
+        chester_jessup: {
             id: 'chester_jessup',
             name: 'Chester Jessup',
             gender: 'male',
@@ -157,13 +157,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'biography', 'adventure'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Captains Courageous (1937), Boys Town (1938)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 16,
             chemistry: 88
         },
 
-        marlene_dietrich: {
+        marjorie_kingsford: {
             id: 'marjorie_kingsford',
             name: 'Marjorie Kingsford',
             gender: 'female',
@@ -177,7 +177,7 @@ window.TalentRoster = (function() {
             chemistry: 85
         },
 
-        errol_flynn: {
+        howard_lockridge: {
             id: 'howard_lockridge',
             name: 'Howard Lockridge',
             gender: 'male',
@@ -186,13 +186,13 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'western', 'swashbuckler', 'war'],
             availableFrom: 1935,
             availableTo: 1949,
-            draftRisk: false, // 4F due to health issues
+            draftRisk: false,
             oscarPotential: 8,
-            scandalRisk: 35, // Highest scandal risk!
+            scandalRisk: 35,
             chemistry: 88
         },
 
-        olivia_de_havilland: {
+        gloria_marlowe: {
             id: 'gloria_marlowe',
             name: 'Gloria Marlowe',
             gender: 'female',
@@ -201,13 +201,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'adventure', 'historical'],
             availableFrom: 1935,
             availableTo: 1949,
-            oscarWinner: true, // To Each His Own (1946), The Heiress (1949)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 5,
             chemistry: 86
         },
 
-        vivien_leigh: {
+        lillian_norwood: {
             id: 'lillian_norwood',
             name: 'Lillian Norwood',
             gender: 'female',
@@ -216,13 +216,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'historical'],
             availableFrom: 1939,
             availableTo: 1949,
-            oscarWinner: true, // Gone with the Wind (1939)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 18,
             chemistry: 84
         },
 
-        william_powell: {
+        franklin_ogilvie: {
             id: 'franklin_ogilvie',
             name: 'Franklin Ogilvie',
             gender: 'male',
@@ -236,7 +236,7 @@ window.TalentRoster = (function() {
             chemistry: 92
         },
 
-        myrna_loy: {
+        frances_prescott: {
             id: 'frances_prescott',
             name: 'Frances Prescott',
             gender: 'female',
@@ -254,7 +254,7 @@ window.TalentRoster = (function() {
         // B-LIST STARS (Star power 70-84) - Rising and Established Stars
         // ========================================================================
 
-        joan_fontaine: {
+        beatrice_quimby: {
             id: 'beatrice_quimby',
             name: 'Beatrice Quimby',
             gender: 'female',
@@ -263,13 +263,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'romance', 'gothic'],
             availableFrom: 1937,
             availableTo: 1949,
-            oscarWinner: true, // Suspicion (1941)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 10,
             chemistry: 82
         },
 
-        henry_fonda: {
+        leonard_redmond: {
             id: 'leonard_redmond',
             name: 'Leonard Redmond',
             gender: 'male',
@@ -278,13 +278,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'western', 'war', 'biography'],
             availableFrom: 1935,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1945 (Navy)
+            draftRisk: true,
             oscarPotential: 22,
             scandalRisk: 8,
             chemistry: 83
         },
 
-        ginger_rogers: {
+        rosalind_sinclair: {
             id: 'rosalind_sinclair',
             name: 'Rosalind Sinclair',
             gender: 'female',
@@ -293,13 +293,13 @@ window.TalentRoster = (function() {
             genres: ['musical', 'comedy', 'drama', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Kitty Foyle (1940)
+            oscarWinner: true,
             oscarPotential: 20,
             scandalRisk: 7,
             chemistry: 94
         },
 
-        fred_astaire: {
+        martin_thornbury: {
             id: 'martin_thornbury',
             name: 'Martin Thornbury',
             gender: 'male',
@@ -313,7 +313,7 @@ window.TalentRoster = (function() {
             chemistry: 94
         },
 
-        ingrid_bergman: {
+        sylvia_underhill: {
             id: 'sylvia_underhill',
             name: 'Sylvia Underhill',
             gender: 'female',
@@ -322,13 +322,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'thriller', 'noir'],
             availableFrom: 1939,
             availableTo: 1949,
-            oscarWinner: true, // Gaslight (1944)
+            oscarWinner: true,
             oscarPotential: 32,
-            scandalRisk: 10, // Scandal comes in 1950
+            scandalRisk: 10,
             chemistry: 90
         },
 
-        rita_hayworth: {
+        irene_vandermeer: {
             id: 'irene_vandermeer',
             name: 'Irene Vandermeer',
             gender: 'female',
@@ -342,7 +342,7 @@ window.TalentRoster = (function() {
             chemistry: 86
         },
 
-        gregory_peck: {
+        russell_whitfield: {
             id: 'russell_whitfield',
             name: 'Birchall Whitfield',
             gender: 'male',
@@ -356,7 +356,7 @@ window.TalentRoster = (function() {
             chemistry: 81
         },
 
-        lauren_bacall: {
+        estelle_yardley: {
             id: 'estelle_yardley',
             name: 'Estelle Yardley',
             gender: 'female',
@@ -370,7 +370,7 @@ window.TalentRoster = (function() {
             chemistry: 95
         },
 
-        tyrone_power: {
+        theodore_ashford: {
             id: 'theodore_ashford',
             name: 'Theodore Ashford',
             gender: 'male',
@@ -379,13 +379,13 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'romance', 'swashbuckler', 'drama'],
             availableFrom: 1936,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1945 (Marine pilot)
+            draftRisk: true,
             oscarPotential: 10,
             scandalRisk: 12,
             chemistry: 87
         },
 
-        gene_tierney: {
+        pauline_blackwood: {
             id: 'pauline_blackwood',
             name: 'Pauline Blackwood',
             gender: 'female',
@@ -399,7 +399,7 @@ window.TalentRoster = (function() {
             chemistry: 84
         },
 
-        veronica_lake: {
+        harriet_carmichael: {
             id: 'harriet_carmichael',
             name: 'Harriet Carmichael',
             gender: 'female',
@@ -413,7 +413,7 @@ window.TalentRoster = (function() {
             chemistry: 88
         },
 
-        john_wayne: {
+        bernard_draper: {
             id: 'bernard_draper',
             name: 'Bernard Draper',
             gender: 'male',
@@ -421,14 +421,14 @@ window.TalentRoster = (function() {
             weeklyRate: 2500,
             genres: ['western', 'war', 'adventure', 'drama'],
             availableFrom: 1933,
-            availableTo: 1976, // True Grit (1969), The Shootist (1976)
-            draftRisk: false, // 4F, didn't serve (later controversial)
+            availableTo: 1976,
+            draftRisk: false,
             oscarPotential: 12,
             scandalRisk: 10,
             chemistry: 78
         },
 
-        robert_mitchum: {
+        stanley_everhart: {
             id: 'stanley_everhart',
             name: 'Stanley Everhart',
             gender: 'male',
@@ -438,11 +438,11 @@ window.TalentRoster = (function() {
             availableFrom: 1943,
             availableTo: 1949,
             oscarPotential: 14,
-            scandalRisk: 32, // Marijuana arrest 1948!
+            scandalRisk: 32,
             chemistry: 80
         },
 
-        kirk_douglas: {
+        roland_fontelle: {
             id: 'roland_fontelle',
             name: 'Roland Fontelle',
             gender: 'male',
@@ -456,7 +456,7 @@ window.TalentRoster = (function() {
             chemistry: 76
         },
 
-        lana_turner: {
+        cordelia_granger: {
             id: 'cordelia_granger',
             name: 'Cordelia Granger',
             gender: 'female',
@@ -470,7 +470,7 @@ window.TalentRoster = (function() {
             chemistry: 82
         },
 
-        hedy_lamarr: {
+        maxine_halloway: {
             id: 'maxine_halloway',
             name: 'Maxine Halloway',
             gender: 'female',
@@ -484,7 +484,7 @@ window.TalentRoster = (function() {
             chemistry: 81
         },
 
-        jane_russell: {
+        lucille_ives: {
             id: 'lucille_ives',
             name: 'Lucille Ives',
             gender: 'female',
@@ -498,7 +498,7 @@ window.TalentRoster = (function() {
             chemistry: 78
         },
 
-        dana_andrews: {
+        everett_jennings: {
             id: 'everett_jennings',
             name: 'Everett Jennings',
             gender: 'male',
@@ -512,7 +512,7 @@ window.TalentRoster = (function() {
             chemistry: 77
         },
 
-        robert_ryan: {
+        milton_kessler: {
             id: 'milton_kessler',
             name: 'Milton Kessler',
             gender: 'male',
@@ -526,7 +526,7 @@ window.TalentRoster = (function() {
             chemistry: 74
         },
 
-        glenn_ford: {
+        lawrence_lindqvist: {
             id: 'lawrence_lindqvist',
             name: 'Lawrence Lindqvist',
             gender: 'male',
@@ -535,13 +535,13 @@ window.TalentRoster = (function() {
             genres: ['noir', 'western', 'drama', 'war'],
             availableFrom: 1939,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1945 (Marine)
+            draftRisk: true,
             oscarPotential: 10,
             scandalRisk: 8,
             chemistry: 79
         },
 
-        ann_sheridan: {
+        geraldine_merriweather: {
             id: 'geraldine_merriweather',
             name: 'Geraldine Merriweather',
             gender: 'female',
@@ -555,7 +555,7 @@ window.TalentRoster = (function() {
             chemistry: 82
         },
 
-        ida_lupino: {
+        ramona_northgate: {
             id: 'ramona_northgate',
             name: 'Ramona Northgate',
             gender: 'female',
@@ -569,7 +569,7 @@ window.TalentRoster = (function() {
             chemistry: 76
         },
 
-        linda_darnell: {
+        adelaide_oakhurst: {
             id: 'adelaide_oakhurst',
             name: 'Adelaide Oakhurst',
             gender: 'female',
@@ -583,7 +583,7 @@ window.TalentRoster = (function() {
             chemistry: 78
         },
 
-        susan_hayward: {
+        blanche_pemberton: {
             id: 'blanche_pemberton',
             name: 'Blanche Pemberton',
             gender: 'female',
@@ -597,7 +597,7 @@ window.TalentRoster = (function() {
             chemistry: 75
         },
 
-        maureen_ohara: {
+        maeve_kildare: {
             id: 'maeve_kildare',
             name: 'Maeve Kildare',
             gender: 'female',
@@ -615,7 +615,7 @@ window.TalentRoster = (function() {
         // CHARACTER ACTORS (Star power 55-69) - The Supporting Players
         // ========================================================================
 
-        peter_lorre: {
+        hugh_quill: {
             id: 'hugh_quill',
             name: 'Hugh Quill',
             gender: 'male',
@@ -629,7 +629,7 @@ window.TalentRoster = (function() {
             chemistry: 72
         },
 
-        sydney_greenstreet: {
+        cornelius_rutledge: {
             id: 'cornelius_rutledge',
             name: 'Cornelius Rutledge',
             gender: 'male',
@@ -643,7 +643,7 @@ window.TalentRoster = (function() {
             chemistry: 72
         },
 
-        claude_rains: {
+        preston_sterling: {
             id: 'preston_sterling',
             name: 'Preston Sterling',
             gender: 'male',
@@ -657,7 +657,7 @@ window.TalentRoster = (function() {
             chemistry: 76
         },
 
-        agnes_moorehead: {
+        clara_trelawney: {
             id: 'clara_trelawney',
             name: 'Clara Trelawney',
             gender: 'female',
@@ -671,7 +671,7 @@ window.TalentRoster = (function() {
             chemistry: 74
         },
 
-        edward_g_robinson: {
+        emmett_upshaw: {
             id: 'emmett_upshaw',
             name: 'Emmett Upshaw',
             gender: 'male',
@@ -680,13 +680,13 @@ window.TalentRoster = (function() {
             genres: ['crime', 'noir', 'drama', 'thriller'],
             availableFrom: 1933,
             availableTo: 1949,
-            huacRisk: true, // Targeted but cleared
+            huacRisk: true,
             oscarPotential: 12,
             scandalRisk: 8,
             chemistry: 75
         },
 
-        james_cagney: {
+        gilbert_valentine: {
             id: 'gilbert_valentine',
             name: 'Gilbert Valentine',
             gender: 'male',
@@ -695,13 +695,13 @@ window.TalentRoster = (function() {
             genres: ['crime', 'musical', 'drama', 'comedy'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Yankee Doodle Dandy (1942)
+            oscarWinner: true,
             oscarPotential: 20,
             scandalRisk: 10,
             chemistry: 77
         },
 
-        walter_brennan: {
+        clifford_westbrook: {
             id: 'clifford_westbrook',
             name: 'Clifford Westbrook',
             gender: 'male',
@@ -710,13 +710,13 @@ window.TalentRoster = (function() {
             genres: ['western', 'drama', 'comedy', 'adventure'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // First three-time winner!
+            oscarWinner: true,
             oscarPotential: 18,
             scandalRisk: 3,
             chemistry: 70
         },
 
-        thomas_mitchell: {
+        vernon_youngblood: {
             id: 'vernon_youngblood',
             name: 'Vernon Youngblood',
             gender: 'male',
@@ -725,13 +725,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'western', 'adventure', 'comedy'],
             availableFrom: 1936,
             availableTo: 1949,
-            oscarWinner: true, // Stagecoach (1939)
+            oscarWinner: true,
             oscarPotential: 14,
             scandalRisk: 5,
             chemistry: 72
         },
 
-        ward_bond: {
+        wallace_abernathy: {
             id: 'wallace_abernathy',
             name: 'Wallace Abernathy',
             gender: 'male',
@@ -745,7 +745,7 @@ window.TalentRoster = (function() {
             chemistry: 68
         },
 
-        eve_arden: {
+        delphine_bellweather: {
             id: 'delphine_bellweather',
             name: 'Delphine Bellweather',
             gender: 'female',
@@ -759,7 +759,7 @@ window.TalentRoster = (function() {
             chemistry: 73
         },
 
-        thelma_ritter: {
+        eugenia_crowninshield: {
             id: 'eugenia_crowninshield',
             name: 'Eugenia Crowninshield',
             gender: 'female',
@@ -773,7 +773,7 @@ window.TalentRoster = (function() {
             chemistry: 71
         },
 
-        marjorie_main: {
+        florence_dunmore: {
             id: 'florence_dunmore',
             name: 'Florence Dunmore',
             gender: 'female',
@@ -787,7 +787,7 @@ window.TalentRoster = (function() {
             chemistry: 69
         },
 
-        cesar_romero: {
+        edmund_eastgate: {
             id: 'edmund_eastgate',
             name: 'Edmund Eastgate',
             gender: 'male',
@@ -801,7 +801,7 @@ window.TalentRoster = (function() {
             chemistry: 70
         },
 
-        van_heflin: {
+        reuben_farnsworth: {
             id: 'reuben_farnsworth',
             name: 'Reuben Farnsworth',
             gender: 'male',
@@ -810,13 +810,13 @@ window.TalentRoster = (function() {
             genres: ['western', 'drama', 'noir', 'war'],
             availableFrom: 1937,
             availableTo: 1949,
-            oscarWinner: true, // Johnny Eager (1942)
+            oscarWinner: true,
             oscarPotential: 12,
             scandalRisk: 6,
             chemistry: 71
         },
 
-        barry_fitzgerald: {
+        silas_hollingsworth: {
             id: 'silas_hollingsworth',
             name: 'Silas Hollingsworth',
             gender: 'male',
@@ -825,13 +825,13 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1936,
             availableTo: 1949,
-            oscarWinner: true, // Going My Way (1944)
+            oscarWinner: true,
             oscarPotential: 14,
             scandalRisk: 3,
             chemistry: 72
         },
 
-        elisha_cook_jr: {
+        amos_ironwood: {
             id: 'amos_ironwood',
             name: 'Amos Ironwood',
             gender: 'male',
@@ -845,7 +845,7 @@ window.TalentRoster = (function() {
             chemistry: 65
         },
 
-        judith_anderson: {
+        genevieve_jasperson: {
             id: 'genevieve_jasperson',
             name: 'Genevieve Jasperson',
             gender: 'female',
@@ -863,7 +863,7 @@ window.TalentRoster = (function() {
         // UP-AND-COMERS (Star power 40-54) - The New Faces
         // ========================================================================
 
-        montgomery_clift: {
+        clyde_kirkwood: {
             id: 'clyde_kirkwood',
             name: 'Clyde Kirkwood',
             gender: 'male',
@@ -877,7 +877,7 @@ window.TalentRoster = (function() {
             chemistry: 68
         },
 
-        burt_lancaster: {
+        rudolph_loxley: {
             id: 'rudolph_loxley',
             name: 'Rudolph Loxley',
             gender: 'male',
@@ -891,7 +891,7 @@ window.TalentRoster = (function() {
             chemistry: 66
         },
 
-        ava_gardner: {
+        henrietta_montrose: {
             id: 'henrietta_montrose',
             name: 'Henrietta Montrose',
             gender: 'female',
@@ -905,7 +905,7 @@ window.TalentRoster = (function() {
             chemistry: 75
         },
 
-        janet_leigh: {
+        iris_nightingale: {
             id: 'iris_nightingale',
             name: 'Iris Nightingale',
             gender: 'female',
@@ -919,7 +919,7 @@ window.TalentRoster = (function() {
             chemistry: 70
         },
 
-        tony_curtis: {
+        conrad_ormsby: {
             id: 'conrad_ormsby',
             name: 'Conrad Ormsby',
             gender: 'male',
@@ -933,7 +933,7 @@ window.TalentRoster = (function() {
             chemistry: 68
         },
 
-        shelley_winters: {
+        josephine_pinkerton: {
             id: 'josephine_pinkerton',
             name: 'Josephine Pinkerton',
             gender: 'female',
@@ -947,7 +947,7 @@ window.TalentRoster = (function() {
             chemistry: 69
         },
 
-        lizabeth_scott: {
+        katrine_quarles: {
             id: 'katrine_quarles',
             name: 'Katrine Quarles',
             gender: 'female',
@@ -961,7 +961,7 @@ window.TalentRoster = (function() {
             chemistry: 67
         },
 
-        william_holden: {
+        august_ravenswood: {
             id: 'august_ravenswood',
             name: 'August Ravenswood',
             gender: 'male',
@@ -975,7 +975,7 @@ window.TalentRoster = (function() {
             chemistry: 71
         },
 
-        deborah_kerr: {
+        leonora_silverton: {
             id: 'leonora_silverton',
             name: 'Leonora Silverton',
             gender: 'female',
@@ -989,7 +989,7 @@ window.TalentRoster = (function() {
             chemistry: 72
         },
 
-        richard_widmark: {
+        emil_tanwood: {
             id: 'emil_tanwood',
             name: 'Emil Tanwood',
             gender: 'male',
@@ -1003,7 +1003,7 @@ window.TalentRoster = (function() {
             chemistry: 68
         },
 
-        cornel_wilde: {
+        casper_umberside: {
             id: 'casper_umberside',
             name: 'Casper Umberside',
             gender: 'male',
@@ -1017,7 +1017,7 @@ window.TalentRoster = (function() {
             chemistry: 70
         },
 
-        jane_greer: {
+        mabel_vance: {
             id: 'mabel_vance',
             name: 'Mabel Vance',
             gender: 'female',
@@ -1031,7 +1031,7 @@ window.TalentRoster = (function() {
             chemistry: 73
         },
 
-        wendell_corey: {
+        ferdinand_wexford: {
             id: 'ferdinand_wexford',
             name: 'Ferdinand Wexford',
             gender: 'male',
@@ -1045,7 +1045,7 @@ window.TalentRoster = (function() {
             chemistry: 66
         },
 
-        marie_windsor: {
+        nadine_yorke: {
             id: 'nadine_yorke',
             name: 'Nadine Yorke',
             gender: 'female',
@@ -1059,7 +1059,7 @@ window.TalentRoster = (function() {
             chemistry: 67
         },
 
-        mark_stevens: {
+        percival_zeller: {
             id: 'percival_zeller',
             name: 'Percival Zeller',
             gender: 'male',
@@ -1073,7 +1073,7 @@ window.TalentRoster = (function() {
             chemistry: 65
         },
 
-        jean_arthur: {
+        opal_applewhite: {
             id: 'opal_applewhite',
             name: 'Opal Applewhite',
             gender: 'female',
@@ -1087,7 +1087,7 @@ window.TalentRoster = (function() {
             chemistry: 86
         },
 
-        rosalind_russell: {
+        portia_birchall: {
             id: 'portia_birchall',
             name: 'Portia Birchall',
             gender: 'female',
@@ -1101,7 +1101,7 @@ window.TalentRoster = (function() {
             chemistry: 83
         },
 
-        carole_lombard: {
+        queenie_dellamore: {
             id: 'queenie_dellamore',
             name: 'Queenie Dellamore',
             gender: 'female',
@@ -1109,13 +1109,13 @@ window.TalentRoster = (function() {
             weeklyRate: 4100,
             genres: ['comedy', 'screwball', 'drama', 'romance'],
             availableFrom: 1933,
-            availableTo: 1942, // Died in plane crash 1942
+            availableTo: 1942,
             oscarPotential: 22,
             scandalRisk: 14,
             chemistry: 90
         },
 
-        jean_harlow: {
+        rosetta_eversleigh: {
             id: 'rosetta_eversleigh',
             name: 'Rosetta Eversleigh',
             gender: 'female',
@@ -1123,13 +1123,13 @@ window.TalentRoster = (function() {
             weeklyRate: 4600,
             genres: ['comedy', 'drama', 'romance', 'melodrama'],
             availableFrom: 1933,
-            availableTo: 1937, // Died at 26 in 1937
+            availableTo: 1937,
             oscarPotential: 14,
             scandalRisk: 25,
             chemistry: 88
         },
 
-        alan_ladd: {
+        barnaby_fairmont: {
             id: 'barnaby_fairmont',
             name: 'Barnaby Fairmont',
             gender: 'male',
@@ -1143,7 +1143,7 @@ window.TalentRoster = (function() {
             chemistry: 88
         },
 
-        gene_kelly: {
+        ellis_goldenberg: {
             id: 'ellis_goldenberg',
             name: 'Ellis Goldenberg',
             gender: 'male',
@@ -1157,7 +1157,7 @@ window.TalentRoster = (function() {
             chemistry: 80
         },
 
-        judy_garland: {
+        selma_harrington: {
             id: 'selma_harrington',
             name: 'Selma Harrington',
             gender: 'female',
@@ -1165,7 +1165,7 @@ window.TalentRoster = (function() {
             weeklyRate: 3500,
             genres: ['musical', 'drama', 'comedy', 'romance'],
             availableFrom: 1935,
-            availableTo: 1969, // Died 1969, A Star Is Born (1954)
+            availableTo: 1969,
             oscarPotential: 20,
             scandalRisk: 22,
             chemistry: 85
@@ -1175,7 +1175,7 @@ window.TalentRoster = (function() {
         // 1950s STARS - Method Acting and New Hollywood Glamour
         // ========================================================================
 
-        marlon_brando: {
+        foster_islington: {
             id: 'foster_islington',
             name: 'Foster Islington',
             gender: 'male',
@@ -1184,13 +1184,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'crime', 'war', 'romance'],
             availableFrom: 1950,
             availableTo: 1980,
-            oscarWinner: true, // On the Waterfront (1954), The Godfather (1972)
+            oscarWinner: true,
             oscarPotential: 40,
             scandalRisk: 25,
             chemistry: 80
         },
 
-        james_dean: {
+        grover_kentworth: {
             id: 'grover_kentworth',
             name: 'Grover Kentworth',
             gender: 'male',
@@ -1198,13 +1198,13 @@ window.TalentRoster = (function() {
             weeklyRate: 6000,
             genres: ['drama', 'romance'],
             availableFrom: 1955,
-            availableTo: 1955, // Died September 1955
+            availableTo: 1955,
             oscarPotential: 30,
             scandalRisk: 18,
             chemistry: 82
         },
 
-        marilyn_monroe: {
+        theodora_larkspur: {
             id: 'theodora_larkspur',
             name: 'Theodora Larkspur',
             gender: 'female',
@@ -1212,13 +1212,13 @@ window.TalentRoster = (function() {
             weeklyRate: 7500,
             genres: ['comedy', 'romance', 'musical', 'drama'],
             availableFrom: 1950,
-            availableTo: 1962, // Died 1962
+            availableTo: 1962,
             oscarPotential: 15,
             scandalRisk: 30,
             chemistry: 92
         },
 
-        grace_kelly: {
+        ursula_mayfield: {
             id: 'ursula_mayfield',
             name: 'Ursula Mayfield',
             gender: 'female',
@@ -1226,14 +1226,14 @@ window.TalentRoster = (function() {
             weeklyRate: 7000,
             genres: ['drama', 'thriller', 'romance', 'comedy'],
             availableFrom: 1951,
-            availableTo: 1956, // Retired to become Princess of Monaco
-            oscarWinner: true, // The Country Girl (1954)
+            availableTo: 1956,
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 8,
             chemistry: 88
         },
 
-        audrey_hepburn: {
+        verna_newhall: {
             id: 'verna_newhall',
             name: 'Verna Newhall',
             gender: 'female',
@@ -1242,13 +1242,13 @@ window.TalentRoster = (function() {
             genres: ['romance', 'comedy', 'drama', 'musical'],
             availableFrom: 1953,
             availableTo: 1976,
-            oscarWinner: true, // Roman Holiday (1953)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 3,
             chemistry: 90
         },
 
-        elizabeth_taylor: {
+        wilhelmina_orpington: {
             id: 'wilhelmina_orpington',
             name: 'Wilhelmina Orpington',
             gender: 'female',
@@ -1257,13 +1257,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'melodrama'],
             availableFrom: 1950,
             availableTo: 1980,
-            oscarWinner: true, // BUtterfield 8 (1960), Who's Afraid of Virginia Woolf? (1966)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 35,
             chemistry: 88
         },
 
-        rock_hudson: {
+        hollis_pallister: {
             id: 'hollis_pallister',
             name: 'Hollis Pallister',
             gender: 'male',
@@ -1277,7 +1277,7 @@ window.TalentRoster = (function() {
             chemistry: 85
         },
 
-        kim_novak: {
+        arlene_quintrell: {
             id: 'arlene_quintrell',
             name: 'Arlene Quintrell',
             gender: 'female',
@@ -1295,7 +1295,7 @@ window.TalentRoster = (function() {
         // 1960s STARS - The New Wave and International Icons
         // ========================================================================
 
-        paul_newman: {
+        ives_rosemont: {
             id: 'ives_rosemont',
             name: 'Ives Rosemont',
             gender: 'male',
@@ -1304,13 +1304,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'western', 'crime', 'comedy'],
             availableFrom: 1956,
             availableTo: 2002,
-            oscarWinner: true, // The Color of Money (1986)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 6,
             chemistry: 90
         },
 
-        steve_mcqueen: {
+        jasper_summerfield: {
             id: 'jasper_summerfield',
             name: 'Jasper Summerfield',
             gender: 'male',
@@ -1318,13 +1318,13 @@ window.TalentRoster = (function() {
             weeklyRate: 14000,
             genres: ['action', 'thriller', 'western', 'drama', 'war'],
             availableFrom: 1960,
-            availableTo: 1980, // Died 1980
+            availableTo: 1980,
             oscarPotential: 15,
             scandalRisk: 18,
             chemistry: 78
         },
 
-        sidney_poitier: {
+        kermit_thistlewood: {
             id: 'kermit_thistlewood',
             name: 'Kermit Thistlewood',
             gender: 'male',
@@ -1333,13 +1333,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime'],
             availableFrom: 1955,
             availableTo: 1977,
-            oscarWinner: true, // Lilies of the Field (1963)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 5,
             chemistry: 82
         },
 
-        sean_connery: {
+        lyle_uxbridge: {
             id: 'lyle_uxbridge',
             name: 'Lyle Uxbridge',
             gender: 'male',
@@ -1348,13 +1348,13 @@ window.TalentRoster = (function() {
             genres: ['action', 'thriller', 'adventure', 'drama'],
             availableFrom: 1962,
             availableTo: 2003,
-            oscarWinner: true, // The Untouchables (1987)
+            oscarWinner: true,
             oscarPotential: 18,
             scandalRisk: 12,
             chemistry: 85
         },
 
-        julie_andrews: {
+        bettina_villiers: {
             id: 'bettina_villiers',
             name: 'Bettina Villiers',
             gender: 'female',
@@ -1363,13 +1363,13 @@ window.TalentRoster = (function() {
             genres: ['musical', 'comedy', 'drama', 'romance'],
             availableFrom: 1964,
             availableTo: 1982,
-            oscarWinner: true, // Mary Poppins (1964)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 3,
             chemistry: 85
         },
 
-        sophia_loren: {
+        celeste_winterbourne: {
             id: 'celeste_winterbourne',
             name: 'Celeste Winterbourne',
             gender: 'female',
@@ -1378,7 +1378,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'romance'],
             availableFrom: 1957,
             availableTo: 1980,
-            oscarWinner: true, // Two Women (1961) - first for non-English performance
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 12,
             chemistry: 88
@@ -1388,7 +1388,7 @@ window.TalentRoster = (function() {
         // 1970s STARS - New Hollywood and the Director\'s Era
         // ========================================================================
 
-        robert_de_niro: {
+        mordecai_ashcroft: {
             id: 'mordecai_ashcroft',
             name: 'Mordecai Ashcroft',
             gender: 'male',
@@ -1397,13 +1397,13 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'thriller', 'comedy'],
             availableFrom: 1973,
             availableTo: 2010,
-            oscarWinner: true, // The Godfather Part II (1974), Raging Bull (1980)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 8,
             chemistry: 85
         },
 
-        al_pacino: {
+        newton_barrington: {
             id: 'newton_barrington',
             name: 'Newton Barrington',
             gender: 'male',
@@ -1412,13 +1412,13 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'thriller'],
             availableFrom: 1972,
             availableTo: 2010,
-            oscarWinner: true, // Scent of a Woman (1992)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 10,
             chemistry: 82
         },
 
-        jack_nicholson: {
+        orville_caldwell: {
             id: 'orville_caldwell',
             name: 'Orville Caldwell',
             gender: 'male',
@@ -1427,13 +1427,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'comedy', 'horror', 'crime'],
             availableFrom: 1969,
             availableTo: 2006,
-            oscarWinner: true, // One Flew Over the Cuckoo's Nest (1975), Terms of Endearment (1983), As Good as It Gets (1997)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 22,
             chemistry: 88
         },
 
-        dustin_hoffman: {
+        phineas_devereaux: {
             id: 'phineas_devereaux',
             name: 'Phineas Devereaux',
             gender: 'male',
@@ -1442,13 +1442,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'thriller'],
             availableFrom: 1967,
             availableTo: 2008,
-            oscarWinner: true, // Kramer vs. Kramer (1979), Rain Man (1988)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 12,
             chemistry: 84
         },
 
-        faye_dunaway: {
+        daphne_ellsworth: {
             id: 'daphne_ellsworth',
             name: 'Daphne Ellsworth',
             gender: 'female',
@@ -1457,13 +1457,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'crime', 'thriller', 'noir'],
             availableFrom: 1967,
             availableTo: 1987,
-            oscarWinner: true, // Network (1976)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 16,
             chemistry: 82
         },
 
-        diane_keaton: {
+        eloise_fairweather: {
             id: 'eloise_fairweather',
             name: 'Eloise Fairweather',
             gender: 'female',
@@ -1472,7 +1472,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1972,
             availableTo: 2003,
-            oscarWinner: true, // Annie Hall (1977)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 5,
             chemistry: 86
@@ -1482,7 +1482,7 @@ window.TalentRoster = (function() {
         // 1980s STARS - Blockbuster Era Icons
         // ========================================================================
 
-        harrison_ford: {
+        quincy_galloway: {
             id: 'quincy_galloway',
             name: 'Quincy Galloway',
             gender: 'male',
@@ -1496,7 +1496,7 @@ window.TalentRoster = (function() {
             chemistry: 85
         },
 
-        meryl_streep: {
+        fern_hartline: {
             id: 'fern_hartline',
             name: 'Fern Hartline',
             gender: 'female',
@@ -1505,13 +1505,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'romance', 'thriller'],
             availableFrom: 1978,
             availableTo: 2010,
-            oscarWinner: true, // Kramer vs. Kramer (1979), Sophie's Choice (1982)
+            oscarWinner: true,
             oscarPotential: 40,
             scandalRisk: 2,
             chemistry: 88
         },
 
-        tom_hanks: {
+        roscoe_ingersoll: {
             id: 'roscoe_ingersoll',
             name: 'Roscoe Ingersoll',
             gender: 'male',
@@ -1520,13 +1520,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'war', 'romance', 'thriller'],
             availableFrom: 1984,
             availableTo: 2010,
-            oscarWinner: true, // Philadelphia (1993), Forrest Gump (1994)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 1,
             chemistry: 90
         },
 
-        sigourney_weaver: {
+        greta_jessup: {
             id: 'greta_jessup',
             name: 'Greta Jessup',
             gender: 'female',
@@ -1540,7 +1540,7 @@ window.TalentRoster = (function() {
             chemistry: 80
         },
 
-        eddie_murphy: {
+        sylvan_kingsford: {
             id: 'sylvan_kingsford',
             name: 'Sylvan Kingsford',
             gender: 'male',
@@ -1554,7 +1554,7 @@ window.TalentRoster = (function() {
             chemistry: 82
         },
 
-        michael_douglas: {
+        thaddeus_lockridge: {
             id: 'thaddeus_lockridge',
             name: 'Thaddeus Lockridge',
             gender: 'male',
@@ -1563,7 +1563,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime', 'romance'],
             availableFrom: 1979,
             availableTo: 2010,
-            oscarWinner: true, // Wall Street (1987)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 15,
             chemistry: 83
@@ -1573,7 +1573,7 @@ window.TalentRoster = (function() {
         // 1990s STARS - Indie Revolution and Global Stardom
         // ========================================================================
 
-        denzel_washington: {
+        ulysses_marlowe: {
             id: 'ulysses_marlowe',
             name: 'Ulysses Marlowe',
             gender: 'male',
@@ -1582,13 +1582,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime', 'action', 'war'],
             availableFrom: 1989,
             availableTo: 2010,
-            oscarWinner: true, // Glory (1989), Training Day (2001)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 3,
             chemistry: 88
         },
 
-        julia_roberts: {
+        vivian_norwood: {
             id: 'vivian_norwood',
             name: 'Vivian Norwood',
             gender: 'female',
@@ -1597,13 +1597,13 @@ window.TalentRoster = (function() {
             genres: ['romance', 'comedy', 'drama', 'thriller'],
             availableFrom: 1988,
             availableTo: 2010,
-            oscarWinner: true, // Erin Brockovich (2000)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 14,
             chemistry: 92
         },
 
-        brad_pitt: {
+        virgil_ogilvie: {
             id: 'virgil_ogilvie',
             name: 'Virgil Ogilvie',
             gender: 'male',
@@ -1617,7 +1617,7 @@ window.TalentRoster = (function() {
             chemistry: 88
         },
 
-        samuel_l_jackson: {
+        wendell_prescott: {
             id: 'wendell_prescott',
             name: 'Wendell Prescott',
             gender: 'male',
@@ -1631,7 +1631,7 @@ window.TalentRoster = (function() {
             chemistry: 85
         },
 
-        jodie_foster: {
+        dorothea_quimby: {
             id: 'dorothea_quimby',
             name: 'Dorothea Quimby',
             gender: 'female',
@@ -1640,13 +1640,13 @@ window.TalentRoster = (function() {
             genres: ['thriller', 'drama', 'crime'],
             availableFrom: 1988,
             availableTo: 2010,
-            oscarWinner: true, // The Accused (1988), Silence of the Lambs (1991)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 5,
             chemistry: 80
         },
 
-        will_smith: {
+        alonzo_redmond: {
             id: 'alonzo_redmond',
             name: 'Alonzo Redmond',
             gender: 'male',
@@ -1664,7 +1664,7 @@ window.TalentRoster = (function() {
         // 2000s STARS - Global Franchise Era
         // ========================================================================
 
-        leonardo_dicaprio: {
+        bertram_sinclair: {
             id: 'bertram_sinclair',
             name: 'Bertram Sinclair',
             gender: 'male',
@@ -1678,7 +1678,7 @@ window.TalentRoster = (function() {
             chemistry: 85
         },
 
-        george_clooney: {
+        cyrus_thornbury: {
             id: 'cyrus_thornbury',
             name: 'Cyrus Thornbury',
             gender: 'male',
@@ -1687,13 +1687,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime', 'comedy'],
             availableFrom: 1996,
             availableTo: 2010,
-            oscarWinner: true, // Syriana (2005)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 8,
             chemistry: 90
         },
 
-        cate_blanchett: {
+        evelyn_underhill: {
             id: 'evelyn_underhill',
             name: 'Evelyn Underhill',
             gender: 'female',
@@ -1702,13 +1702,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'fantasy', 'thriller', 'romance'],
             availableFrom: 1998,
             availableTo: 2010,
-            oscarWinner: true, // The Aviator (2004)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 3,
             chemistry: 85
         },
 
-        angelina_jolie: {
+        constance_vandermeer: {
             id: 'constance_vandermeer',
             name: 'Constance Vandermeer',
             gender: 'female',
@@ -1717,13 +1717,13 @@ window.TalentRoster = (function() {
             genres: ['action', 'drama', 'thriller', 'adventure'],
             availableFrom: 1999,
             availableTo: 2010,
-            oscarWinner: true, // Girl, Interrupted (1999)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 20,
             chemistry: 85
         },
 
-        johnny_depp: {
+        dexter_whitfield: {
             id: 'dexter_whitfield',
             name: 'Dexter Whitfield',
             gender: 'male',
@@ -1744,7 +1744,7 @@ window.TalentRoster = (function() {
         // MASTER DIRECTORS (Talent: 90-99) - The Legends
         // ========================================================================
 
-        frank_capra: {
+        ezra_yardley: {
             id: 'ezra_yardley',
             name: 'Ezra Yardley',
             talent: 95,
@@ -1752,65 +1752,65 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // Made war documentaries 1942-1945
-            oscarWinner: true, // It Happened One Night (1934), Mr. Deeds (1936), You Can't Take It With You (1938)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 5
         },
 
-        john_ford: {
+        fletcher_ashford: {
             id: 'fletcher_ashford',
             name: 'Fletcher Ashford',
             talent: 97,
             weeklyRate: 5500,
             genres: ['western', 'drama', 'war'],
             availableFrom: 1933,
-            availableTo: 1966, // 7 Women (1966) was final film
-            draftRisk: true, // Made war documentaries 1941-1945
-            oscarWinner: true, // The Informer (1935), Grapes of Wrath (1940), How Green Was My Valley (1941)
+            availableTo: 1966,
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 8
         },
 
-        howard_hawks: {
+        gideon_blackwood: {
             id: 'gideon_blackwood',
             name: 'Gideon Blackwood',
             talent: 94,
             weeklyRate: 4800,
             genres: ['comedy', 'western', 'noir', 'adventure', 'crime'],
             availableFrom: 1933,
-            availableTo: 1970, // Rio Lobo (1970) was final film
+            availableTo: 1970,
             oscarPotential: 18,
             scandalRisk: 6
         },
 
-        alfred_hitchcock: {
+        horace_carmichael: {
             id: 'horace_carmichael',
             name: 'Horace Carmichael',
             talent: 99,
             weeklyRate: 6500,
             genres: ['thriller', 'noir', 'suspense', 'crime'],
-            availableFrom: 1940, // Came to Hollywood in 1939
-            availableTo: 1976, // Family Plot (1976) was final film
-            oscarPotential: 25, // Never won competitive Oscar!
+            availableFrom: 1940,
+            availableTo: 1976,
+            oscarPotential: 25,
             scandalRisk: 8,
             budgetRisk: false
         },
 
-        billy_wilder: {
+        ignatius_draper: {
             id: 'ignatius_draper',
             name: 'Ignatius Draper',
             talent: 96,
             weeklyRate: 5200,
             genres: ['noir', 'comedy', 'drama', 'satire'],
-            availableFrom: 1942, // Directorial debut
-            availableTo: 1978, // Fedora (1978) was last notable film
-            oscarWinner: true, // The Lost Weekend (1945)
+            availableFrom: 1942,
+            availableTo: 1978,
+            oscarWinner: true,
             oscarPotential: 36,
             scandalRisk: 10
         },
 
-        william_wyler: {
+        jules_everhart: {
             id: 'jules_everhart',
             name: 'Jules Everhart',
             talent: 94,
@@ -1818,13 +1818,13 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'war', 'western'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // Made war documentaries 1942-1945
-            oscarWinner: true, // Mrs. Miniver (1942), The Best Years of Our Lives (1946)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 6
         },
 
-        george_cukor: {
+        kingsley_fontelle: {
             id: 'kingsley_fontelle',
             name: 'Kingsley Fontelle',
             talent: 91,
@@ -1836,7 +1836,7 @@ window.TalentRoster = (function() {
             scandalRisk: 12
         },
 
-        victor_fleming: {
+        lemuel_granger: {
             id: 'lemuel_granger',
             name: 'Lemuel Granger',
             talent: 90,
@@ -1844,7 +1844,7 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'drama', 'romance', 'epic'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Gone with the Wind (1939)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 10
         },
@@ -1853,21 +1853,21 @@ window.TalentRoster = (function() {
         // A-LIST DIRECTORS (Talent: 80-89) - The Established Masters
         // ========================================================================
 
-        orson_welles: {
+        vincent_halloway: {
             id: 'vincent_halloway',
             name: 'Vincent Halloway',
-            talent: 98, // Genius but difficult
+            talent: 98,
             weeklyRate: 6000,
             genres: ['drama', 'noir', 'thriller'],
-            availableFrom: 1941, // Citizen Kane
+            availableFrom: 1941,
             availableTo: 1949,
-            oscarWinner: true, // Citizen Kane screenplay (1941)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 20,
-            budgetRisk: true, // Often over budget and over schedule
+            budgetRisk: true,
         },
 
-        preston_sturges: {
+        harold_ives: {
             id: 'harold_ives',
             name: 'Harold Ives',
             talent: 91,
@@ -1875,12 +1875,12 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'satire', 'screwball'],
             availableFrom: 1940,
             availableTo: 1949,
-            oscarWinner: true, // The Great McGinty screenplay (1940)
+            oscarWinner: true,
             oscarPotential: 24,
             scandalRisk: 14
         },
 
-        john_huston: {
+        raymond_jennings: {
             id: 'raymond_jennings',
             name: 'Raymond Jennings',
             talent: 92,
@@ -1888,13 +1888,13 @@ window.TalentRoster = (function() {
             genres: ['noir', 'drama', 'adventure', 'war'],
             availableFrom: 1941,
             availableTo: 1949,
-            draftRisk: true, // Made war documentaries 1942-1945
-            oscarWinner: true, // The Treasure of the Sierra Madre (1948)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 18
         },
 
-        michael_curtiz: {
+        walter_kessler: {
             id: 'walter_kessler',
             name: 'Walter Kessler',
             talent: 88,
@@ -1902,24 +1902,24 @@ window.TalentRoster = (function() {
             genres: ['drama', 'adventure', 'war', 'musical', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Casablanca (1943)
+            oscarWinner: true,
             oscarPotential: 26,
             scandalRisk: 8
         },
 
-        ernst_lubitsch: {
+        eugene_lindqvist: {
             id: 'eugene_lindqvist',
             name: 'Eugene Lindqvist',
             talent: 93,
             weeklyRate: 4800,
             genres: ['comedy', 'romance', 'musical'],
             availableFrom: 1933,
-            availableTo: 1947, // Died 1947
+            availableTo: 1947,
             oscarPotential: 22,
             scandalRisk: 6
         },
 
-        king_vidor: {
+        chester_merriweather: {
             id: 'chester_merriweather',
             name: 'Chester Merriweather',
             talent: 90,
@@ -1931,7 +1931,7 @@ window.TalentRoster = (function() {
             scandalRisk: 10
         },
 
-        leo_mccarey: {
+        howard_northgate: {
             id: 'howard_northgate',
             name: 'Howard Northgate',
             talent: 89,
@@ -1939,12 +1939,12 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // The Awful Truth (1937), Going My Way (1944)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 8
         },
 
-        raoul_walsh: {
+        franklin_oakhurst: {
             id: 'franklin_oakhurst',
             name: 'Franklin Oakhurst',
             talent: 86,
@@ -1956,7 +1956,7 @@ window.TalentRoster = (function() {
             scandalRisk: 12
         },
 
-        rouben_mamoulian: {
+        leonard_pemberton: {
             id: 'leonard_pemberton',
             name: 'Leonard Pemberton',
             talent: 87,
@@ -1968,7 +1968,7 @@ window.TalentRoster = (function() {
             scandalRisk: 7
         },
 
-        clarence_brown: {
+        martin_quill: {
             id: 'martin_quill',
             name: 'Martin Quill',
             talent: 84,
@@ -1980,7 +1980,7 @@ window.TalentRoster = (function() {
             scandalRisk: 5
         },
 
-        george_stevens: {
+        russell_rutledge: {
             id: 'russell_rutledge',
             name: 'Birchall Rutledge',
             talent: 88,
@@ -1988,12 +1988,12 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance', 'western'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // War photographer 1943-1945
+            draftRisk: true,
             oscarPotential: 26,
             scandalRisk: 6
         },
 
-        mervyn_leroy: {
+        theodore_sterling: {
             id: 'theodore_sterling',
             name: 'Theodore Sterling',
             talent: 83,
@@ -2009,7 +2009,7 @@ window.TalentRoster = (function() {
         // B-LIST DIRECTORS (Talent: 70-79) - The Skilled Craftsmen
         // ========================================================================
 
-        jacques_tourneur: {
+        bernard_trelawney: {
             id: 'bernard_trelawney',
             name: 'Bernard Trelawney',
             talent: 82,
@@ -2021,7 +2021,7 @@ window.TalentRoster = (function() {
             scandalRisk: 5
         },
 
-        edward_dmytryk: {
+        stanley_upshaw: {
             id: 'stanley_upshaw',
             name: 'Stanley Upshaw',
             talent: 78,
@@ -2029,12 +2029,12 @@ window.TalentRoster = (function() {
             genres: ['noir', 'drama', 'thriller', 'war'],
             availableFrom: 1939,
             availableTo: 1949,
-            huacRisk: true, // One of the Hollywood Ten - blacklisted!
+            huacRisk: true,
             oscarPotential: 14,
             scandalRisk: 16
         },
 
-        robert_siodmak: {
+        roland_valentine: {
             id: 'roland_valentine',
             name: 'Roland Valentine',
             talent: 84,
@@ -2046,7 +2046,7 @@ window.TalentRoster = (function() {
             scandalRisk: 8
         },
 
-        edgar_g_ulmer: {
+        everett_westbrook: {
             id: 'everett_westbrook',
             name: 'Everett Westbrook',
             talent: 79,
@@ -2058,7 +2058,7 @@ window.TalentRoster = (function() {
             scandalRisk: 12
         },
 
-        anthony_mann: {
+        milton_youngblood: {
             id: 'milton_youngblood',
             name: 'Milton Youngblood',
             talent: 80,
@@ -2070,7 +2070,7 @@ window.TalentRoster = (function() {
             scandalRisk: 6
         },
 
-        jules_dassin: {
+        lawrence_abernathy: {
             id: 'lawrence_abernathy',
             name: 'Lawrence Abernathy',
             talent: 81,
@@ -2078,12 +2078,12 @@ window.TalentRoster = (function() {
             genres: ['noir', 'crime', 'drama', 'thriller'],
             availableFrom: 1942,
             availableTo: 1949,
-            huacRisk: true, // Would be blacklisted in 1950
+            huacRisk: true,
             oscarPotential: 16,
             scandalRisk: 14
         },
 
-        joseph_h_lewis: {
+        hugh_bellweather: {
             id: 'hugh_bellweather',
             name: 'Hugh Bellweather',
             talent: 77,
@@ -2095,7 +2095,7 @@ window.TalentRoster = (function() {
             scandalRisk: 7
         },
 
-        andre_de_toth: {
+        cornelius_crowninshield: {
             id: 'cornelius_crowninshield',
             name: 'Cornelius Crowninshield',
             talent: 76,
@@ -2107,7 +2107,7 @@ window.TalentRoster = (function() {
             scandalRisk: 10
         },
 
-        robert_wise: {
+        preston_dunmore: {
             id: 'preston_dunmore',
             name: 'Preston Dunmore',
             talent: 79,
@@ -2119,7 +2119,7 @@ window.TalentRoster = (function() {
             scandalRisk: 5
         },
 
-        henry_hathaway: {
+        emmett_eastgate: {
             id: 'emmett_eastgate',
             name: 'Emmett Eastgate',
             talent: 78,
@@ -2135,7 +2135,7 @@ window.TalentRoster = (function() {
         // CONTRACT DIRECTORS (Talent: 55-69) - The Reliable Workhorses
         // ========================================================================
 
-        william_castle: {
+        gilbert_farnsworth: {
             id: 'gilbert_farnsworth',
             name: 'Gilbert Farnsworth',
             talent: 68,
@@ -2147,19 +2147,19 @@ window.TalentRoster = (function() {
             scandalRisk: 8
         },
 
-        roy_william_neill: {
+        clifford_hollingsworth: {
             id: 'clifford_hollingsworth',
             name: 'Clifford Hollingsworth',
             talent: 72,
             weeklyRate: 1900,
             genres: ['mystery', 'horror', 'thriller', 'crime'],
             availableFrom: 1933,
-            availableTo: 1946, // Died 1946
+            availableTo: 1946,
             oscarPotential: 6,
             scandalRisk: 5
         },
 
-        lew_landers: {
+        vernon_ironwood: {
             id: 'vernon_ironwood',
             name: 'Vernon Ironwood',
             gender: 'male',
@@ -2172,7 +2172,7 @@ window.TalentRoster = (function() {
             scandalRisk: 6
         },
 
-        lambert_hillyer: {
+        wallace_jasperson: {
             id: 'wallace_jasperson',
             name: 'Wallace Jasperson',
             talent: 67,
@@ -2184,7 +2184,7 @@ window.TalentRoster = (function() {
             scandalRisk: 4
         },
 
-        william_beaudine: {
+        edmund_kirkwood: {
             id: 'edmund_kirkwood',
             name: 'Edmund Kirkwood',
             talent: 64,
@@ -2196,7 +2196,7 @@ window.TalentRoster = (function() {
             scandalRisk: 5
         },
 
-        sam_newfield: {
+        reuben_loxley: {
             id: 'reuben_loxley',
             name: 'Reuben Loxley',
             talent: 62,
@@ -2212,7 +2212,7 @@ window.TalentRoster = (function() {
         // 1950s DIRECTORS - International Masters and Epic Storytellers
         // ========================================================================
 
-        akira_kurosawa: {
+        silas_montrose: {
             id: 'silas_montrose',
             name: 'Silas Montrose',
             talent: 98,
@@ -2224,7 +2224,7 @@ window.TalentRoster = (function() {
             scandalRisk: 3
         },
 
-        david_lean: {
+        amos_nightingale: {
             id: 'amos_nightingale',
             name: 'Amos Nightingale',
             talent: 96,
@@ -2232,12 +2232,12 @@ window.TalentRoster = (function() {
             genres: ['drama', 'war', 'adventure', 'romance'],
             availableFrom: 1946,
             availableTo: 1984,
-            oscarWinner: true, // Bridge on the River Kwai (1957), Lawrence of Arabia (1962)
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 5
         },
 
-        elia_kazan: {
+        clyde_ormsby: {
             id: 'clyde_ormsby',
             name: 'Clyde Ormsby',
             talent: 94,
@@ -2245,7 +2245,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance'],
             availableFrom: 1947,
             availableTo: 1969,
-            oscarWinner: true, // Gentleman's Agreement (1947), On the Waterfront (1954)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 20
         },
@@ -2254,7 +2254,7 @@ window.TalentRoster = (function() {
         // 1960s DIRECTORS - Auteurs and Genre Revolutionaries
         // ========================================================================
 
-        stanley_kubrick: {
+        rudolph_pinkerton: {
             id: 'rudolph_pinkerton',
             name: 'Rudolph Pinkerton',
             talent: 99,
@@ -2262,11 +2262,11 @@ window.TalentRoster = (function() {
             genres: ['sci_fi', 'war', 'horror', 'drama', 'thriller', 'crime'],
             availableFrom: 1956,
             availableTo: 1999,
-            oscarPotential: 28, // Criminally under-awarded
+            oscarPotential: 28,
             scandalRisk: 8
         },
 
-        roman_polanski: {
+        conrad_quarles: {
             id: 'conrad_quarles',
             name: 'Conrad Quarles',
             talent: 93,
@@ -2274,12 +2274,12 @@ window.TalentRoster = (function() {
             genres: ['thriller', 'horror', 'noir', 'drama', 'crime'],
             availableFrom: 1962,
             availableTo: 2002,
-            oscarWinner: true, // The Pianist (2002)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 35
         },
 
-        sergio_leone: {
+        emil_silverton: {
             id: 'emil_silverton',
             name: 'Emil Silverton',
             talent: 94,
@@ -2295,7 +2295,7 @@ window.TalentRoster = (function() {
         // 1970s DIRECTORS - New Hollywood Mavericks
         // ========================================================================
 
-        francis_ford_coppola: {
+        casper_tanwood: {
             id: 'casper_tanwood',
             name: 'Casper Tanwood',
             talent: 97,
@@ -2303,12 +2303,12 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'war', 'thriller'],
             availableFrom: 1969,
             availableTo: 1997,
-            oscarWinner: true, // The Godfather (1972), The Godfather Part II (1974), Apocalypse Now (1979)
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 15
         },
 
-        martin_scorsese: {
+        ferdinand_umberside: {
             id: 'ferdinand_umberside',
             name: 'Ferdinand Umberside',
             talent: 98,
@@ -2316,12 +2316,12 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'thriller', 'comedy'],
             availableFrom: 1973,
             availableTo: 2010,
-            oscarWinner: true, // The Departed (2006)
+            oscarWinner: true,
             oscarPotential: 36,
             scandalRisk: 6
         },
 
-        ridley_scott: {
+        percival_vance: {
             id: 'percival_vance',
             name: 'Percival Vance',
             talent: 90,
@@ -2333,7 +2333,7 @@ window.TalentRoster = (function() {
             scandalRisk: 4
         },
 
-        george_lucas: {
+        barnaby_wexford: {
             id: 'barnaby_wexford',
             name: 'Barnaby Wexford',
             talent: 88,
@@ -2345,7 +2345,7 @@ window.TalentRoster = (function() {
             scandalRisk: 3
         },
 
-        woody_allen: {
+        ellis_yorke: {
             id: 'ellis_yorke',
             name: 'Ellis Yorke',
             talent: 92,
@@ -2353,7 +2353,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1969,
             availableTo: 2010,
-            oscarWinner: true, // Annie Hall (1977), Hannah and Her Sisters (1986)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 25
         },
@@ -2362,7 +2362,7 @@ window.TalentRoster = (function() {
         // 1980s DIRECTORS - Blockbuster Masters
         // ========================================================================
 
-        steven_spielberg: {
+        foster_zeller: {
             id: 'foster_zeller',
             name: 'Foster Zeller',
             talent: 98,
@@ -2370,12 +2370,12 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'sci_fi', 'war', 'drama', 'thriller', 'action'],
             availableFrom: 1975,
             availableTo: 2010,
-            oscarWinner: true, // Schindler's List (1993), Saving Private Ryan (1998)
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 2
         },
 
-        james_cameron: {
+        grover_applewhite: {
             id: 'grover_applewhite',
             name: 'Grover Applewhite',
             talent: 92,
@@ -2383,12 +2383,12 @@ window.TalentRoster = (function() {
             genres: ['sci_fi', 'action', 'thriller', 'adventure'],
             availableFrom: 1984,
             availableTo: 2010,
-            oscarWinner: true, // Titanic (1997)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 10
         },
 
-        tim_burton: {
+        hollis_birchall: {
             id: 'hollis_birchall',
             name: 'Hollis Birchall',
             talent: 87,
@@ -2404,7 +2404,7 @@ window.TalentRoster = (function() {
         // 1990s DIRECTORS - Independent Voices
         // ========================================================================
 
-        quentin_tarantino: {
+        ives_dellamore: {
             id: 'ives_dellamore',
             name: 'Ives Dellamore',
             talent: 94,
@@ -2412,12 +2412,12 @@ window.TalentRoster = (function() {
             genres: ['crime', 'thriller', 'western', 'drama', 'action'],
             availableFrom: 1992,
             availableTo: 2010,
-            oscarWinner: true, // Screenplay Oscars
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 15
         },
 
-        david_fincher: {
+        jasper_eversleigh: {
             id: 'jasper_eversleigh',
             name: 'Jasper Eversleigh',
             talent: 93,
@@ -2437,7 +2437,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'comedy', 'thriller', 'drama', 'western', 'noir'],
             availableFrom: 1984,
             availableTo: 2010,
-            oscarWinner: true, // Fargo (1996), No Country for Old Men (2007)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 3
         },
@@ -2446,7 +2446,7 @@ window.TalentRoster = (function() {
         // 2000s DIRECTORS - Franchise and Prestige Innovators
         // ========================================================================
 
-        christopher_nolan: {
+        kermit_fairmont: {
             id: 'kermit_fairmont',
             name: 'Kermit Fairmont',
             talent: 94,
@@ -2458,7 +2458,7 @@ window.TalentRoster = (function() {
             scandalRisk: 2
         },
 
-        peter_jackson: {
+        lyle_goldenberg: {
             id: 'lyle_goldenberg',
             name: 'Lyle Goldenberg',
             talent: 92,
@@ -2466,12 +2466,12 @@ window.TalentRoster = (function() {
             genres: ['fantasy', 'adventure', 'drama', 'horror'],
             availableFrom: 1994,
             availableTo: 2010,
-            oscarWinner: true, // The Lord of the Rings: The Return of the King (2003)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 3
         },
 
-        kathryn_bigelow: {
+        marjorie_harrington: {
             id: 'marjorie_harrington',
             name: 'Marjorie Harrington',
             talent: 89,
@@ -2479,12 +2479,12 @@ window.TalentRoster = (function() {
             genres: ['action', 'war', 'thriller', 'drama'],
             availableFrom: 1987,
             availableTo: 2010,
-            oscarWinner: true, // The Hurt Locker (2009)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 3
         },
 
-        ang_lee: {
+        mordecai_islington: {
             id: 'mordecai_islington',
             name: 'Mordecai Islington',
             talent: 92,
@@ -2492,17 +2492,11 @@ window.TalentRoster = (function() {
             genres: ['drama', 'action', 'romance', 'western'],
             availableFrom: 1993,
             availableTo: 2010,
-            oscarWinner: true, // Brokeback Mountain (2005)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 2
         }
     };
-
-    // The database keys predate fictionalization. Roster cards and saves use
-    // the fictional ID. Never rely on a property inherited
-    // from Object.prototype as a valid performer.
-    const actorsById = new Map(Object.values(ACTORS).map(t => [t.id, t]));
-    const directorsById = new Map(Object.values(DIRECTORS).map(t => [t.id, t]));
 
     function onBooks(talent, year, gameState) {
         let debut = talent.availableFrom;
@@ -2518,19 +2512,20 @@ window.TalentRoster = (function() {
      * Get available actors for a given year
      */
     function getAvailableActors(year, gameState = {}) {
-        return Array.from(actorsById.values()).filter(t => onBooks(t, year, gameState));
+        return Object.values(ACTORS).filter(t => onBooks(t, year, gameState));
     }
 
     function getAvailableDirectors(year, gameState = {}) {
-        return Array.from(directorsById.values()).filter(t => onBooks(t, year, gameState));
+        return Object.values(DIRECTORS).filter(t => onBooks(t, year, gameState));
     }
 
+    // An id can come from a save, so nothing inherited from Object.prototype counts.
     function getActorById(id) {
-        return actorsById.get(id) || (Object.hasOwn(ACTORS, id) ? ACTORS[id] : null);
+        return Object.hasOwn(ACTORS, id) ? ACTORS[id] : null;
     }
 
     function getDirectorById(id) {
-        return directorsById.get(id) || (Object.hasOwn(DIRECTORS, id) ? DIRECTORS[id] : null);
+        return Object.hasOwn(DIRECTORS, id) ? DIRECTORS[id] : null;
     }
 
     // Public API

@@ -47,6 +47,14 @@
   browser's box is refused inside an embedded page, and the save was then
   dropped without a word. A browser that won't store anything is reported on
   the title page.
+- "King Kong's Wrath" is now "The Great Ape", and the logline of "The Mark of
+  the Fox" no longer says Zorro. The roster is filed under the invented names.
+  Until now each entry still carried the name of the star behind it, and notes
+  on that star's real career. Those are in docs/FICTIONALIZATION-MAP.md now.
+- Eleven news items corrected against sources, among them the age of the Code,
+  Sergeant York's company at his premiere, the number of set decorators and
+  the length of "The Lost Weekend". docs/NEWS-SOURCES.md sets every dated line
+  beside its source and marks the sixteen details that have none.
 
 ### Removed
 - Six scripts the page never loaded, about 6,700 lines of unused style and

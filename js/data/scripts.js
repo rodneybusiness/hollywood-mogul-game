@@ -271,7 +271,7 @@ window.ScriptLibrary = (function() {
 
             // ADVENTURE - PRE-CODE
             {
-                title: "King Kong's Wrath",
+                title: "The Great Ape",
                 genre: "adventure",
                 year: 1933,
                 budget: 160000,
@@ -931,7 +931,7 @@ window.ScriptLibrary = (function() {
                 year: 1940,
                 budget: 145000,
                 quality: 84,
-                description: "A foppish nobleman secretly fights tyranny as the masked swordsman Zorro.",
+                description: "A foppish nobleman secretly fights tyranny as a masked swordsman called the Fox.",
                 censorRisk: 18,
                 shootingDays: 28,
                 themes: ["heroism", "dual_identity", "justice"],
