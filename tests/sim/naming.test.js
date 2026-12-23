@@ -3,6 +3,7 @@
  *
  * The naming rule in docs/FICTIONALIZATION-MAP.md, held against the shipped data:
  * real people and real pictures stay in the news, never on the payroll or the slate.
+ * What the news says about them is in docs/NEWS-SOURCES.md, word for word.
  */
 const { readFileSync, existsSync } = require('fs');
 const { join } = require('path');
@@ -57,4 +58,12 @@ test('every painted one-sheet is where its ink says it is, and small enough for 
     expect(inked.filter(x => !existsSync(join(root, 'assets/images/posters', x + '.webp')))).toEqual([]);
     const boards = text('assets/art/boards.js').match(/^"[^"]+"(?=:")/gm).map(x => JSON.parse(x));
     expect(boards.sort()).toEqual(inked.sort());
+});
+
+test('every dated line in the news is in the source list as it is printed', () => {
+    const listed = text('docs/NEWS-SOURCES.md');
+    const printed = w.HistoricalEvents.HISTORICAL_EVENTS.flatMap(e => [`\`${e.id}\``, e.title, e.text, e.then?.text])
+        .concat(Object.values(w.PinnacleNews.LAST).flatMap(([, , , title, line]) => [title, line])).filter(Boolean);
+    expect(printed.length).toBeGreaterThan(380);
+    expect(printed.filter(line => !listed.includes(line))).toEqual([]);
 });

@@ -51,9 +51,10 @@
   the Fox" no longer says Zorro. The roster is filed under the invented names.
   Until now each entry still carried the name of the star behind it, and notes
   on that star's real career. Those are in docs/FICTIONALIZATION-MAP.md now.
-- Four news items checked against sources and corrected: the age of the Code,
+- Eleven news items corrected against sources, among them the age of the Code,
   Sergeant York's company at his premiere, the number of set decorators and
-  the length of "The Lost Weekend".
+  the length of "The Lost Weekend". docs/NEWS-SOURCES.md sets every dated line
+  beside its source and marks the sixteen details that have none.
 
 ### Removed
 - Six scripts the page never loaded, about 6,700 lines of unused style and

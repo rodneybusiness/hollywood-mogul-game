@@ -23,10 +23,11 @@ human/elapsed-time gates that block the actual launch.
       tests/save-load.test.js (54 tests) + 12-year campaign round-trip.
 - [x] Fully offline — fonts self-hosted; zero external requests
       (tests/sim/presentation.test.js pins it).
-- [ ] Legal pass on the fictionalized roster — packet ready
-      (docs/FICTIONALIZATION-MAP.md); **counsel review outstanding**
-      (budgeted $500–1,500). tests/sim/naming.test.js keeps the real names
-      off the roster and the slate.
+- [ ] Legal pass on the fictionalized roster and the dated news — packet
+      ready (docs/FICTIONALIZATION-MAP.md, docs/NEWS-SOURCES.md); **counsel
+      review outstanding** (budgeted $500–1,500). tests/sim/naming.test.js
+      keeps the real names off the roster and the slate, and every news line
+      in the source list.
 - [~] Browser matrix — Chromium throughout. Firefox 162 and WebKitGTK
       2.52.6 ran the trailer, newsreel, premiere, Academy evening, event
       slips and sound with no page errors (December 2026). **Safari on a Mac
