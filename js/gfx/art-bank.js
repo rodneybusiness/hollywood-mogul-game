@@ -14,7 +14,13 @@ window.ArtBank = (() => {
     function need(pack) {
         if (arrived.has(pack)) return Promise.resolve(true);
         if (!asked.has(pack)) asked.set(pack, new Promise(done => {
-            const tag = document.createElement('script');
+            const tag = document.createElement('script'), aboard = document.getElementById('pack/' + pack);
+            if (aboard) {
+                tag.textContent = aboard.textContent;
+                aboard.remove();
+                document.head.appendChild(tag).remove();
+                return done(arrived.has(pack));
+            }
             tag.src = 'assets/' + (pack.includes('/') ? pack : 'art/' + pack) + '.js';
             tag.onload = () => done(arrived.has(pack));
             tag.onerror = () => { asked.delete(pack); tag.remove(); done(false); };
@@ -38,7 +44,7 @@ window.ArtBank = (() => {
         return images.get(key);
     }
 
-    /** One-file copies of the game carry their pictures inside. */
+    /** The one-file copy of the game carries its pictures inside, and its packs as scripts nobody has run yet. */
     function file(table) { Object.assign(filed, table); }
     const path = name => filed[name] || 'assets/images/' + name;
 
