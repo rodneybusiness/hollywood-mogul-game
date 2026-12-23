@@ -142,11 +142,6 @@ window.Integration = (function() {
             }
         });
 
-        // Update era display when time changes
-        window.EventBus.on('state:changed', function(gameState) {
-            updateEraDisplay(gameState);
-        });
-
         window.EventBus.on('era:changed', postNewPrices);
 
         // The desk presents ready films and the monthly newspaper on demand.
@@ -168,24 +163,6 @@ window.Integration = (function() {
             detail: 'Ticket prices ' + rise('inflationMult') + ' · Overhead ' + rise('monthlyBurnMult') + ' · Prints and advertising ' + rise('marketingMult'),
             priority: 'high'
         });
-    }
-
-    // ================================================================
-    // ERA DISPLAY (uses TimeSystem as single source of truth)
-    // ================================================================
-
-    function updateEraDisplay(gameState) {
-        var eraElement = document.getElementById('current-era');
-        if (!eraElement) return;
-
-        if (window.TimeSystem && window.TimeSystem.getCurrentPeriod) {
-            var year = gameState.currentDate ? gameState.currentDate.getFullYear() : gameState.gameYear;
-            var era = window.TimeSystem.getCurrentPeriod(year);
-            if (era) {
-                eraElement.textContent = era.name;
-                eraElement.className = 'era-indicator era-' + era.key.toLowerCase();
-            }
-        }
     }
 
     // ================================================================

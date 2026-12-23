@@ -228,7 +228,10 @@ window.LotStage = (() => {
         hovered = null;
         if (!lot || atGate) return;
         clearTimeout(returning);
-        if (moved) {
+        const boards = by('lot-window').classList,
+            away = boards.contains('visiting');
+        boards.remove('visiting');
+        if (moved || away) {
             lot.hold(key === 'achievements' ? 21.2 : null);
             lot.shoot(VIEW[key], 1.5);
         }
@@ -239,8 +242,11 @@ window.LotStage = (() => {
     function visit(id, stay = 3400) {
         if (!lot || atGate || lot.still) return;
         lot.focus(id, 1.7);
+        const boards = by('lot-window').classList;
+        boards.add('visiting');
         clearTimeout(returning);
         returning = setTimeout(() => {
+            boards.remove('visiting');
             if (lot && !atGate) lot.shoot(VIEW[section], 1.9);
         }, stay);
     }

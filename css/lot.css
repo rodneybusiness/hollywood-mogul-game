@@ -58,7 +58,7 @@ body.mogul[data-section=studio]{--window:clamp(360px,66vh,700px)}
 #lot-tag b{display:block;font:700 17px/1.2 var(--deskfont);color:#ffe0a2}
 .mogul .lot-sign{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;padding:5px 10px 6px;margin-top:-6px;background:#08211fe0;border-top:2px solid #e7c184;color:#f6ead0;font:400 12px/1.25 Lato,Arial,sans-serif;box-shadow:0 3px 12px #0006}
 .lot-sign b{display:block;font-weight:700;font-size:13px;color:#fff6de}
-.mogul .lot-sign.away{visibility:hidden}
+.mogul .lot-sign.away,.visiting .lot-sign.open,.visiting .lot-sign.shut{visibility:hidden}
 .mogul .lot-sign.open{background:#ffd58a;color:#4a2b12;border-color:#fff1cd}
 .lot-sign.open b{color:#132821}
 .mogul .lot-sign.shut{opacity:.9;border-color:#8b9a86}

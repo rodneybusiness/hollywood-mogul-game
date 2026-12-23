@@ -145,3 +145,15 @@ describe('the last screen', () => {
         expect(d.getElementById('game-over-screen').classList.contains('hidden')).toBe(true);
     });
 });
+
+test('the name of the era changes on the day the business did', () => {
+    const { window } = createGame({ seed: 5 });
+    const era = date => window.TimeSystem.getPeriodOn(new window.Date(date + 'T12:00:00')).key;
+    expect(era('1934-06-30')).toBe('PRE_CODE');
+    expect(era('1934-07-01')).toBe('GOLDEN_AGE');
+    expect(era('1941-12-06')).toBe('GOLDEN_AGE');
+    expect(era('1941-12-07')).toBe('WAR_YEARS');
+    expect(era('1945-08-13')).toBe('WAR_YEARS');
+    expect(era('1945-08-14')).toBe('POST_WAR');
+    expect(era('1949-12-31')).toBe('POST_WAR');
+});

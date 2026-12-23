@@ -62,6 +62,13 @@ window.TimeSystem = (function() {
         return null;
     }
     
+    /** The business did not wait for January. The Code, the war and the peace each changed the name of the era on the day. */
+    const TURNS = [[1934, 6, 1, 'GOLDEN_AGE'], [1941, 11, 7, 'WAR_YEARS'], [1945, 7, 14, 'POST_WAR']];
+    function getPeriodOn(date) {
+        const turn = TURNS.find(([year, month, day]) => year === date.getFullYear() && date >= new Date(year, month, day));
+        return turn ? { key: turn[3], ...HISTORICAL_PERIODS[turn[3]] } : getCurrentPeriod(date.getFullYear());
+    }
+
     /**
      * Get current season
      */
@@ -404,6 +411,7 @@ window.TimeSystem = (function() {
 
         // Period functions
         getCurrentPeriod,
+        getPeriodOn,
         getCurrentSeason,
         getCurrentHoliday,
         getTimePeriodDescription,

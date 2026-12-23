@@ -101,7 +101,7 @@ window.DashboardUI = (() => {
         const tag = document.querySelector('#game-header .studio-tagline');
         tag.textContent='Hollywood  ·  Est. '+new Date(s.scenario?.startDate || s.currentDate).getFullYear();
         text('current-date',day(s.currentDate));
-        text('current-era',TimeSystem.getCurrentPeriod(s.gameYear)?.name || 'Studio history');
+        text('current-era',TimeSystem.getPeriodOn(new Date(s.currentDate)).name);
         text('current-cash',money(s.cash));
         text('monthly-burn',money(s.monthlyBurn)+'/mo');
         text('cash-runway',weeks(Math.max(0,HollywoodMogul.calculateRunwayWeeks())));
