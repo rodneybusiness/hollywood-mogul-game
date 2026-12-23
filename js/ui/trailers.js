@@ -202,7 +202,7 @@ window.Trailers = (() => {
         };
         return { plate: lay(face, c ? [c.ground, '#0c0808'] : ['#4d4a45', '#0c0b0a'], !!c), depth: deep && lay(deep, ['#303030', '#303030']) };
     }
-    function previewCard(text, liked) {
+    function previewCard(text, { town, mark }) {
         const [c, g] = board(820, 400);
         g.fillStyle = '#efe6cd';
         g.shadowColor = 'rgba(0,0,0,.75)';
@@ -214,7 +214,7 @@ window.Trailers = (() => {
         g.font = '27px "League Gothic"';
         g.fillText('PREVIEW  CARD', 66, 70);
         g.textAlign = 'right';
-        g.fillText('POMONA', 754, 70);
+        g.fillText(town.toUpperCase(), 754, 70);
         g.fillRect(66, 82, 688, 2);
         g.textAlign = 'left';
         g.fillStyle = '#1c1a17';
@@ -230,7 +230,7 @@ window.Trailers = (() => {
             g.lineWidth = 2;
             g.strokeRect(x, 322, 19, 19);
             g.fillText(word, x + 29, 341);
-            if (i === liked) {
+            if (i === mark) {
                 g.strokeStyle = '#1c1a17';
                 g.lineWidth = 4;
                 g.beginPath(); g.moveTo(x - 3, 328); g.lineTo(x + 8, 341); g.lineTo(x + 29, 309); g.stroke();
@@ -291,8 +291,7 @@ window.Trailers = (() => {
                 if (b.note) over(b, note, { at: b.at + .95, enter: 'write', in: .8, spot: [x, .27], size: .54 });
             } else if (b.kind === 'card') {
                 shoot(b, { ...still(b), dim: .5 });
-                const q = film.finalQuality || 0;
-                over(b, previewCard(b.text, q >= 82 ? 0 : q >= 62 ? 1 : 2), { at: b.at + .25, enter: 'slam', in: .28, size: .8, turn: -.05, spot: [.5, .5] });
+                over(b, previewCard(b.text, window.Screening.card(film)), { at: b.at + .25, enter: 'slam', in: .28, size: .8, turn: -.05, spot: [.5, .5] });
             } else if (b.kind === 'flash') {
                 shoot(b, { ...still(b), move: { ...window.FOOTAGE.MOVES.crash, zoom: [1.12, 1.34] } });
                 const [art, g] = board(W, 260);

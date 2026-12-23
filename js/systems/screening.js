@@ -688,19 +688,23 @@ window.Screening = (function () {
 
     const TOWNS = ['Pasadena', 'Glendale', 'Pomona', 'Riverside', 'Long Beach', 'Santa Ana', 'San Bernardino', 'Whittier'];
     const MARKS = ['Excellent', 'Good', 'Fair', 'Poor'];
+    /** Where a picture was previewed, and how the house marked its cards: mostly the laugh, partly the craft. */
+    function card(film) {
+        const cut = film.screening || {}, liked = (cut.audience || 0) + (cut.quality || 0) / 2;
+        return { town: TOWNS[window.GameRNG.hashStr(film.id + film.title) % TOWNS.length], mark: liked >= 9 ? 0 : liked >= 1 ? 1 : 2 };
+    }
 
     function showResult(film, slip) {
         const next = pending()[0];
         const credit = slip.cost ? dollars(window.HollywoodMogul.getGameState().cash) + ' left after the retake.' :
             slip.trusted ? 'You backed ' + esc(slip.artist) + ' again. The trust bonus is included.' :
             slip.artistId ? 'Back ' + esc(slip.artist) + ' again on a later picture for a trust bonus.' : '';
-        // How the house marked its cards: mostly the laugh, partly the craft.
-        const liked = slip.audience + slip.quality / 2, mark = liked >= 9 ? 0 : liked >= 1 ? 1 : 2;
+        const { town, mark } = card(film);
         const html = `
             <section class="cut-room cut-result" aria-label="Preview card">
                 <div class="cut-set" aria-hidden="true"><img src="${esc(window.ArtBank.path('press/preview.webp'))}" alt=""></div>
                 <div class="cut-card">
-                    <div class="cut-label"><span>Preview card</span><span>${TOWNS[window.GameRNG.hashStr(film.id + film.title) % TOWNS.length]}</span></div>
+                    <div class="cut-label"><span>Preview card</span><span>${town}</span></div>
                     <h2>${esc(film.title)}</h2>
                     <blockquote>“${esc(slip.response)}”</blockquote>
                     <p class="cut-marks">${MARKS.map((word, i) => `<span${i === mark ? ' class="on"' : ''}>${word}</span>`).join('')}</p>
@@ -792,5 +796,5 @@ window.Screening = (function () {
         return true;
     }
 
-    return { needsCut, pending, preview, choose, open };
+    return { needsCut, pending, preview, choose, open, card };
 })();

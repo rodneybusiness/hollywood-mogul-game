@@ -111,6 +111,7 @@ window.LotStage = (() => {
             return { left: left - 8, right: right + 8, top: top - 4, bottom };
         });
     }
+    const adrift = new WeakSet();
     /** A sign moves up until it's clear of the headline and of any stage in front. */
     function spread() {
         const words = section === 'dashboard' ? headline() : [],
@@ -132,12 +133,17 @@ window.LotStage = (() => {
                     sign.top - up < below.bottom
                 )
                     up = sign.bottom - below.top + 4;
-            if (!up) return;
             sign.top -= up;
             sign.bottom -= up;
-            sign.node.style.transform += ` translateY(${-Math.round(up)}px)`;
-            // In a window this short there is no room left above the headline.
-            if (sign.top < ceiling) sign.node.classList.add('away');
+            if (up) sign.node.style.transform += ` translateY(${-Math.round(up)}px)`;
+            // Pushed this far off its roof, or out of a short window, it points at nothing. The board has the
+            // picture too. One that has gone waits for real room, so a swaying camera can't make it blink.
+            const lost = section === 'dashboard' && up > (adrift.has(sign.node) ? 60 : 84);
+            adrift[lost ? 'add' : 'delete'](sign.node);
+            if (lost || sign.top < ceiling) {
+                sign.node.classList.add('away');
+                sign.left = sign.right = -1e4;
+            }
         });
     }
     function onFrame() {

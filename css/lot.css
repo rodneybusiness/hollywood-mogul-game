@@ -40,7 +40,7 @@ body.mogul[data-section=studio]{--window:clamp(360px,66vh,700px)}
 .mogul #game-main{position:relative;z-index:2;width:min(1340px,100%);margin:0 auto}
 .mogul .o-hero{position:absolute;left:0;color:var(--warm);bottom:100%;margin:0;min-height:0;width:min(38%,450px);padding:0 0 clamp(24px,4.4vh,46px) 34px;pointer-events:none}
 .mogul .o-hero .o-btn,.mogul .o-hero .o-link{pointer-events:auto}
-.mogul .o-hero h2{color:#fff2cf;letter-spacing:-.034em;font:900 clamp(38px,4.1vw,62px)/1.02 var(--deskfont);text-shadow:0 2px 18px #031614b3;margin:6px 0 12px}
+.mogul .o-hero h2{color:#fff2cf;letter-spacing:-.034em;font:900 clamp(38px,4.1vw,62px)/1.02 var(--deskfont);text-shadow:0 2px 18px #031614b3;text-wrap:balance;margin:6px 0 12px}
 .mogul .o-hero p{max-width:440px;color:#fff5df;font:400 17px/1.42 Lato,Arial,sans-serif;text-wrap:pretty;margin-bottom:17px;text-shadow:0 1px 8px #031614}
 .mogul .o-hero .o-kicker{color:#f2c07b;text-shadow:0 1px 6px #031614}
 
