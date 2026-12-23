@@ -1,0 +1,64 @@
+/* One-sheets, portraits and everything that gets projected. */
+
+/* One-sheets */
+.one-sheet { display: block; width: 100%; height: auto; background: #efe5cb; }
+.one-sheet-fold { fill: none; stroke: #fff; stroke-opacity: .13; stroke-width: .7; }
+.o-art { display: block; overflow: hidden; background: #132821; }
+.o-art img { display: block; width: 100%; }
+.mogul .o-cover, .mogul .o-thumb, .mogul .o-hung { all: unset; box-sizing: border-box; cursor: pointer; display: block; }
+.o-cover .one-sheet, .o-thumb .one-sheet, .o-hung .one-sheet, .pic-sheet .one-sheet {
+    box-shadow: 0 1px 2px #1a120a55, 0 14px 22px -16px #1a120acc; transition: transform .25s, box-shadow .25s;
+}
+.o-cover:hover .one-sheet, .o-hung:hover .one-sheet { transform: translateY(-4px); box-shadow: 0 2px 3px #1a120a44, 0 22px 26px -16px #1a120acc; }
+.mogul .o-cover:focus-visible, .mogul .o-thumb:focus-visible, .mogul .o-hung:focus-visible { outline: 3px solid #d48331; outline-offset: 3px; }
+
+/* The three on your desk */
+.o-covers .o-script { background: none; border: none; box-shadow: none; }
+.o-covers .o-script-body { padding: 16px 2px 0; }
+.o-covers .o-script h4 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The story department */
+.o-desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 26px; }
+.o-desk .o-script { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); align-items: start; padding: 14px; gap: 4px; }
+.o-desk .o-script-body { height: 100%; box-sizing: border-box; padding: 2px 4px 0 14px; }
+
+/* The library wall */
+.o-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 26px 20px; margin: 22px 0; }
+.o-hung > span { display: block; padding-top: 11px; font: 400 14px/1.4 Lato, sans-serif; color: #565948; }
+.o-hung b { display: block; font: 700 18px/1.25 var(--deskfont); color: var(--ink); letter-spacing: -.01em; }
+
+/* The file on one picture */
+.mogul #modal-content:has(.pic-file) { max-width: 940px; }
+.pic-file { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 30px; text-align: left; }
+.pic-copy h2 { margin: 6px 0 10px; }
+.pic-copy .o-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pic-company { display: flex; flex-wrap: wrap; gap: 14px 26px; margin: 18px 0; }
+.pic-company > div { display: flex; align-items: center; gap: 12px; font: 400 14px/1.35 Lato, sans-serif; color: #565948; }
+.pic-company b { display: block; font: 700 17px/1.2 var(--deskfont); color: var(--ink); }
+.pic-company .face { width: 58px; }
+.pic-card { margin: 0 0 16px; padding: 16px 18px 14px; background: #f6e9c6; border: 1px solid #d3c08d; transform: rotate(-.6deg); box-shadow: 0 8px 14px -12px #0008; }
+.pic-card blockquote { margin: 0; padding: 0; border: 0; background: none; font: 400 17px/1.45 'Special Elite', 'Courier New', monospace; color: #2b2a22; }
+.pic-card figcaption { margin-top: 9px; font: 400 13px/1.45 Lato, sans-serif; color: #6b6040; }
+
+/* Portraits */
+.face { display: block; position: relative; overflow: hidden; aspect-ratio: 7 / 9; background: #cfc6ad; box-shadow: 0 0 0 4px #fdf9ee, 0 0 0 5px #c5b995, 0 8px 12px -8px #0008; }
+.face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.face i { position: absolute; inset: 0; display: grid; place-items: center; font: 700 22px/1 var(--deskfont); color: #8b815f; }
+.face-new { animation: develop 1.1s ease-out both; }
+@keyframes develop { from { filter: brightness(2.6) contrast(.25); } to { filter: none; } }
+
+@media (max-width: 1030px) {
+    .o-desk { grid-template-columns: minmax(0, 1fr); }
+    .o-desk .o-script { grid-template-columns: minmax(0, 210px) minmax(0, 1fr); }
+}
+@media (max-width: 740px) {
+    .pic-file { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .pic-sheet { width: min(230px, 66%); margin: auto; }
+    .o-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+}
+@media (max-width: 540px) {
+    .o-covers .o-script { display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 14px; align-items: start; }
+    .o-covers .o-script-body { padding-top: 0; }
+    .o-desk .o-script { grid-template-columns: minmax(0, 37%) minmax(0, 1fr); padding: 10px; }
+    .o-desk .o-script-body { padding: 0 0 0 10px; }
+}

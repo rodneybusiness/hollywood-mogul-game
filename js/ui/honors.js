@@ -296,7 +296,7 @@ window.Honors = (function () {
                 <h2>${escape(state.studioName)}</h2><p>${story}</p>
                 </div>
                 <div class="retro-grid">${[...picks.entries()].slice(0,3).map(([i, [label, note]]) => `
-                    <button type="button" data-reel="${i}">${window.DashboardUI?.art?.(films[i]) || ''}
+                    <button type="button" data-reel="${i}">${window.OneSheet.sheet(films[i], { snipe: window.OneSheet.snipe(films[i]) })}
                     <span><small>${label}</small><b>${escape(films[i].title)}</b>
                     ${escape(year(films[i]))}${note ? ' · ' + note : ''}</span></button>`).join('')}</div>
                 ${last ? `<button class="retro-last" type="button" data-panel="ballot">
@@ -314,7 +314,7 @@ window.Honors = (function () {
                 ...(f.supportingCast || []).map(a => a.name)].filter(Boolean))];
             const ballot = seasons.findIndex(c => c.honoringYear === year(f));
             return `<div class="retro-focus">
-                <div class="retro-print">${window.DashboardUI?.art?.(f) || ''}
+                <div class="retro-print">${window.OneSheet.sheet(f, { snipe: window.OneSheet.snipe(f) })}
                     <div><small>${escape(year(f))} · ${escape(f.genre)}</small>
                     <h2>${escape(f.title)}</h2>
                     ${direct(f) ? '<p>Directed by <b>' + escape(direct(f)) + '</b></p>' : ''}

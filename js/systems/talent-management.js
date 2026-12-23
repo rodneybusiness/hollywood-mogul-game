@@ -93,7 +93,7 @@ window.TalentManagement = (function () {
                 isHouse: !!t.isHouse, isLegendary: !!t.isLegendary, isContractPlayer: !!contract,
                 totalCost, upfrontCost: totalCost, actualRate: rate, weeklyRate: rate,
                 loyalty, power, starPower: power, ability, chemistry: ability, skill: ability,
-                style: t.style || t.typeCast || (t.specialties || []).slice(0, 2).join(', '),
+                style: t.style || '',
                 credits: t.credits || 0, gain: t.gain || 0
             };
         }).sort((a, b) =>

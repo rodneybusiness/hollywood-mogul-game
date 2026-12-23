@@ -152,7 +152,7 @@ window.NewspaperSystem = (() => {
     function html(n) {
         const main = n.mainHeadline, f = main.film, sheet = n.boxOfficeSection;
         const slip = f?.screening;
-        const picture = f && window.DashboardUI?.art ? window.DashboardUI.art(f) : '';
+        const picture = f && window.OneSheet ? window.OneSheet.art(f) : '';
         const illustration = picture ? '<figure>' + picture + '<figcaption>' + esc(f.title) + ' · ' + esc(f.genre) + '</figcaption></figure>' : '';
         const table = (label, rows, note) => rows.length ? '<section><h3>' + label + '</h3>' +
             rows.map(([name, by, number, cls]) => '<div class="tr-amount ' + (cls || '') + '"><div>' + esc(name) +

@@ -254,9 +254,7 @@ body:has(.hon-retro[open]) { overflow:hidden; }
 }
 .retro-grid button span:last-child { padding:14px; }
 .retro-grid b { display:block; font:700 22px/1.2 'Playfair Display',Georgia,serif; margin:4px 0 8px; }
-.retro-grid .o-art { max-height:230px; }
 @media (min-width:681px) {
-    .retro-grid .o-art::before { aspect-ratio:1; top:50%; bottom:auto; transform:translateY(-50%); }
     .hon-retro .retro-grid button:only-child {
         display:grid; grid-template-columns:210px minmax(0,1fr); align-items:center;
     }

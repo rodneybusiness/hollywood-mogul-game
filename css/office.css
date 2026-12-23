@@ -101,30 +101,6 @@ body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #gam
 .o-covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.55vw,23px)}
 .o-script{display:flex;flex-direction:column;background:var(--vellum);border:1px solid var(--faint);box-shadow:0 3px 0 #4a341017;min-width:0}
 .o-script-body{display:flex;flex-direction:column;flex:1;gap:10px;padding:clamp(13px,1.3vw,20px)}
-.mogul .o-cover{position:relative;display:block;width:100%;border:none;background:#132821;aspect-ratio:1.56;overflow:hidden}
-.o-art{display:block;width:100%;aspect-ratio:1;position:relative;overflow:hidden;background:#123930}
-.o-art::before{content:"";position:absolute;inset:-2%;background-size:100% 100%;filter:hue-rotate(var(--t));transition:transform .25s}
-.o-art[data-poster="0"]::before{background-image:url("../assets/images/posters/poster-0.webp")}
-.o-art[data-poster="1"]::before{background-image:url("../assets/images/posters/poster-1.webp")}
-.o-art[data-poster="2"]::before{background-image:url("../assets/images/posters/poster-2.webp")}
-.o-art[data-poster="3"]::before{background-image:url("../assets/images/posters/poster-3.webp")}
-.o-art[data-poster="4"]::before{background-image:url("../assets/images/posters/poster-4.webp")}
-.o-art[data-poster="5"]::before{background-image:url("../assets/images/posters/poster-5.webp")}
-.o-art[data-poster="6"]::before{background-image:url("../assets/images/posters/poster-6.webp")}
-.o-art[data-poster="7"]::before{background-image:url("../assets/images/posters/poster-7.webp")}
-.o-art[data-poster="8"]::before{background-image:url("../assets/images/posters/poster-8.webp")}
-.o-art[data-poster="9"]::before{background-image:url("../assets/images/posters/poster-9.webp")}
-.o-art[data-poster="10"]::before{background-image:url("../assets/images/posters/poster-10.webp")}
-.o-art[data-poster="11"]::before{background-image:url("../assets/images/posters/poster-11.webp")}
-.o-art[data-poster="12"]::before{background-image:url("../assets/images/posters/poster-12.webp")}
-.o-art[data-poster="13"]::before{background-image:url("../assets/images/posters/poster-13.webp")}
-.o-art[data-poster="14"]::before{background-image:url("../assets/images/posters/poster-14.webp")}
-.o-art[data-poster="15"]::before{background-image:url("../assets/images/posters/poster-15.webp")}
-.o-art[data-poster="16"]::before{background-image:url("../assets/images/posters/poster-16.webp")}
-.o-art[data-poster="17"]::before{background-image:url("../assets/images/posters/poster-17.webp")}
-.o-cover .o-art{position:absolute;inset:-13% 0 auto}
-.o-cover:hover .o-art::before{transform:scale(1.045)}
-.o-cover>span:last-child{position:absolute;bottom:0;left:0;padding:6px 12px;font:700 11px Lato;letter-spacing:.14em;color:#fff8de;background:#14342ef5;text-transform:uppercase}
 .mogul .o-script h4,.mogul .o-film h4,.mogul .o-loan h4,.mogul .o-building h4{font:700 clamp(20px,1.7vw,26px)/1.13 var(--deskfont);letter-spacing:-.027em;text-shadow:none;color:var(--ink);margin:0}
 .o-script p,.o-film p,.o-building p{font:400 15px/1.43 Lato;color:#384239}
 .o-script p{margin-bottom:5px}
@@ -142,9 +118,6 @@ body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #gam
 .o-film .o-payoff{text-align:right}
 .o-film progress{width:100%;height:8px;accent-color:#226351}
 .o-film summary{cursor:pointer;color:var(--vermilion);font:700 14px/1.4 Lato;margin-top:8px}
-.o-library{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;align-items:start}
-.o-library .o-film{grid-template-columns:80px 1fr auto}
-.o-library .o-film h4{font-size:22px}
 .o-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0;gap:12px}
 .o-number strong{display:block;font:700 clamp(18px,1.8vw,25px)/1.3 var(--deskfont);letter-spacing:-.02em}
 .o-note{padding-bottom:18px}
@@ -156,7 +129,6 @@ body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #gam
 .o-building .o-extra{color:var(--vermilion);font-weight:700}
 @media(max-width:1030px){
   .o-layout{grid-template-columns:minmax(0,1fr)}.o-layout aside{border-left:0;padding-left:0}
-  .o-library{grid-template-columns:1fr}
   #main-menu .gate{margin-left:5vw}
   .mogul .o-toolbar{flex-wrap:wrap;gap:10px}
   .o-toolbar p{max-width:100%;margin-left:0}
@@ -169,7 +141,7 @@ body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #gam
   .o-summary{grid-template-columns:repeat(2,1fr)}
   .o-covers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .o-toolbar label{flex:1;min-width:120px}
-  .o-film,.o-library .o-film{grid-template-columns:72px minmax(0,1fr);gap:12px}
+  .o-film{grid-template-columns:72px minmax(0,1fr);gap:12px}
   .o-film .o-payoff{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:left}
   .o-entry{grid-template-columns:1fr auto;font-size:14px}
   .o-entry small{grid-column:1/-1}
@@ -186,7 +158,6 @@ body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #gam
 }
 @media(max-width:540px){
   .o-covers{grid-template-columns:minmax(0,1fr)}
-  .o-cover{max-height:180px}
   .mogul .o-rule h3{font-size:22px}
   .mogul .o-rule>span{letter-spacing:.05em}
 }

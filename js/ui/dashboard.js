@@ -24,21 +24,8 @@ window.DashboardUI = (() => {
     let current = 'dashboard', filter = 'all', order = 'delivery', shelf = 'latest', initialized=false;
     let lastBalance, batch, previous, queued=false;
     const cleanups = [];
-    const tiles = { noir:0, gangster:0, crime:0, mystery:0, thriller:0, romance:1, western:2,
-        comedy:3, musical:4, horror:5, war:6, drama:7, biography:7, adventure:8 };
-    function art(f, extra='') {
-        const name = f.sourceTitle || f.title;
-        const alternate = /rocket|mars/i.test(name)?0 : /train|transcontinental/i.test(name)?3 :
-            /jungle|amazon|safari|king kong/i.test(name)?4 : /private life of a king|royal/i.test(name)?5 :
-            /she did him dirty|raising rosie|screwball|lady evangeline|ham of warsaw|tyrant/i.test(name)?6 :
-            /anger|grapes|dust|riveter|governor|blacklist|harvest|glen/i.test(name)?7 :
-            /boulevard|showman|television/i.test(name)&&f.genre!=='noir'?8 :
-            f.genre==='gangster'?2 : ['mystery','thriller'].includes(f.genre)?1 : null;
-        const tile = alternate ?? tiles[String(f.genre).toLowerCase()] ?? 7;
-        const hash = GameRNG.hashStr(f.title);
-        const tint = (hash % 5 - 2) * 9;
-        return `<span aria-hidden="true" class="o-art ${alternate==null?'':'o-alt'} ${extra}" data-poster="${tile + (alternate == null ? 0 : 9)}" style="--t:${tint}deg"></span>`;
-    }
+    const family = g => ({ gangster:'noir', crime:'noir', mystery:'noir', thriller:'noir', biography:'drama' })[g] || g;
+    const billed = f => OneSheet.sheet(f, { snipe: OneSheet.snipe(f) });
 
     function init() {
         if (initialized) return;
@@ -63,6 +50,7 @@ window.DashboardUI = (() => {
         }));
         ['financial:updated','film:greenlit','film:released','film:boxOffice','state:changed','alert:added']
             .forEach(e => on(e, queueRender));
+        OneSheet.ready().then(queueRender);
     }
 
     function destroy() {
@@ -208,11 +196,10 @@ window.DashboardUI = (() => {
         const detail = cut?'Preview decision':ready?'Ready to release':active?pretty(f.phase)+' · ~'+weeks(left)+' left':
             f.inTheaters?'Theaters · week '+r.week : r?.strategy==='states_rights'?'Rights sold':'Run closed';
         const progress = active ? Math.max(1,Math.round(100*(f.totalWeeks || 0)/Math.max(1,(f.totalWeeks || 0)+left))) : 100;
-        return `<article class="o-film">${art(f)}<div>
+        return `<article class="o-film"><button class="o-thumb" data-office="picture" data-id="${esc(f.id)}" aria-label="Open the file on ${esc(f.title)}">${billed(f)}</button><div>
             <div class="o-kicker">${detail}</div><h4>${esc(f.title)}</h4><p>${esc(credits)}${!active && f.finalQuality?' · '+f.finalQuality+'/100':''}</p>
             ${f.letter?`<p><b>${f.letter.kept==null?'Promised the ending':f.letter.kept?'Promise kept':'Recut over objection'}</b> · ${esc(f.letter.from)}${f.letter.reply?' · “'+esc(f.letter.reply)+'”':''}</p>`:''}
             ${active ? `<progress value="${progress}" max="100" aria-label="Production progress"></progress>` : ''}
-            ${f.screening ? `<details><summary>${esc(f.screening.choice)}</summary><p>${esc(f.screening.scene)}</p><p>${esc(f.screening.response)}</p></details>`:''}
             </div><div class="o-payoff">${active || ready ? amount('Film cost',money(f.actualBudget||f.originalBudget)) :
                 amount(f.inTheaters?'Net to date':'Picture net',delta(r?.net))}
             ${cut?link('cut','See preview →',f.id):ready?link('release','Book theaters →',f.id): active?
@@ -225,7 +212,7 @@ window.DashboardUI = (() => {
         const sorted = market.slice().sort((a,b)=>Number(!!b.letter)-Number(!!a.letter)||(b.pinned||0)-(a.pinned||0)|| (b.arrivalWeek||0)-(a.arrivalWeek||0));
         const low=market.reduce((a,b)=>a.budget<b.budget?a:b);
         for (const f of [sorted.find(x=>x.letter)||sorted.find(x=>x.pinned)||low, ...sorted]) {
-            if (picks.length<3 && !seen.has(tiles[f.genre])) {picks.push(f);seen.add(tiles[f.genre]);}
+            if (picks.length<3 && !seen.has(family(f.genre))) {picks.push(f);seen.add(family(f.genre));}
         }
         for (const f of sorted) if(picks.length<3 && !picks.includes(f)) picks.push(f);
         return picks;
@@ -239,9 +226,9 @@ window.DashboardUI = (() => {
         const heat = f.isSequel ? 'Sequel' : codes==='none'?'Pre-Code': risk>=65?'High Code risk':risk>=35?'Some Code risk':'Low Code risk';
         const avg=prev.length?prev.reduce((a,x)=>a+report(x).net,0)/prev.length:0;
         return `<article class="o-script">
-            <button class="o-cover" data-office="package" data-id="${esc(f.id)}" aria-label="Read ${esc(f.title)}">${art(f)}<span>${pretty(f.genre)}</span></button>
+            <button class="o-cover" data-office="package" data-id="${esc(f.id)}" aria-label="Read ${esc(f.title)}">${OneSheet.sheet(f)}</button>
             <div class="o-script-body">
-            ${f.letter ? `<div class="o-kicker">From ${esc(f.letter.from)} · personal project</div>`:''}
+            <div class="o-kicker">${f.letter ? 'From '+esc(f.letter.from)+' · personal project' : pretty(f.genre)}</div>
             <h4>${esc(f.title)}</h4><p>${esc(f.description)}</p>
             ${f.letter ? `<p class="o-letter">“${esc(f.letter.pitch)}” <br>After <i>${esc(f.letter.previous)}</i> · ${6-age} deliveries left</p>`:''}
             <div class="o-terms"><b>${base}</b><span>Script ${Math.round(f.quality)}/100</span></div>
@@ -264,7 +251,7 @@ window.DashboardUI = (() => {
                 ...Array.from(new Set(all.map(f=>f.genre))).sort().map(g=>[g,pretty(g)])],filter)}
             ${select('o-order','Order by',[['delivery','Newest first'],['quality','Script score'],['budget','Lowest budget'],['risk','Least censor risk']],order)}
             <p>${list.length} scripts · Prices before casting and revisions. Pin up to three to keep them beyond three monthly deliveries. Sequels stay on file.</p></div>
-            <div class="o-covers">${list.map(x=>scriptCard(x,false)).join('') || '<p class="o-empty">Nothing here yet. Change the filter or advance a month.</p>'}</div>`;
+            <div class="o-desk">${list.map(x=>scriptCard(x,false)).join('') || '<p class="o-empty">Nothing here yet. Change the filter or advance a month.</p>'}</div>`;
     }
 
     function renderLibrary() {
@@ -280,7 +267,39 @@ window.DashboardUI = (() => {
             ${amount('Picture net',delta(sum('net')))}${amount('Oscars',state().stats.oscarsWon || 0)}</div>
             <p class="o-note">Closed runs include rights sales. Picture net excludes studio overhead. ${best?'Best result so far · '+esc(best.title)+' ('+delta(report(best).net)+').':''}</p>
             <div class="o-actions"><button class="o-link" data-retrospective>Retrospective</button>${[['latest','Recent'],['profit','Net earnings'],['craft','Final quality']].map(([v,n])=>link('shelf',n,v,v===shelf?'o-btn':'o-link')).join('')}</div>
-            <div class="o-library">${ranked.map(f=>filmRow(f,inCut().includes(f))).join('') || '<p class="o-empty">Greenlight a script to start your library. Each picture keeps its cast, cut and financial results.</p>'}</div>`;
+            <div class="o-wall">${ranked.map(hung).join('') || '<p class="o-empty">Greenlight a script to start your library. Each picture keeps its cast, cut and financial results.</p>'}</div>`;
+    }
+    const madeIn = f => new Date(f.releaseDate || f.startDate || state().currentDate).getFullYear();
+    function status(f) {
+        const r=report(f);
+        return inCut().includes(f) ? 'Preview decision' : awaiting(f) ? 'Ready to release' :
+            !f.distribution ? pretty(f.phase) : f.inTheaters ? 'Theaters · week '+r.week :
+            r?.strategy==='states_rights' ? 'Rights sold' : 'Run closed';
+    }
+    function hung(f) {
+        const net=f.distribution && report(f)?.net;
+        return `<button class="o-hung" data-office="picture" data-id="${esc(f.id)}" aria-label="Open the file on ${esc(f.title)}">${billed(f)}
+            <span><b class="${net<0?'o-red':''}">${f.distribution?delta(net):status(f)}</b>${madeIn(f)}${f.finalQuality?' · '+f.finalQuality+'/100':''}</span></button>`;
+    }
+    /** Everything the studio kept on one picture. */
+    function pictureFile(f) {
+        if(!f)return;
+        const r=f.distribution && report(f), cut=f.screening, person=(who,job)=>who?.name
+            ? `<div>${Faces.html(who)}<span><b>${esc(who.name)}</b>${job}</span></div>` : '';
+        const action = inCut().includes(f) ? link('cut','See the preview →',f.id,'o-btn') : awaiting(f) ?
+            link('release','Book theaters →',f.id,'o-btn') : f.distribution ? link('release',r.canExpand?'Consider expansion →':'Read the returns →',f.id,'o-link') :
+            link('production','Cost sheet →',f.id,'o-link');
+        HollywoodMogul.showModal(`<div class="o-sheet pic-file"><div class="pic-sheet">${billed(f)}</div><div class="pic-copy">
+            <div class="o-kicker">${pretty(f.genre)} · ${madeIn(f)} · ${status(f)}</div><h2>${esc(f.title)}</h2>
+            <p>${esc(f.description)}</p>
+            <div class="pic-company">${person(f.leadActors?.[0],'Star')}${person(f.director,'Director')}</div>
+            ${cut?`<figure class="pic-card"><blockquote>“${esc(cut.response)}”</blockquote><figcaption>Preview card, after ${esc(cut.title.replace(/^./,c=>c.toLowerCase()))}. You said ${esc('“'+cut.choice+'”')}</figcaption></figure>`:''}
+            ${f.letter?`<p><b>${f.letter.kept==null?'Promised the ending':f.letter.kept?'Promise kept':'Recut over objection'}</b> · ${esc(f.letter.from)}${f.letter.reply?' · “'+esc(f.letter.reply)+'”':''}</p>`:''}
+            <div class="o-summary">${amount('Film cost',money(r?r.cost:f.actualBudget||f.originalBudget))}
+                ${r?amount('Ticket sales',money(r.gross))+amount(f.inTheaters?'Net to date':'Picture net',delta(r.net)):''}
+                ${amount(f.finalQuality?'Final quality':'Working score',Math.round(f.finalQuality||f.currentQuality||f.scriptQuality||0)+'/100')}</div>
+            <div class="o-actions">${cut && window.Trailers?.can() ? link('trailer','Run the trailer',f.id,'o-btn') : ''}${action}${link('close','Close')}</div>
+            </div></div>`);
     }
 
     function renderBooks() {
@@ -372,6 +391,8 @@ window.DashboardUI = (() => {
         switch(key) {
             case 'go': return showSection(id);
             case 'package': return Packaging.open(id);
+            case 'picture': return pictureFile(films().find(f=>String(f.id)===id));
+            case 'trailer': return Trailers.run(films().find(f=>String(f.id)===id));
             case 'production': return production(films().find(f=>String(f.id)===id));
             case 'pin': {
                 const x=ScriptLibrary.getScriptById(id);
@@ -407,7 +428,7 @@ window.DashboardUI = (() => {
     function updateTalentSection() { window.TalentDesk?.updateTalentSection(); }
     function updateAchievementsSection() { window.Honors?.render(); }
     return {
-        init, art, destroy, updateDashboard, showSection, showNotification, showGuide,
+        init, destroy, updateDashboard, showSection, showNotification, showGuide,
         showDistributionModal: id=>ReleaseDesk.open(id),
         updateAchievementsSection, updateTalentSection,
         showTechnologyModal:()=>showSection('studio'),

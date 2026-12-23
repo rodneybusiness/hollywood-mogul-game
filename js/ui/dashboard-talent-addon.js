@@ -8,9 +8,10 @@ window.TalentDesk = (function () {
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const money = n => '$' + n.toLocaleString('en-US');
     const caption = (name, person, type) =>
-        '<div class="pkg-byline">' + esc(type) + (person ? '  /  ' +
-        (type === 'actor' ? 'Draw ' + (person.starPower >= 50 ? '+' : '') + (person.starPower - 50) + '%'
-            : 'Skill ' + person.talent) : '') + '</div><h4>' + esc(name) + '</h4>';
+        '<div class="pkg-head">' + window.Faces.html({ id: person?.id, name }) + '<div><div class="pkg-byline">' + esc(type) +
+        (person ? '  /  ' + (type === 'actor' ? 'Draw ' + (person.starPower >= 50 ? '+' : '') + (person.starPower - 50) + '%'
+            : 'Skill ' + person.talent) : '') + '</div><h4>' + esc(name) + '</h4>' +
+        (person?.style ? '<p>' + esc(person.style) + '</p>' : '') + '</div></div>';
     let filter = 'all';
 
     function recentCredit(id, s) {
@@ -22,13 +23,13 @@ window.TalentDesk = (function () {
     }
 
     function companyBook(s) {
-        const book = document.querySelector('#talent-section .pkg-house') || document.createElement('details');
+        const book = document.querySelector('#talent-section .pkg-house') || Object.assign(document.createElement('details'), { open: true });
         const players = ['director','actor'].flatMap(type => service().companyTalent(type, s).map(p => {
             const busy = service().busyOn(p.id, s);
-            const specialty = p.genres.join(' / ');
-            const strength = type === 'director' ? 'Director · skill ' + p.talent : 'Lead · draw +' + p.gain + '%';
-            return '<div><strong>' + esc(p.name) + '</strong>' + strength + ' · ' + esc(specialty) +
-                '<br>' + p.credits + (p.credits === 1 ? ' picture' : ' pictures') + (busy ? ' · On ' + esc(busy.title) : '') + '</div>';
+            const strength = type === 'director' ? 'Directs, skill ' + p.talent : 'Lead, draw +' + p.gain + '%';
+            return '<div>' + window.Faces.html(p) + '<strong>' + esc(p.name) + '</strong><i>' + esc(p.style) + '</i>' + strength +
+                '<br><span>' + esc(p.genres.join(' / ')) + '</span><br>' + (busy ? 'On ' + esc(busy.title) :
+                    p.credits + (p.credits === 1 ? ' picture' : ' pictures')) + '</div>';
         }));
         book.className = 'pkg-house';
         book.innerHTML = '<summary>House company · ' + players.length + ' on the lot</summary>' +
@@ -87,7 +88,6 @@ window.TalentDesk = (function () {
             const booked = service().busyOn(t.id, s);
             return `<article class="pkg-player">
                 ${caption(t.name, t, t.type)}
-                <p>${esc(t.typeCast || (t.specialties || []).slice(0,3).join(' · '))}</p>
                 <div class="pkg-genres">${esc(t.genres.join(' · '))}</div>
                 ${recentCredit(t.id, s)}
                 <div class="pkg-deal">${money(salary * 13)} to sign  +  ${money(salary * 4)} / mo</div>
