@@ -4,9 +4,15 @@
  * front of it and behind it, titles are laid over, and the result is printed to
  * black-and-white or three-strip stock. js/ui/trailers.js writes the orders.
  *
- *   shots:  { at, still | plate & depth, move, fx, dim, enter: [kind, seconds] }
+ *   shots:  { at, still | plate & depth, move, fx, dim, enter: [kind, seconds],
+ *             secs, heart, sign: { art, box, from, each, letters } }
  *   supers: { at, to, art, enter, leave, spot, size, drift }
  *   cues:   { at, name }
+ *   pops:   { at, x, y }        flashbulbs
+ *
+ * A `live` projector skips the print. It fills whatever shape the canvas is and
+ * looks like the night itself, for premieres, banquets and changes of era. Its
+ * orders have no length: js/ui/stage.js calls the shots as they are wanted.
  */
 window.Reel = (() => {
     'use strict';
@@ -23,22 +29,25 @@ window.Reel = (() => {
         float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
         float lum(vec3 c){ return dot(c, vec3(.3, .55, .15)); }`;
 
-    const SHOT = `${TOOLS}
+    const SHOT = A => `${TOOLS}
         in vec2 uv; out vec4 o;
-        uniform sampler2D uStill, uDepth;
-        uniform vec2 uPan, uAim;
-        uniform float uZoom, uDolly, uRoll, uTime, uDim, uSeed;
+        uniform sampler2D uStill, uDepth, uSign;
+        uniform vec2 uPan, uAim, uFit, uHeart;
+        uniform vec4 uSignBox;
+        uniform float uZoom, uDolly, uRoll, uTime, uDim, uSeed, uHung;
         uniform float ${FX.map(n => 'u_' + n).join(', ')};
-        const float ASPECT = ${(W / H).toFixed(4)};
+        const float ASPECT = ${A};
 
+        // The part of the painting this frame can see.
+        vec2 on(vec2 q){ return uHeart + (q - .5) * uFit; }
         // March from the lens into the picture until it meets the painted surface.
         vec2 at(vec2 p, float h){ return uAim + (p - uAim) / (1. + uDolly * (h - .5)) + uPan * (h - .5); }
         vec2 look(vec2 p, out float d){
             float h = 1., was = 1.; const float dh = 1. / 20.; vec2 q = p;
-            for (int i = 0; i < 21; i++) { q = at(p, h); d = texture(uDepth, q).r; if (d >= h) break; was = d; h -= dh; }
+            for (int i = 0; i < 21; i++) { q = at(p, h); d = texture(uDepth, on(q)).r; if (d >= h) break; was = d; h -= dh; }
             float over = d - h, under = h + dh - was;
             q = at(p, h + dh * clamp(over / (over + under + 1e-4), 0., 1.));
-            d = texture(uDepth, q).r;
+            d = texture(uDepth, on(q)).r;
             return q;
         }
         float drops(vec2 p, float n, float speed, float seed){
@@ -60,15 +69,18 @@ window.Reel = (() => {
             float d; vec2 q = look(p, d);
             if (u_water > 0.) { float w = smoothstep(u_water, u_water - .16, q.y);
                 q += w * vec2(sin(q.y * 170. - uTime * 3.1) + sin(q.y * 61. + uTime * 1.7), 0.) * .0011; }
-            vec3 c = pow(texture(uStill, q).rgb, vec3(2.2));
-            vec3 air = pow(textureLod(uStill, q, 6.).rgb, vec3(2.2));
+            vec3 c = pow(texture(uStill, on(q)).rgb, vec3(2.2));
+            vec3 air = pow(textureLod(uStill, on(q), 6.).rgb, vec3(2.2));
+            // Letters on a marquee. Red says when each goes up, blue picks the red ones.
+            if (uHung > 0.) { vec2 v = (on(q) - uSignBox.xy) / uSignBox.zw; vec4 g = texture(uSign, clamp(v, 0., 1.));
+                c = mix(c, mix(vec3(.004, .003, .004), vec3(.36, .012, .008), step(.5, g.b / max(g.a, .01))), g.a * step(g.r / max(g.a, .01), uHung)); }
             float l = lum(c);
             c *= 1. + u_flicker * (noise(vec2(uTime * 7., uSeed)) - .55) * smoothstep(.08, .7, l + lum(air));
             if (u_bolt > 0.) { float t = uTime * .9 + uSeed, on = step(.42, hash(vec2(floor(t), uSeed))), f = fract(t);
                 float z = on * exp(-f * 6.) * (.55 + .45 * step(.45, fract(f * 9.))); c += z * u_bolt * (c * 2.6 + .1 * (1. - d)); }
             if (u_beam > 0.) for (int i = 0; i < 4; i++) { float n = float(i); vec2 v = (uv - vec2(.12 + .25 * n, -.1)) * vec2(ASPECT, 1.);
                 float a = atan(v.x, v.y) - sin(uTime * (.33 + .09 * n) + n * 2.3) * .55;
-                c += u_beam * (1. - d) * smoothstep(.042, .0, abs(a)) * exp(-length(v) * 1.25) * vec3(.75, .82, .9); }
+                c += u_beam * smoothstep(.55, .06, d) * smoothstep(.042, .0, abs(a)) * exp(-length(v) * 1.25) * vec3(.75, .82, .9); }
             if (u_fog > 0.) { float f = smoothstep(.22, .8, fbm(q * vec2(2.3, 3.7) + vec2(-uTime * .075, uTime * .02) + uSeed));
                 c = mix(c, air * 1.25 + .035, u_fog * f * mix(1., .12, smoothstep(.15, .85, d))); }
             if (u_rain > 0.) { float r = drops(uv, 85., 3.2, 1.) * step(d, .35) * .35 + drops(uv, 46., 2.6, 5.) * step(d, .7) * .55 + drops(uv, 22., 2.1, 11.);
@@ -80,13 +92,13 @@ window.Reel = (() => {
                 c += r * u_ember * smoothstep(.95, .1, uv.y) * vec3(1., .5, .16); }
             if (u_spark > 0.) { vec2 g = q * vec2(24., 18.), id = floor(g); float r = hash(id + uSeed);
                 vec2 m = (id + .25 + .5 * vec2(hash(id + 3.), hash(id + 7.))) / vec2(24., 18.), v = abs(q - m) * vec2(ASPECT, 1.);
-                float hot = smoothstep(.3, .75, lum(texture(uStill, m).rgb)), tw = pow(max(0., sin(uTime * (1.6 + r * 2.4) + r * 40.)), 22.);
+                float hot = smoothstep(.3, .75, lum(texture(uStill, on(m)).rgb)), tw = pow(max(0., sin(uTime * (1.6 + r * 2.4) + r * 40.)), 22.);
                 c += u_spark * hot * tw * (exp(-v.x * 95.) * exp(-v.y * 720.) + exp(-v.y * 95.) * exp(-v.x * 720.)) * 1.7; }
             o = vec4(pow(max(c * uDim, 0.), vec3(1. / 2.2)), 1.);
         }`;
 
-    const LAY = `uniform vec4 uBox; uniform float uTurn; out vec2 uv;
-        void main(){ uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec2 p = (uv - .5) * uBox.zw; const float A = ${(W / H).toFixed(4)};
+    const LAY = A => `uniform vec4 uBox; uniform float uTurn; out vec2 uv;
+        void main(){ uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec2 p = (uv - .5) * uBox.zw; const float A = ${A};
             p.x *= A; p = mat2(cos(uTurn), sin(uTurn), -sin(uTurn), cos(uTurn)) * p; p.x /= A;
             gl_Position = vec4((p + uBox.xy) * 2. - 1., 0., 1.); }`;
     const INK = `in vec2 uv; out vec4 o; uniform sampler2D uArt; uniform float uAlpha, uWrite, uShine;
@@ -94,9 +106,9 @@ window.Reel = (() => {
             t.rgb += t.rgb * smoothstep(.075, 0., abs(uv.x - (uv.y - .5) * .35 - uShine)) * .9;
             o = t * uAlpha * smoothstep(uWrite, uWrite - .05, uv.x - (uv.y - .5) * .08); }`;
 
-    const SPLICE = `${TOOLS}
+    const SPLICE = A => `${TOOLS}
         in vec2 uv; out vec4 o; uniform sampler2D uA, uB; uniform int uKind; uniform float uK;
-        const float ASPECT = ${(W / H).toFixed(4)};
+        const float ASPECT = ${A};
         void main(){
             vec3 a = texture(uA, uv).rgb, b = texture(uB, uv).rgb; vec2 p = (uv - .5) * vec2(ASPECT, 1.); float m = 1.;
             if (uKind == 1) m = smoothstep(0., 1., uK);
@@ -151,6 +163,19 @@ window.Reel = (() => {
             o = vec4(c, 1.);
         }`;
 
+    // No print at all: bloom off the lights, a breath of grain, and flashbulbs.
+    const EYE = A => `${TOOLS}
+        in vec2 uv; out vec4 o; uniform sampler2D uFilm; uniform float uFrame, uLamp; uniform vec3 uPop; uniform vec2 uPx;
+        void main(){
+            vec3 c = texture(uFilm, uv).rgb, halo = textureLod(uFilm, uv, 3.6).rgb * .5 + textureLod(uFilm, uv, 5.4).rgb * .5;
+            c += pow(halo, vec3(2.4)) * .24;
+            float r = length((uv - uPop.xy) * vec2(${A}, 1.));
+            c = c * (1. + uPop.z * .55) + uPop.z * vec3(1., .97, .9) * (exp(-r * 5.) * .95 + exp(-r * 38.) + .07);
+            vec2 v = uv - .5; c *= 1. - dot(v, v) * .5;
+            c += (hash(floor(uv / uPx / 1.4) + hash(vec2(uFrame, 3.)) * 311.) - .5) * .028;
+            o = vec4(c * uLamp, 1.);
+        }`;
+
     const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
     const mix = (a, b, t) => a + (b - a) * t;
     const EASE = {
@@ -174,20 +199,21 @@ window.Reel = (() => {
         return able;
     }
 
-    function create(canvas) {
+    /** `wide` is width over height. Leave it out for the Academy frame. */
+    function create(canvas, { wide = W / H, live = false } = {}) {
         const gl = K.context(canvas);
         if (!gl) return null;
-        const P = {};
+        const P = {}, ratio = wide.toFixed(4);
         try {
-            P.shot = K.program(gl, QUAD, SHOT);
-            P.ink = K.program(gl, LAY, INK);
-            P.splice = K.program(gl, QUAD, SPLICE);
-            P.print = K.program(gl, QUAD, PRINT);
+            P.shot = K.program(gl, QUAD, SHOT(ratio));
+            P.ink = K.program(gl, LAY(ratio), INK);
+            P.splice = K.program(gl, QUAD, SPLICE(ratio));
+            P.print = K.program(gl, QUAD, live ? EYE(ratio) : PRINT);
         } catch (error) {
             gl.getExtension('WEBGL_lose_context')?.loseContext();
             return null;
         }
-        const quality = K.isSoftware(gl) ? .5 : 1, w = Math.round(W * quality), h = Math.round(H * quality);
+        const quality = K.isSoftware(gl) ? .5 : 1, tall = live ? 900 : H, w = Math.round(tall * wide * quality), h = Math.round(tall * quality);
         const blank = gl.createVertexArray();
         const target = mips => {
             const t = K.texture(gl, { width: w, height: h, internal: gl.RGBA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE });
@@ -196,7 +222,7 @@ window.Reel = (() => {
         };
         const A = target(), B = target(), film = target(true);
         const flat = K.texture(gl, { width: 1, height: 1, internal: gl.RGBA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, data: new Uint8Array([128, 128, 128, 255]) });
-        const textures = new Map();
+        const textures = new Map(), shapes = new Map();
         const meter = { fb: gl.createFramebuffer(), pbo: gl.createBuffer(), ready: false, level: Math.floor(Math.log2(Math.max(w, h))) };
         gl.bindBuffer(gl.PIXEL_PACK_BUFFER, meter.pbo);
         gl.bufferData(gl.PIXEL_PACK_BUFFER, 4, gl.STREAM_READ);
@@ -208,17 +234,23 @@ window.Reel = (() => {
         const into = target => { gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.f : null); target ? gl.viewport(0, 0, w, h) : gl.viewport(0, 0, canvas.width, canvas.height); };
         const triangle = () => { gl.bindVertexArray(blank); gl.drawArrays(gl.TRIANGLES, 0, 3); };
 
-        /** Thread a cutting order. Resolves when every frame of it can be shown. */
-        async function load(next) {
+        /** Get every picture in an order ready to show. */
+        async function develop(next) {
             const wanted = new Set();
             for (const s of next.shots) if (s.still) { wanted.add(s.still); wanted.add(s.still + '~'); }
             const prints = await Promise.all([...wanted].filter(key => !textures.has(key)).map(async key => [key, await window.ArtBank.image(key)]));
             if (gone) return false;
-            for (const [key, image] of prints) if (image) textures.set(key, K.imageTexture(gl, image, { mips: !key.endsWith('~'), wrap: gl.MIRRORED_REPEAT }));
-            for (const plate of next.shots.flatMap(s => [s.plate, s.depth])) if (plate && !textures.has(plate)) textures.set(plate, K.imageTexture(gl, plate, { mips: true, wrap: gl.MIRRORED_REPEAT }));
+            for (const [key, image] of prints) if (image && !textures.has(key)) shapes.set(key, image.width / image.height);
+            for (const [key, image] of prints) if (image && !textures.has(key)) textures.set(key, K.imageTexture(gl, image, { mips: !key.endsWith('~'), wrap: gl.MIRRORED_REPEAT }));
+            for (const plate of next.shots.flatMap(s => [s.plate, s.depth])) if (plate && !textures.has(plate)) shapes.set(plate, plate.width / plate.height), textures.set(plate, K.imageTexture(gl, plate, { mips: true, wrap: gl.MIRRORED_REPEAT }));
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-            for (const s of next.supers || []) if (!textures.has(s.art)) textures.set(s.art, K.imageTexture(gl, s.art, { mips: true }));
+            for (const s of [...(next.supers || []), ...next.shots.map(s => s.sign).filter(Boolean)]) if (!textures.has(s.art)) textures.set(s.art, K.imageTexture(gl, s.art, { mips: true }));
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+            return true;
+        }
+        /** Thread a cutting order. Resolves when every frame of it can be shown. */
+        async function load(next) {
+            if (!await develop(next)) return false;
             order = next;
             passed = 0;
             frame = -1;
@@ -229,16 +261,25 @@ window.Reel = (() => {
             into(where);
             const picture = textures.get(s.plate || s.still);
             if (!picture) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
-            const m = s.move || {}, k = clamp((t - s.at) / Math.max(.01, end - s.at)), e = (EASE[m.ease] || EASE.even)(k), age = t - s.at;
+            const m = s.move || {}, k = clamp((t - s.at) / Math.max(.01, s.secs || end - s.at)), e = (EASE[m.ease] || EASE.even)(k), age = t - s.at;
             const rock = m.rock || 0;
             P.shot.use();
             const u = P.shot.u;
             bind(0, picture, u.uStill);
             bind(1, textures.get(s.depth || s.still + '~') || flat, u.uDepth);
-            gl.uniform2f(u.uPan, along(m.x, e, 0), along(m.y, e, 0));
-            gl.uniform2f(u.uAim, along(m.aimX, e, .5), along(m.aimY, e, .5) + Math.sin(age * 1.7) * .012 * rock);
-            gl.uniform1f(u.uZoom, along(m.zoom, e, 1.08));
-            gl.uniform1f(u.uDolly, along(m.dolly, e, 0));
+            const sign = s.sign, hung = sign ? Math.floor((age - sign.from) / sign.each) : 0;
+            if (sign) { bind(2, textures.get(sign.art), u.uSign); gl.uniform4f(u.uSignBox, ...sign.box); }
+            gl.uniform1f(u.uHung, sign ? clamp(hung / sign.letters) : 0);
+            const shape = shapes.get(s.plate || s.still), fit = [Math.min(1, wide / shape), Math.min(1, shape / wide)];
+            gl.uniform2f(u.uFit, ...fit);
+            gl.uniform2f(u.uHeart, ...(s.heart || [.5, .5]).map((x, i) => clamp(along(x, e), fit[i] / 2, 1 - fit[i] / 2)));
+            const zoom = along(m.zoom, e, 1.08), dolly = along(m.dolly, e, 0), x = along(m.x, e, 0), y = along(m.y, e, 0);
+            // Never let the lens see past the edge of the canvas.
+            const reach = pan => Math.min(.5, .5 / zoom / (1 - Math.abs(dolly) / 2) + Math.abs(pan) / 2);
+            gl.uniform2f(u.uPan, x, y);
+            gl.uniform2f(u.uAim, clamp(along(m.aimX, e, .5), reach(x), 1 - reach(x)), clamp(along(m.aimY, e, .5), reach(y), 1 - reach(y)) + Math.sin(age * 1.7) * .012 * rock);
+            gl.uniform1f(u.uZoom, zoom);
+            gl.uniform1f(u.uDolly, dolly);
             gl.uniform1f(u.uRoll, along(m.roll, e, 0) + Math.sin(age * 1.15) * .028 * rock);
             gl.uniform1f(u.uTime, age + 3);
             gl.uniform1f(u.uSeed, s.seed || 1);
@@ -271,7 +312,7 @@ window.Reel = (() => {
                 scale *= 1 + (s.drift ?? .012) * age;
                 const spot = s.spot || [.5, .5], size = s.size || 1;
                 bind(0, textures.get(s.art), u.uArt);
-                gl.uniform4f(u.uBox, spot[0] + x, spot[1] + y, size * scale, size * scale * (s.art.height / s.art.width) * (W / H));
+                gl.uniform4f(u.uBox, spot[0] + x, spot[1] + y, size * scale, size * scale * (s.art.height / s.art.width) * wide);
                 gl.uniform1f(u.uTurn, turn);
                 gl.uniform1f(u.uAlpha, alpha * (s.alpha ?? 1));
                 gl.uniform1f(u.uWrite, write);
@@ -289,7 +330,7 @@ window.Reel = (() => {
             let i = 0;
             while (i + 1 < shots.length && shots[i + 1].at <= t) i++;
             const s = shots[i], next = shots[i + 1], [kind, secs] = s.enter || ['cut', 0];
-            const end = next ? next.at + (next.enter?.[1] || 0) : order.length;
+            const end = next ? next.at + (next.enter?.[1] || 0) : order.length || Infinity;
             const inside = i > 0 && secs && t < s.at + secs;
             expose(s, t, end, B);
             if (inside) {
@@ -310,16 +351,21 @@ window.Reel = (() => {
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, film.t);
             gl.generateMipmap(gl.TEXTURE_2D);
-            const left = order.length - t, n = Math.floor(t * FPS);
+            const left = (order.length || Infinity) - t, n = Math.floor(t * FPS);
             into(null);
             P.print.use();
             const u = P.print.u;
             bind(0, film.t, u.uFilm);
             gl.uniform1f(u.uFrame, n % 4096);
-            gl.uniform1f(u.uColor, order.color ? 1 : 0);
-            gl.uniform1f(u.uWear, order.wear ?? .8);
-            gl.uniform1f(u.uLamp, clamp(t * 8) * clamp(left / .35));
-            gl.uniform1f(u.uCue, order.cueMarks && ((left < 8 && left > 7.83) || (left < 1.4 && left > 1.23)) ? 1 : 0);
+            gl.uniform1f(u.uLamp, clamp(t * (live ? .9 : 8)) * clamp(left / (live ? .8 : .35)));
+            if (live) {
+                const pop = (order.pops || []).filter(p => t >= p.at && t < p.at + .7).pop();
+                gl.uniform3f(u.uPop, pop?.x || 0, pop?.y || 0, pop ? Math.exp((pop.at - t) * 9) * (pop.power || 1) : 0);
+            } else {
+                gl.uniform1f(u.uColor, order.color ? 1 : 0);
+                gl.uniform1f(u.uWear, order.wear ?? .8);
+                gl.uniform1f(u.uCue, order.cueMarks && ((left < 8 && left > 7.83) || (left < 1.4 && left > 1.23)) ? 1 : 0);
+            }
             gl.uniform2f(u.uPx, 1 / canvas.width, 1 / canvas.height);
             triangle();
             measure();
@@ -331,7 +377,7 @@ window.Reel = (() => {
             if (meter.ready) {
                 const px = new Uint8Array(4);
                 gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px);
-                light = (px[0] * .3 + px[1] * .55 + px[2] * .15) / 255 * clamp((order.length - now) / .35);
+                light = (px[0] * .3 + px[1] * .55 + px[2] * .15) / 255 * clamp(((order.length || Infinity) - now) / .35);
             }
             gl.bindFramebuffer(gl.FRAMEBUFFER, meter.fb);
             gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, film.t, meter.level);
@@ -343,7 +389,7 @@ window.Reel = (() => {
         function turn(ms) {
             if (!running) return;
             if (!started) started = ms;
-            const t = (ms - started) / 1000, n = Math.floor(t * FPS);
+            const t = (ms - started) / 1000, rate = live && quality === 1 ? 60 : FPS, n = Math.floor(t * rate);
             if (n !== frame) {
                 frame = n;
                 const cues = order.cues || [];
@@ -354,21 +400,21 @@ window.Reel = (() => {
                     api.onend?.();
                     return;
                 }
-                show(n / FPS);
+                show(n / rate);
                 api.onframe?.(t, light);
             }
             requestAnimationFrame(turn);
         }
 
         const api = {
-            canvas, load, show,
+            canvas, load, develop, show,
             get light() { return light; },
             get time() { return now; },
             get length() { return order?.length || 0; },
-            size(cssWidth) {
-                const wide = Math.min(1440, Math.round(cssWidth * Math.min(2, window.devicePixelRatio || 1) * (quality < 1 ? .6 : 1)));
-                canvas.width = wide;
-                canvas.height = Math.round(wide * H / W);
+            /** Give the canvas as many pixels as it can use at this width on the page. */
+            size(across) {
+                canvas.width = Math.min(live ? 2000 : 1440, Math.round(across * Math.min(live ? 1.5 : 2, window.devicePixelRatio || 1) * (quality < 1 ? .6 : 1)));
+                canvas.height = Math.round(canvas.width / wide);
             },
             play(from = 0) {
                 started = from ? performance.now() - from * 1000 : 0;

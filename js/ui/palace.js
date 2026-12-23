@@ -8,11 +8,12 @@ window.Palace = (() => {
     const HOUSE = [1536, 864], FRAME = { x: 767.5, y: 421, h: 345 };
     let room = null;
 
-    function build(label) {
+    async function build(label) {
+        await window.ArtBank.need('scene-palace-interior');
         const dialog = document.createElement('dialog');
         dialog.className = 'palace';
         dialog.setAttribute('aria-label', label);
-        const matte = window.ArtBank.path('mattes/palace-interior.webp');
+        const matte = window.ArtBank.url('palace-interior');
         dialog.innerHTML = `<div class="palace-house">
                 <img src="${matte}" alt=""><i class="palace-night"></i>
                 <img class="palace-spill" src="${matte}" alt=""><i class="palace-mask"></i>
@@ -40,7 +41,7 @@ window.Palace = (() => {
     /** `make` returns a promise of a cutting order. */
     async function run(make, { label = 'Screening', done } = {}) {
         if (room) close();
-        const dialog = build(label), canvas = dialog.querySelector('canvas'), says = dialog.querySelector('.palace-says');
+        const dialog = await build(label), canvas = dialog.querySelector('canvas'), says = dialog.querySelector('.palace-says');
         const mine = room = { dialog, near: false, done };
         if (window.LotStage) window.LotStage.paused = true;
         place();

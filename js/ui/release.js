@@ -20,6 +20,14 @@ window.ReleaseDesk = (function () {
     const report = film => box.getSettlement(film);
     let dialog;
 
+    /** The one-sheet that goes out with the prints, and the trailer that goes with it. */
+    function bill(f) {
+        const sheet = window.OneSheet;
+        if (!sheet) return '';
+        return '<div class="rd-bill">' + sheet.sheet(f, { snipe: sheet.snipe(f) }) +
+            (window.Trailers?.can() ? '<button type="button" data-trailer>Run the trailer</button>' : '') + '</div>';
+    }
+
     function creditLine(film, result) {
         const text = [film.genre, 'Final cut ' + (film.finalQuality ?? film.scriptQuality) + '/100',
             'Cost ' + cash(result.cost), result.complete ? null : 'Cash ' + cash(state().cash)];
@@ -28,7 +36,7 @@ window.ReleaseDesk = (function () {
 
     // Reviews change with the notices and players on the call sheet.
     // The flavor text is stable and never consumes a simulation draw.
-    function clipping(f, r) {
+    function notice(f, r) {
         const player = lead(f), director = dir(f);
         const options = {
             rave: [
@@ -61,11 +69,15 @@ window.ReleaseDesk = (function () {
                 'The word “End” has seldom looked better in lights.'
             ]
         }[r.review];
-        if (!options) return '';
+        if (!options) return { quote: '', critic: '' };
         const hash = window.GameRNG?.hashStr(f.title + f.id) || 0;
-        const critic = ['Ida Bell', 'Cal Baxter', 'Marie Fay', 'J. P. Lovett'][(hash >>> 12) % 4];
-        return '<blockquote>“' + esc(options[hash % options.length]) + '”<cite>' +
-            esc(critic) + ' &nbsp;·&nbsp; ' + esc(r.review) + ' notices</cite></blockquote>';
+        return { quote: options[hash % options.length],
+            critic: ['Ida Bell', 'Cal Baxter', 'Marie Fay', 'J. P. Lovett'][(hash >>> 12) % 4] };
+    }
+    function clipping(f, r) {
+        const { quote, critic } = notice(f, r);
+        return quote && '<blockquote>“' + esc(quote) + '”<cite>' + esc(critic) + ' &nbsp;·&nbsp; ' +
+            esc(r.review) + ' notices</cite></blockquote>';
     }
 
     function drivers(f, plan) {
@@ -202,7 +214,7 @@ window.ReleaseDesk = (function () {
             (r.week === 1 && q?.opening ? '<p>Opening sales ' + pct(r.opening / q.opening) + ' against forecast.</p>' : '') +
             (r.canExpand ? '<button type="button" class="rd-jump">Review the 150-theater offer ↓</button>' : '') +
             (d.sequelTitle ? '<p class="rd-sequel">New script on your desk &nbsp; <b>' + esc(d.sequelTitle) + '</b></p>' : '') +
-            '</section><section><div class="rd-tagline">' + (sale ? 'Regional sale' : esc(booking) + ' · ' + (f.theaterCount || q?.theaters || '') + ' houses') +
+            bill(f) + '</section><section><div class="rd-tagline">' + (sale ? 'Regional sale' : esc(booking) + ' · ' + (f.theaterCount || q?.theaters || '') + ' houses') +
             '</div>' + (!sale && r.week ? takings(r) : '') + (r.week ? row('Box office gross', cash(r.gross)) : '') +
             ledger + projection + (extra ? row(extraNet === null ? 'Extra prints included' : 'Net from expansion alone', extraNet === null ? cash(extra.cost) : change(extraNet)) : '') +
             (notices ? '<p>' + notices + ' from the notices.</p>' : '') +
@@ -220,8 +232,9 @@ window.ReleaseDesk = (function () {
         const heading = r.complete ? 'Settlement' : published && r.week ? 'Box office' : published ? 'Opening night' : 'Bookings';
         dialog.innerHTML = '<header><strong>' + heading + '</strong><span>' + esc(date(when?.date || when || film.releaseDate)) +
             '</span><button type="button" data-close aria-label="Close release desk">×</button></header>' +
-            '<div class="rd-page"><div class="rd-eyebrow">' + (published ? esc(r.headline) : 'Distribution circular') + '</div>' +
-            '<h2 id="rd-title" tabindex="-1">' + esc(film.title) + '</h2><div class="rd-credit">' + creditLine(film, r) + '</div>' +
+            '<div class="rd-page"><div class="rd-head">' + (published ? '' : bill(film)) +
+            '<div class="rd-eyebrow">' + (published ? esc(r.headline) : 'Distribution circular') + '</div>' +
+            '<h2 id="rd-title" tabindex="-1">' + esc(film.title) + '</h2><div class="rd-credit">' + creditLine(film, r) + '</div></div>' +
             (published ? reportPage(film, r) : dealSheet(film)) + '<div role="alert"></div></div>';
         dialog.scrollTop = 0;
         dialog.querySelector('h2').focus({preventScroll:true});
@@ -252,6 +265,7 @@ window.ReleaseDesk = (function () {
             if (!b || !node.contains(b)) return;
             e.stopPropagation();
             if (b.hasAttribute('data-close')) return close();
+            if (b.hasAttribute('data-trailer')) return window.Trailers.run(f);
             if (b.matches('.rd-jump')) {
                 const offer = node.querySelector('.rd-expand');
                 offer.scrollIntoView({block: 'center'});
@@ -276,6 +290,7 @@ window.ReleaseDesk = (function () {
             if (window.SaveLoadSystem?.isIronmanMode?.()) window.SaveLoadSystem.ironmanSave(state());
             window.AudioSystem?.playSFX?.(key === 'states_rights' ? 'cash_register' : 'film_release');
             render(f);
+            if (key !== 'expand') window.Premiere?.attend(f, { done: () => dialog?.querySelector('h2').focus({preventScroll:true}) });
         });
         document.body.appendChild(node);
         if (node.showModal) node.showModal();
@@ -284,5 +299,5 @@ window.ReleaseDesk = (function () {
         return true;
     }
 
-    return { open, close, report };
+    return { open, close, report, notice };
 })();

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn the master paintings into the files the game ships.
 
-    python3 scripts/pack-art.py MASTERS [--depth DIR] [posters faces reels newsreel press mattes]
+    python3 scripts/pack-art.py MASTERS [--depth DIR] [posters faces reels newsreel press scenes]
 
 MASTERS holds one folder of .webp files per kind. Pictures that only the page
 shows are written as plain .webp. Pictures the projector or the lot has to
@@ -167,16 +167,17 @@ def press(src, _):
     print(f'assets/images/press  {total / 1024:.0f} KB')
 
 
-def mattes(src, _):
-    out = IMAGES / 'mattes'; out.mkdir(parents=True, exist_ok=True); total = 0
+def scenes(src, deep):
     for p in sorted((src / 'mattes').glob('*.webp')):
-        data = webp(fit(trimmed(p, 'mattes'), 1536, 864), 80); total += len(data)
-        (out / p.name).write_bytes(data)
-    print(f'assets/images/mattes  {total / 1024:.0f} KB')
+        w, h = (1672, 941) if p.stem.startswith('palace') and p.stem != 'palace-interior' else (1536, 864)
+        table = {p.stem: webp(fit(trimmed(p, 'mattes'), w, h), 80)}
+        d = depth(deep, f'mattes/{p.stem}', (256, 144))
+        if d: table[p.stem + '~'] = d
+        script(f'scene-{p.stem}', table, f'Scene painting: {p.stem}.')
 
 
 if __name__ == '__main__':
-    kinds = dict(posters=posters, faces=faces, reels=reels, newsreel=newsreel, press=press, mattes=mattes)
+    kinds = dict(posters=posters, faces=faces, reels=reels, newsreel=newsreel, press=press, scenes=scenes)
     a = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     a.add_argument('masters', type=Path); a.add_argument('--depth', type=Path)
     a.add_argument('kinds', nargs='*', metavar='kind', help=' '.join(kinds))

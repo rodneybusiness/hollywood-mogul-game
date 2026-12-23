@@ -42,7 +42,9 @@ window.Honors = (function () {
         const contenders = entries.filter(cat => ceremony.nominations?.[cat.id]?.some(f => !f.isRival));
         const historical = academy.HISTORICAL_WINNERS[ceremony.honoringYear];
         const screening = window.HollywoodMogul.getGameState().awardCampaigns?.[ceremony.honoringYear];
-        let position = replay || !contenders.length ? contenders.length : -1;
+        // A live ceremony is held on the stage. The count waits on the desk behind it.
+        const staged = !replay && !container && window.HollywoodMogul.getGameState().interactiveCuts && window.AcademyNight;
+        let position = replay || staged || !contenders.length ? contenders.length : -1;
 
         function draw() {
             const done = position >= contenders.length;
@@ -117,7 +119,10 @@ window.Honors = (function () {
             card.querySelector('.honor-actions').remove();
             container.appendChild(card);
         } else {
-            window.HollywoodMogul.showModal(card);
+            window.HollywoodMogul.showModal(card, staged && { onShow: () => {
+                window.AcademyNight.attend(ceremony, { done: () => card.querySelector('[data-honor="next"]')?.focus({ preventScroll: true }) })
+                    .catch(() => window.Stage.open?.close());
+            } });
         }
     }
 

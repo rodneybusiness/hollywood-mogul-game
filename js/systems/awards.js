@@ -638,12 +638,38 @@ window.AwardsSystem = (function() {
         return winners;
     }
 
+    // Rival pictures arrive as titles. Acting and directing nominees need a
+    // name as well, so the roster lends one per picture. The name is hashed
+    // from the title after the votes are in and changes no score or contract.
+    function castRivals(nominations, state, year) {
+        const roster = window.TalentRoster, credits = {};
+        if (!roster || !window.GameRNG) return credits;
+        const taken = new Set((state.contractPlayers || []).map(c => c.name));
+        getEligibleFilms(state, year).forEach(f => [f.director, ...(f.leadActors || [])].forEach(t => t?.name && taken.add(t.name)));
+        const actors = roster.getAvailableActors(year, state);
+        const pools = {
+            best_actor: actors.filter(t => t.gender === 'male'),
+            best_actress: actors.filter(t => t.gender === 'female'),
+            best_director: roster.getAvailableDirectors(year, state)
+        };
+        for (const [category, pool] of Object.entries(pools)) {
+            const free = pool.filter(t => !taken.has(t.name)).sort((a, b) => a.name < b.name ? -1 : 1);
+            credits[category] = new Map();
+            for (const film of (nominations[category] || []).filter(f => f.isRival)) {
+                if (!free.length) break;
+                const [person] = free.splice(window.GameRNG.hashStr(category + film.title + year) % free.length, 1);
+                credits[category].set(film, person.name);
+            }
+        }
+        return credits;
+    }
+
     // Store a compact credit instead of serializing the full film up to
     // twelve times in each save (weekly grosses, production events, cast…).
-    function credit(film, category) {
-        let person;
-        if (category === 'best_director') person = film.director;
-        if (category === 'best_actor' || category === 'best_actress') person = film.star;
+    function credit(film, category, cast) {
+        let person = cast[category]?.get(film);
+        if (category === 'best_director') person = film.director || person;
+        if (category === 'best_actor' || category === 'best_actress') person = film.star || person;
         return { id: film.id, title: film.title, studio: film.studio, person, isRival: film.isRival };
     }
 
@@ -657,13 +683,13 @@ window.AwardsSystem = (function() {
         const random = ballotRandom(state, honoringYear);
         const field = [...eligible.map(f => playerEntry(f, state)), ...rivalEntries(state, honoringYear, random)];
         const {ballot: nominations, changed, closest} = generateNominations(field, state, honoringYear, random);
-        const winners = determineWinners(nominations, state, random);
+        const winners = determineWinners(nominations, state, random), cast = castRivals(nominations, state, honoringYear);
         const ceremony = { year, honoringYear, nominations: {}, winners: {},
             playerNominations: 0, playerWins: 0, eligible: eligible.length,
             screeningChanges: changed, closestMiss: closest };
         for (const {id} of categories) {
-            ceremony.nominations[id] = nominations[id].map(f => credit(f, id));
-            ceremony.winners[id] = credit(winners[id], id);
+            ceremony.nominations[id] = nominations[id].map(f => credit(f, id, cast));
+            ceremony.winners[id] = credit(winners[id], id, cast);
         }
         for (const film of eligible) {
             film.oscarCategories = categories.filter(c => winners[c.id].id === film.id).map(c => c.name);
