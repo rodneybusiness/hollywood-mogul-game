@@ -71,7 +71,7 @@ window.Screening = (function () {
         "The Slender Gentleman": strip("One olive short", "The detective is explaining the murder to six dinner guests. His wife has worked it out already and is trying to tell him with the olives.",
             ["Stay on the olives. Make us do the arithmetic.", "My wife got it. I distinctly heard a man in the balcony get it too."],
             ["The murderer leans over and eats the evidence.", "I hope that pair will be solving murders for a good long time."]),
-        "King Kong's Wrath": strip("Full fare", "A ticket taker in the path of the commotion stays at his post. He has one line and a card from the union.",
+        "The Great Ape": strip("Full fare", "A ticket taker in the path of the commotion stays at his post. He has one line and a card from the union.",
             ["Play it on his face. Let the light go out slowly.", "It took forever for that shadow to get across one little fellow."],
             ["Give him the line. “Children under twelve, half price.”", "That fellow in the booth was worth the admission."]),
         "The Private Life of a King": strip("One small alteration", "The royal dressmaker keeps a book of measurements. A new queen has been announced.",
