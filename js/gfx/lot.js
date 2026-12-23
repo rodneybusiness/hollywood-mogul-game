@@ -89,6 +89,7 @@ window.LotView = (() => {
         return isNaN(d) ? new Date(Date.UTC(1933, 0, 2)) : d;
     };
     const MAKING = ['DEVELOPMENT', 'PRE_PRODUCTION', 'PRINCIPAL_PHOTOGRAPHY', 'POST_PRODUCTION'];
+    const FINISHED = ['COMPLETED', 'DISTRIBUTION_PREP', 'POST_PRODUCTION'];
     const BOARD = {
         DEVELOPMENT: 'Script',
         PRE_PRODUCTION: 'Building sets',
@@ -150,7 +151,10 @@ window.LotView = (() => {
             )
             .sort((a, b) => b.at - a.at);
         const mine = showing[0],
-            fresh = mine && t - new Date(mine.releaseDate) < 22 * DAY;
+            fresh = mine && t - new Date(mine.releaseDate) < 22 * DAY,
+            next = (state?.completedFilms || [])
+                .concat(state?.activeFilms || [])
+                .find(f => FINISHED.includes(f.phase));
         return {
             owned,
             date,
@@ -162,6 +166,7 @@ window.LotView = (() => {
             studio: state?.studioName || 'Your Studio',
             mine,
             fresh,
+            bill: mine || next,
             rivals,
             night: t >= Date.UTC(1942, 7, 20) && t < Date.UTC(1943, 10, 1) ? 'dimout' : '',
             war: t >= Date.UTC(1941, 11, 8) && t < Date.UTC(1945, 8, 2),
@@ -182,11 +187,13 @@ window.LotView = (() => {
     const faces = () =>
         document.fonts
             ? Promise.all(
-                  Object.values(FACE).map(f => document.fonts.load('40px "' + f + '"', 'AZaz09').catch(() => []))
+                  Object.values(FACE)
+                      .map(f => document.fonts.load('40px "' + f + '"', 'AZaz09').catch(() => []))
+                      .concat(window.OneSheet.ready())
               )
             : Promise.resolve();
 
-    function letter(canvas, v) {
+    function letter(canvas, v, painting) {
         const c = canvas.getContext('2d');
         if (!c) return;
         c.clearRect(0, 0, SHEET, SHEET);
@@ -273,15 +280,7 @@ window.LotView = (() => {
                   : v.t >= Date.UTC(1933, 3, 7) && v.year < 1934
                     ? ['Beer Is Back', 'Legal since April. Cold since Tuesday', '#14403b', '#ffd58a']
                     : ['Canyon Homesites', 'Lots from $900. No smoke, no snow', '#a8371f', '#fff3d8'];
-        const ad = v.mine
-                ? [
-                      v.mine.title,
-                      (v.mine.leadActors?.[0]?.name || '') + ' in the picture everybody is reviewing',
-                      '#a8371f',
-                      '#ffe2a6'
-                  ]
-                : bills,
-            rival = v.rivals.find(r => r.title !== show.title) || v.rivals[0];
+        const rival = v.rivals.find(r => r.title !== show.title) || v.rivals[0];
         const board = (key, b, script) => {
             fill(key, b[2]);
             rule(key, 0.045, 0.02, b[3], 0.015);
@@ -294,7 +293,48 @@ window.LotView = (() => {
             });
             text(key, b[1], FACE.serif, b[3], { h: 0.135, y: 0.79, weight: 700 });
         };
-        board('billA', ad);
+        /** A twenty-four sheet: the painting, the title in the poster's own lettering, and when to come. */
+        const poster = (key, f, line) => {
+            const [x, y, w, h] = PX[key],
+                S = window.OneSheet,
+                ink = S.scheme(f),
+                style = S.letters(f),
+                art = painting ? h * 1.3 : 0,
+                room = w - art,
+                cx = x + art + room / 2;
+            fill(key, ink.band);
+            if (painting) {
+                const tall = painting.width / 1.3;
+                c.drawImage(painting, 0, (painting.height - tall) * 0.35, painting.width, tall, x, y, art, h);
+                c.fillStyle = ink.accent;
+                c.fillRect(x + art, y, 8, h);
+            }
+            for (const r of S.setTitle(f.title, style, room * 0.88, h * 0.58, 2)) {
+                c.save();
+                c.textBaseline = 'alphabetic';
+                if ('letterSpacing' in c) c.letterSpacing = '0px';
+                c.font = (style.weight || 400) + ' ' + r.size + 'px "' + style.face + '"';
+                const wide = r.width / c.measureText(r.text).width;
+                for (const [off, color] of [
+                    [5, ink.shade],
+                    [0, ink.title]
+                ]) {
+                    c.setTransform(wide, 0, 0, r.tall, cx + off, y + h * 0.1 + r.y + off);
+                    c.fillStyle = color;
+                    c.fillText(r.text, 0, 0);
+                }
+                c.restore();
+            }
+            text(key, up(line), FACE.poster, ink.ink, {
+                h: 0.17,
+                y: 0.86,
+                cx: (art + room / 2) / w,
+                pad: 0.5 - (room * 0.44) / w,
+                track: 0.12
+            });
+        };
+        if (v.bill) poster('billA', v.bill, v.mine ? 'Now at the Palace' : 'Coming soon to the Palace');
+        else board('billA', bills);
         board('billB', rival ? [rival.title, 'From ' + rival.by, '#14403b', '#f6efda'] : bills, true);
         const sign = (key, words, color = '#ffd58a', face = FACE.deco) =>
             text(key, words, face, color, { h: 0.7, y: 0.55 });
@@ -694,9 +734,11 @@ window.LotView = (() => {
 
         let now = read(null, new Map());
         const bays = new Map();
-        let stamp = '';
+        let stamp = '',
+            billed = '',
+            painting = null;
         function reletter() {
-            letter(sheet, now);
+            letter(sheet, now, painting);
             if (atlas) gl.deleteTexture(atlas);
             atlas = K.imageTexture(gl, sheet, { mips: true, flip: false });
             const an = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -909,12 +951,14 @@ window.LotView = (() => {
                 now.year,
                 now.boards,
                 now.mine?.id,
+                now.bill?.id,
                 now.fresh,
                 now.rivals[0]?.title,
                 now.rivals[1]?.title,
                 now.war,
                 [...now.owned]
             ]);
+            hang();
             for (const p of parts) {
                 const on = visible(p);
                 if (on && !p.on && !first && !p.plot && !p.of) {
@@ -942,6 +986,24 @@ window.LotView = (() => {
             dirty = true;
             shadowDirty = true;
             wake();
+        }
+        /** Send to the vault for the painting on the billboard. */
+        function hang() {
+            const key = now.bill ? window.OneSheet.painting(now.bill) : '';
+            if (key === billed) return;
+            billed = key;
+            painting = null;
+            stamp = '';
+            if (key)
+                window.ArtBank.need('boards')
+                    .then(() => window.ArtBank.image(key))
+                    .then(print => {
+                        if (billed !== key || !print) return;
+                        painting = print;
+                        reletter();
+                        dirty = true;
+                        wake();
+                    });
         }
         const rest = () => night ?? HOURS[now.week % HOURS.length];
         /** Let the days go by. The clock always lands on this week's hour. */

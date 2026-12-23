@@ -102,8 +102,19 @@ window.LotStage = (() => {
         node.style.transform = `translate(${Math.round(Math.max(wide, Math.min(box.width - wide, x)))}px,${Math.round(Math.max(node.offsetHeight + 2, top))}px) translate(-50%,-100%)`;
         node.classList.toggle('away', !ahead || top > box.height + 10 || x < -40 || x > box.width + 40);
     }
-    /** Two stages can stand one behind the other. The farther sign moves up until both can be read. */
+    /** The words printed over the view from the office, line by line. */
+    function headline() {
+        const line = document.createRange();
+        return [...document.querySelectorAll('#dashboard-section .o-hero > *')].map(node => {
+            line.selectNodeContents(node);
+            const { left, right, top, bottom } = line.getBoundingClientRect();
+            return { left: left - 8, right: right + 8, top: top - 4, bottom };
+        });
+    }
+    /** A sign moves up until it's clear of the headline and of any stage in front. */
     function spread() {
+        const words = section === 'dashboard' ? headline() : [],
+            ceiling = by('lot-window').getBoundingClientRect().top;
         const hung = signs
             .filter(([node]) => !node.classList.contains('away'))
             .map(([node]) => {
@@ -113,7 +124,7 @@ window.LotStage = (() => {
             .sort((a, b) => b.bottom - a.bottom);
         hung.forEach((sign, i) => {
             let up = 0;
-            for (const below of hung.slice(0, i))
+            for (const below of [...words, ...hung.slice(0, i)].sort((a, b) => b.bottom - a.bottom))
                 if (
                     sign.left < below.right + 4 &&
                     sign.right > below.left - 4 &&
@@ -125,6 +136,8 @@ window.LotStage = (() => {
             sign.top -= up;
             sign.bottom -= up;
             sign.node.style.transform += ` translateY(${-Math.round(up)}px)`;
+            // In a window this short there is no room left above the headline.
+            if (sign.top < ceiling) sign.node.classList.add('away');
         });
     }
     function onFrame() {
