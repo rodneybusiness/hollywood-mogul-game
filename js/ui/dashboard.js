@@ -397,6 +397,8 @@ window.DashboardUI = (() => {
         const root=by('notifications');
         if(!root)return;
         while(root.children.length>=2)root.firstChild.remove();
+        // Under the navigation, so a notice never sits on the date or the buttons.
+        root.style.top=Math.max(12,Math.round((by('game-navigation')?.getBoundingClientRect().bottom||0)+10))+'px';
         root.appendChild(node);
         setTimeout(()=>node.remove(),3200);
     }

@@ -1,31 +1,91 @@
-/* A work print note flips to a preview slip after the studio makes its cut. */
+/* The cutting room at night: the painting, the scene on paper, and each way to
+   end it on its own trim of film. The choice comes back as a preview card. */
 #modal-content:has(> .cut-room) {
-    width: min(830px, 96vw);
+    width: min(940px, 96vw);
     max-width: 96vw;
-    max-height: 92vh;
-    max-height: 92dvh;
-    overflow: auto;
-    overscroll-behavior: contain;
+    max-height: 94vh;
+    max-height: 94dvh;
+    overflow: hidden;
     border: 0;
     border-radius: 3px;
     padding: 0;
     background: #f6efda;
-    box-shadow: 0 24px 90px #0008;
+    box-shadow: 0 24px 90px #000a;
     animation: none;
 }
 #modal-content:has(> .cut-room)::before,
 #modal-content:has(> .cut-room)::after { display: none; }
-#modal-content:has(> .cut-result) { width: min(540px, 96vw); }
+#modal-content:has(> .cut-result) { width: min(640px, 96vw); }
 .cut-room {
     --cut-ink: #132821;
     --cut-red: #a52d1f;
-    padding: clamp(18px, 4vw, 36px);
+    display: flex;
+    flex-direction: column;
+    max-height: 94vh;
+    max-height: 94dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
     color: var(--cut-ink);
     text-align: left;
     font: 16px/1.45 Lato, sans-serif;
     text-shadow: none;
     overflow-wrap: anywhere;
     background: linear-gradient(108deg, #f9f3e2, #f0e6ca);
+}
+
+/* The painting gives up its height before a choice goes below the fold. */
+.cut-set {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 0 1 min(330px, 41vw);
+    min-height: 128px;
+    overflow: hidden;
+    padding: 15px clamp(16px, 3vw, 34px) 17px;
+    background: #0d1c1a;
+    color: #f8ecd0;
+}
+.cut-scenery {
+    position: absolute;
+    inset: 50% 0 auto;
+    aspect-ratio: 16 / 9;
+    transform: translateY(-52%);
+    animation: cut-in 9s ease-out both;
+}
+.cut-scenery img { display: block; width: 100%; height: 100%; opacity: 0; }
+.cut-scenery img[src] { opacity: 1; transition: opacity .6s; }
+.cut-lamp {
+    position: absolute;
+    inset: 22% 32% 34% 27%;
+    background: radial-gradient(closest-side, #ffd977b8, #ffc04a42 48%, #0000);
+    mix-blend-mode: screen;
+    animation: cut-lamp 7s linear infinite;
+}
+.cut-rain {
+    position: absolute;
+    left: 64.6%;
+    top: 4%;
+    width: 32%;
+    height: 41%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120' stroke='%23cfe6ea' stroke-linecap='round'%3E%3Cpath d='M9 6l-1 17M31 41l-1 21M52 12l-1 14M73 66l-1 19M20 88l-1 16M62 97l-1 15M84 26l-1 12M43 72l-1 11' stroke-opacity='.5'/%3E%3C/svg%3E");
+    animation: cut-rain .62s linear infinite;
+}
+.cut-set::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#0a1614b3, #0a161400 30%, #0a161400 45%, #0a1614e6);
+}
+.cut-set > :is(.cut-label, .cut-head, .cut-sheet) { position: relative; z-index: 1; }
+.cut-set > .cut-sheet {
+    position: absolute;
+    right: clamp(16px, 3vw, 34px);
+    bottom: 15px;
+    height: min(200px, 100% - 30px);
+    aspect-ratio: 270 / 411;
+    transform: rotate(1.6deg);
+    filter: drop-shadow(0 8px 10px #000a);
 }
 .cut-room .cut-label, .cut-room .cut-rule {
     display: flex;
@@ -36,30 +96,32 @@
     font-weight: 700;
     letter-spacing: .13em;
 }
-.cut-label {
-    border-bottom: 3px double;
-    padding-bottom: 9px;
-}
 .cut-label > :first-child { flex-shrink: 0; }
+.cut-head { max-width: calc(100% - min(150px, 29vw)); }
+.cut-head .cut-label { margin-bottom: 5px; color: #f1cf86; text-shadow: 0 1px 6px #000; }
 .cut-room .cut-label > :last-child, .cut-rule > :last-child { text-align: right; }
 .cut-room h2 {
-    color: var(--cut-ink);
-    font: 900 clamp(28px, 4vw, 40px)/1.08 "Playfair Display", Georgia, serif;
-    letter-spacing: -.025em;
-    margin: 18px 0 12px;
+    font: 900 clamp(31px, 5vw, 52px)/1.04 "Playfair Display", Georgia, serif;
+    letter-spacing: -.02em;
+    margin: 0;
+    color: inherit;
     text-transform: none;
-    text-shadow: none;
+    text-shadow: 0 2px 18px #000c;
     text-align: inherit;
+    text-wrap: balance;
 }
 .cut-room h2:focus { outline: none; }
+
+.cut-paper { flex: none; padding: clamp(14px, 2.2vw, 22px) clamp(16px, 3vw, 34px) 18px; }
 .cut-room .cut-scene {
     font: 400 clamp(17px, 2vw, 21px)/1.37 Georgia, serif;
-    max-width: 64ch;
+    max-width: 68ch;
     color: var(--cut-ink);
-    margin: 0 0 22px;
+    margin: 0 0 14px;
 }
+.cut-room .cut-scene + .cut-legend { margin: -4px 0 12px; }
 .cut-rule {
-    padding: 10px 0;
+    padding: 9px 0;
     border-top: 1px solid #13282154;
 }
 .cut-rule > :first-child { color: var(--cut-red); }
@@ -67,72 +129,97 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    gap: 10px;
+    gap: 12px;
 }
+
+/* A trim of film. The holes let the paper through until you lift it to the light. */
 .cut-room button.cut-option {
+    --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='15'%3E%3Crect x='4.5' y='4' width='10' height='7' rx='1.7' fill='%23efe5c9'/%3E%3C/svg%3E");
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
     margin: 0;
-    text-align: left;
+    padding: 15px 7px;
+    border: 0;
+    border-radius: 2px;
+    background: var(--hole) left top / 19px 15px repeat-x, var(--hole) left bottom / 19px 15px repeat-x, linear-gradient(100deg, #2b1d12, #17100b 45%, #241910);
     color: var(--cut-ink);
     font: inherit;
-    font-weight: 700;
+    text-align: left;
     text-transform: none;
     letter-spacing: normal;
-    border: 1px solid #988f74;
-    border-top: 3px solid var(--cut-ink);
-    background: #fffaf0a3;
-    border-radius: 1px;
-    padding: 14px;
-    cursor: pointer;
-    transition: color .15s, background-color .15s;
     white-space: normal;
+    cursor: pointer;
+    box-shadow: 0 7px 12px -8px #000b;
+    transition: transform .16s, box-shadow .16s;
 }
-.cut-by, .cut-credit {
-    color: var(--cut-red);
-    font-size: 12px;
-    line-height: 1.3;
+.cut-frame {
+    flex: 1;
+    display: grid;
+    grid-template: auto auto 1fr auto auto / 62px minmax(0, 1fr);
+    align-content: start;
+    gap: 0 12px;
+    padding: 11px 12px 12px;
+    border-radius: 3px;
+    background: #f7f0dc;
+    transition: background-color .16s;
 }
-.cut-credit { margin-top: 5px; }
-.cut-choice { margin: 9px 0 14px; line-height: 1.25; font-size: 17px; }
-.cut-impact {
-    font-size: 14px;
-    font-weight: 700;
-    margin-top: auto;
-    font-variant-numeric: tabular-nums;
+.cut-frame > .face { grid-row: 1 / span 2; align-self: start; box-shadow: 0 0 0 1px #0004; }
+.of-2 .cut-frame { grid-template: auto auto 1fr auto / 106px minmax(0, 1fr); gap: 0 16px; padding: 13px 14px; }
+.of-2 .cut-frame > .face { grid-row: 1 / span 4; }
+.cut-by { align-self: end; color: #5c5a4a; font-size: 13px; line-height: 1.3; }
+.cut-by b { display: block; color: var(--cut-red); font-size: 16px; }
+.cut-choice { grid-column: 1 / -1; margin: 9px 0 11px; font-size: 18px; font-weight: 700; line-height: 1.27; }
+.cut-impact { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cut-frame > :is(.cut-impact, .cut-credit) { grid-column: 1 / -1; }
+.of-2 .cut-frame > :is(.cut-choice, .cut-impact, .cut-credit) { grid-column: 2; }
+.cut-credit { margin-top: 4px; color: var(--cut-red); font-size: 13px; font-weight: 700; line-height: 1.3; }
+.cut-room button.cut-option:disabled { cursor: not-allowed; }
+.cut-room button.cut-option:disabled .cut-frame { background: #c9c1ab; opacity: .72; }
+.cut-room button.cut-option:is(:focus-visible, :hover):enabled {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 22px -12px #000b, 0 0 34px #ffca5a8c;
 }
-.cut-room button.cut-option:disabled {
-    opacity: .68;
-    cursor: not-allowed;
-}
-.cut-room button.cut-option:is(:focus-visible,:hover):enabled {
-    color: #f6efda;
-    background: var(--cut-ink);
-    border-color: var(--cut-ink);
-}
-.cut-room button.cut-option:is(:focus-visible,:hover):enabled :is(.cut-by,.cut-credit) { color: #f7cb7f; }
+.cut-room button.cut-option:is(:focus-visible, :hover):enabled .cut-frame { background: radial-gradient(circle at 50% 35%, #fffcec, #ffefb4); }
 .cut-room button:focus-visible {
     outline: 3px solid var(--cut-red);
     outline-offset: 2px;
 }
 .cut-room .cut-legend {
     font-size: 14px;
-    margin: 14px 0 0;
+    margin: 12px 0 0;
     color: #4d5449;
 }
 .cut-error { color: var(--cut-red); }
-.cut-result {
-    text-align: center;
-    background: repeating-linear-gradient(0deg, #473c2509 0 1px, transparent 1px 28px), #f8f0d9;
+.cut-room .cut-premise { color: #81432e; font: italic 17px/1.4 Georgia, serif; margin: 0 0 10px; }
+
+/* What the house wrote down on its way out. */
+.cut-result .cut-set { flex-basis: min(330px, 52vw); padding: 0; }
+.cut-result .cut-set img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cut-result .cut-set::after { background: linear-gradient(#0000 55%, #0009); }
+.cut-card {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: min(520px, calc(100% - 32px));
+    margin: -96px auto 0;
+    padding: 15px 22px 16px;
+    transform: rotate(-.8deg);
+    background: #efe6cd;
+    box-shadow: 0 1px 2px #0006, 0 18px 30px -14px #000c;
+    animation: cut-card .5s cubic-bezier(.2, .9, .3, 1.15) both;
 }
-.cut-result blockquote {
-    margin: 25px 0;
-    font: italic clamp(20px,3.5vw,26px)/1.36 Georgia, serif;
-    color: #203e4b;
-}
+.cut-card .cut-label { padding-bottom: 7px; border-bottom: 2px solid #6d6552; color: #6d6552; font: 18px/1 "League Gothic", Impact, sans-serif; letter-spacing: .08em; }
+.cut-card h2 { margin-top: 11px; font-size: 19px; letter-spacing: 0; text-shadow: none; color: #6d6552; }
+.cut-card blockquote { margin: 7px 0 15px; font: clamp(19px, 3.2vw, 24px)/1.36 "Special Elite", Courier, monospace; color: #1c1a17; }
+.cut-room .cut-marks { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; color: #6d6552; font: 17px/1.3 "League Gothic", Impact, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+.cut-marks span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border: 1.5px solid #6d6552; vertical-align: -1px; }
+.cut-marks .on { color: #1c1a17; }
+.cut-marks .on::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M3 10l6 8L21 1' fill='none' stroke='%231c1a17' stroke-width='4'/%3E%3C/svg%3E") 1px -2px / 16px 16px no-repeat; }
+.cut-print { flex: none; padding: 20px clamp(18px, 5vw, 60px) 24px; text-align: center; }
+.cut-print .cut-legend + .cut-impact { margin-top: 12px; }
+.cut-room .cut-print .cut-note { margin: 0 0 9px; color: var(--cut-ink); font-size: 17px; }
 .cut-stamp {
-    display: inline-block;
+    display: table;
+    margin: 0 auto 13px;
     transform: rotate(-3deg);
     border: 3px double var(--cut-red);
     color: var(--cut-red);
@@ -140,10 +227,10 @@
     font: 700 14px/1.4 "Courier New", monospace;
     text-transform: uppercase;
     letter-spacing: .12em;
+    animation: cut-stamp .28s .45s cubic-bezier(.3, 1.5, .5, 1) both;
 }
-.cut-result .cut-note { color: var(--cut-ink); margin: 18px 0 5px; }
 .cut-result .cut-next {
-    margin-top: 18px;
+    margin-top: 16px;
     background: var(--cut-ink);
     color: #f6efda;
     min-height: 46px;
@@ -153,21 +240,41 @@
     cursor: pointer;
 }
 .cut-result .cut-next:hover { background: var(--cut-red); }
+
+@keyframes cut-in { from { scale: 1.07; } }
+@keyframes cut-lamp { 0%, 41%, 46%, 100% { opacity: 1; } 43% { opacity: .72; } 72% { opacity: .92; } }
+@keyframes cut-rain { to { background-position: -6px 120px; } }
+@keyframes cut-card { from { opacity: 0; transform: translateY(46px) rotate(3deg); } }
+@keyframes cut-stamp { from { opacity: 0; transform: rotate(-9deg) scale(1.9); } }
+
 @media (max-width: 680px) {
     #modal-overlay:has(.cut-room) { padding: 7px; }
-    #modal-content:has(> .cut-room) { max-height: 96dvh; max-width: 100%; }
-    .cut-room { padding: 15px; }
-    .cut-room h2 { font-size: 25px; margin: 12px 0 9px; }
+    #modal-content:has(> .cut-room), .cut-room { max-height: 97dvh; }
+    #modal-content:has(> .cut-room) { max-width: 100%; }
+    .cut-set { padding: 11px 14px 12px; }
+    .cut-head h2 { font-size: 28px; }
+    .cut-paper { padding: 12px 14px 13px; }
     .cut-options { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .cut-room .cut-label, .cut-room .cut-rule { font-size: 11px; letter-spacing: .08em; }
-    .cut-room .cut-rule { padding: 8px 0; }
-    .cut-room button.cut-option { padding: 8px 11px; }
-    .cut-choice { margin: 3px 0; font-size: 16px; }
+    .cut-room .cut-rule { padding: 7px 0; }
+    .cut-room button.cut-option { padding: 13px 6px; }
+    .cut-options .cut-frame { grid-template: auto 1fr auto auto / 58px minmax(0, 1fr); gap: 0 12px; padding: 7px 9px; }
+    .cut-frame > .face { grid-row: 1 / span 4; }
+    .cut-frame > :is(.cut-choice, .cut-impact, .cut-credit) { grid-column: 2; }
+    .cut-by b { display: inline; margin-right: 6px; }
+    .cut-choice { margin: 2px 0 4px; font-size: 16px; }
     .cut-impact { font-size: 13px; }
-    .cut-room .cut-scene { margin-bottom: 11px; line-height: 1.3; }
-    .cut-room .cut-legend { margin-top: 10px; }
+    .cut-room .cut-scene { margin-bottom: 10px; line-height: 1.3; }
+    .cut-room .cut-legend { margin-top: 9px; font-size: 13px; }
+    .cut-card { margin-top: -64px; padding: 12px 15px 13px; }
+    .cut-room .cut-marks { flex-wrap: nowrap; justify-content: space-between; gap: 6px; font-size: 15px; }
+    .cut-marks span::before { margin-right: 5px; }
+}
+@media (max-width: 400px), (max-height: 480px) {
+    .cut-set > .cut-label { display: none; }
+    .cut-set { justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) {
+    .cut-scenery, .cut-lamp, .cut-rain, .cut-card, .cut-stamp { animation: none; }
     .cut-room button.cut-option { transition: none; }
 }
-#modal-content .cut-room .cut-premise{color:#81432e;font:italic 17px/1.4 Georgia,serif;margin-block:12px}
