@@ -30,6 +30,13 @@ ACT = r"""async plan => {
     for (let i = 0; i < 24; i++) {
         const panel = q('.modal-overlay:not(.hidden), dialog[open]');
         let button;
+        if (panel?.matches('.stage') && !panel.querySelector('button')) {
+            // The curtain is still up while the painting loads.
+            if ((log.waited = (log.waited || 0) + 1) > 4000) throw new Error('The stage never opened');
+            await new Promise(done => setTimeout(done, 25));
+            i--;
+            continue;
+        }
         if (panel) {
             if (q('[data-approve]')) {
                 q('[data-key=approach][data-id=' + plan + ']').click();
