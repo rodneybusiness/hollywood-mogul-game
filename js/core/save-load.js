@@ -824,7 +824,7 @@ window.SaveLoadSystem = (function() {
             
             const link = document.createElement('a');
             link.href = url;
-            link.download = `hollywood-mogul-save-${saveData.name.replace(/[^a-z0-9]/gi, '_')}.json`;
+            link.download = `hollywood-mogul-${saveData.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}.json`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -833,7 +833,7 @@ window.SaveLoadSystem = (function() {
             
             return {
                 success: true,
-                message: 'Save exported successfully'
+                message: 'Keep it somewhere safe. Import brings the studio back.'
             };
             
         } catch (error) {

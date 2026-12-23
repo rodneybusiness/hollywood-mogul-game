@@ -495,7 +495,7 @@ window.SaveLoadUI = (function() {
 
         if (result.success) {
             if (window.DashboardUI && window.DashboardUI.showNotification) {
-                window.DashboardUI.showNotification('Export Successful', result.message, 'success');
+                window.DashboardUI.showNotification('Save file ready', result.message, 'success');
             }
         } else {
             if (window.DashboardUI && window.DashboardUI.showNotification) {
