@@ -506,15 +506,15 @@ window.RivalStudios = (function() {
     function generateRivalFilmTitle(genre, studio) {
         const titleTemplates = {
             drama: ['The Human Heart', 'Life\'s Journey', 'The Final Chapter', 'Tomorrow\'s Promise', 'The Turning Point'],
-            comedy: ['Laughing All the Way', 'The Merry Mixup', 'Love and Laughter', 'The Gay Divorcee', 'Bachelor\'s Delight'],
-            western: ['Thunder Valley', 'The Lone Ranger', 'Sunset Trail', 'Desert Justice', 'The Quick Draw'],
-            musical: ['Broadway Rhythm', 'Melody Time', 'Dancing Through Life', 'The Song is You', 'Star Spangled Rhythm'],
-            gangster: ['The Underworld', 'City Streets', 'The Big Shot', 'Mob Rule', 'The Racket'],
-            crime: ['The Setup', 'Night Beat', 'The Whistler', 'Crime Wave', 'The Dragnet'],
-            romance: ['Love\'s Eternal Flame', 'Hearts Entwined', 'The Way We Were', 'Forever Yours', 'Stardust Romance'],
-            horror: ['The Haunting', 'Midnight Terror', 'The Unknown', 'Chamber of Horrors', 'The Mad Doctor'],
-            noir: ['Shadow of Doubt', 'The Dark Corner', 'City of Fear', 'The Prowler', 'Night Without Sleep'],
-            war: ['Wings of Victory', 'The Battle Cry', 'Heroes at War', 'The Longest Night', 'Destination Unknown'],
+            comedy: ['Laughing All the Way', 'The Merry Mixup', 'Love and Laughter', 'The Reluctant Divorcee', 'Bachelor\'s Delight'],
+            western: ['Thunder Valley', 'The Lone Deputy', 'Sunset Trail', 'Desert Justice', 'The Quick Draw'],
+            musical: ['Broadway Rhythm', 'Melody Time', 'Dancing Through Life', 'The Song is You', 'Stars and Chorus Girls'],
+            gangster: ['The Underworld', 'City Hall Steps', 'The Big Shot', 'Mob Rule', 'The Policy Racket'],
+            crime: ['The Setup', 'Night Beat', 'The Night Whistle', 'Crime Wave', 'The Dragnet'],
+            romance: ['Love\'s Eternal Flame', 'Hearts Entwined', 'The Years Between Us', 'Forever Yours', 'Stardust Romance'],
+            horror: ['The House on Crane Hill', 'Midnight Terror', 'The Unknown', 'Chamber of Horrors', 'The Doctor on Third Street'],
+            noir: ['Shadow on the Stair', 'The Wrong Corner', 'City of Fear', 'The Prowler', 'Night Without Sleep'],
+            war: ['Wings of Victory', 'The Battle Cry', 'Heroes at War', 'The Longest Night', 'Destination Withheld'],
             adventure: ['The Lost Expedition', 'Jungle Quest', 'High Adventure', 'The Treasure Seekers', 'Perilous Journey']
         };
 

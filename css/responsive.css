@@ -409,19 +409,6 @@
     .alert-icon {
         margin-right: 0;
     }
-
-    /* Filters */
-    .talent-filters,
-    .achievement-categories {
-        flex-direction: column;
-        gap: var(--space-1);
-    }
-
-    .filter-btn,
-    .category-btn {
-        width: 100%;
-        text-align: center;
-    }
 }
 
 /* ===== Landscape Mobile Orientation ===== */

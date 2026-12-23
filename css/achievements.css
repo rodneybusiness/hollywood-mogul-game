@@ -203,7 +203,9 @@
     #achievements-section .honor-archive button { grid-template-columns:44px 1fr; gap:4px; }
     .honor-archive button span:last-child { grid-column:2; font-size:14px; }
     #modal-content .honor-actions button { flex:auto; }
-    #achievement-categories .category-btn { font-size:11px; min-height:44px; }
+    #achievement-categories { flex-wrap:nowrap; overflow-x:auto; padding:10px 0; scrollbar-width:none; mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000); }
+    #achievement-categories .category-btn { font-size:11px; min-height:44px; flex:none; white-space:nowrap; }
+    #achievement-categories .category-btn:last-child { margin-right:30px; }
 }
 
 /* A program that also opens over the final score. */

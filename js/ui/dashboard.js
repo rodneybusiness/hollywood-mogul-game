@@ -130,8 +130,7 @@ window.DashboardUI = (() => {
         const fresh = !s.activeFilms.length && !pictures.length;
         const urgent = ready.length || cuts.length;
         const canMake=s.activeFilms.length<capacity();
-        const ordered=[...cuts,...ready,...s.activeFilms.filter(f=>!cuts.includes(f)),...playing];
-        const latest=pictures.filter(f=>f.distribution && !f.inTheaters).sort((a,b)=>new Date(b.releaseDate)-new Date(a.releaseDate))[0];
+        const closed=pictures.filter(f=>f.distribution && !f.inTheaters).sort((a,b)=>new Date(b.releaseDate)-new Date(a.releaseDate));
         const full = !canMake;
         const top=cuts[0] || ready[0] || playing.find(opening) || s.activeFilms[0] || playing[0];
         const action = cuts.length ? link('cut','See the preview →',top.id,'o-btn') :
@@ -148,7 +147,6 @@ window.DashboardUI = (() => {
             'Your stages are free. Read the latest submissions or check the books before committing.';
         const lead = full && !urgent && !top?.inTheaters ? link('step','Next decision →','','o-btn') : action;
         const alerts=(s.currentEvents||[]).slice().reverse().filter(a=>a.message && !/monthly expenses:|welcome to mogul|^classic start:/i.test(a.message)).slice(0,4);
-        const news=RivalStudios.getIndustryNews(s,3);
         const goal = s.scenario?.victoryConditions || {};
         const targets=[goal.films && (s.stats.filmsProduced||0)+' / '+goal.films+' films',
             goal.reputation && goal.reputation+' reputation',goal.cash && money(goal.cash)+' cash',
@@ -159,48 +157,27 @@ window.DashboardUI = (() => {
             cashTight ? 'Less than three months of overhead left. Protect enough cash for distribution.' : '';
         const note = batch?.elapsed ? 'Advanced '+weeks(batch.elapsed)+(batch.reason?' · '+pretty(batch.reason):'') : '';
         const memo = a => `<li><small>${a.timestamp?day(a.timestamp):'This week'}</small>${esc(a.message)}</li>`;
-        const last=latest && report(latest);
         by('front-office').innerHTML=`
             ${alert ? `<div class="o-urgent">${alert} ${link('go','Open the books →','finances')}</div>`:''}
             <div class="o-hero"><div class="o-kicker">${note || 'From the front office'}</div>
                 <h2>${hero}</h2><p>${intro}</p>${lead}</div>
             <div class="o-layout"><div>
-            ${ordered.length?`<div class="o-rule"><h3>Production slate</h3>${canMake?link('go','Add a picture +','scripts'):'<span>All stages booked</span>'}</div>
-                ${ordered.map(f=>filmRow(f,cuts.includes(f))).join('')}`:''}
-            ${last ? `<div class="o-rule"><h3>Final returns</h3>${link('go','All pictures →','archive')}</div>${filmRow(latest)}`:''}
+            ${FrontOffice.board(s,{cuts,ready,free:capacity()-s.activeFilms.length})}
             ${canMake && market.length?`<div class="o-rule"><h3>${fresh?'On your desk':'From the story department'}</h3>
                 ${link('go','All scripts ('+market.length+') →','scripts')}</div>
                 <div class="o-covers">${shortlist(market).map(x=>scriptCard(x,true)).join('')}</div>`:''}
-            ${!ordered.length && !market.length ? '<p class="o-empty">Fresh scripts arrive at the beginning of each month. Advance to the next delivery.</p>' : ''}
-            </div><aside>
+            ${canMake && !market.length ? '<p class="o-empty">Fresh scripts arrive at the beginning of each month. Advance to the next delivery.</p>' : ''}
+            ${closed.length ? `<div class="o-rule"><h3>Final returns</h3>${link('go','All pictures →','archive')}</div>${FrontOffice.wall(closed,hung)}`:''}
+            </div><aside>${FrontOffice.paper(s)}
+                <div class="o-rule"><h3>Studio wire</h3></div>
+                <ol class="o-wire">${alerts.length?alerts.map(memo).join(''):`<li><small>Business affairs</small>Keep a reserve for prints and publicity. Your first ticket sale may be months away.</li>`}</ol>
                 <div class="o-rule"><h3>${esc(s.scenario?.name || 'Studio')}</h3></div>
                 <p>${s.scenarioVictoryAchieved?'Objectives met. See how your studio fares through 1949.':esc(goal.description || 'Stay solvent through 1949.')}</p>
                 <div class="o-goals">${targets.map(t=>`<span>${t}</span>`).join('')}</div>
                 ${s.scenario?link('mission','Full objectives →'):''}
-                ${s.runSeed!=null?`<p class="o-note">Replay number · ${esc(s.runSeed)}</p>`:''}
-                <div class="o-rule"><h3>Studio wire</h3></div>
-                <ol class="o-wire">${alerts.length?alerts.map(memo).join(''):`<li><small>Business affairs</small>Keep a reserve for prints and publicity. Your first ticket sale may be months away.</li>`}</ol>
-                ${news.length?`<div class="o-rule"><h3>Across town</h3></div><ol class="o-wire">${news.map(memo).join('')}</ol>`:''}
-                ${link('press','Read the trades →')}
                 ${pictures.length ? link('go','Awards campaign →','achievements') : ''}
+                ${s.runSeed!=null?`<p class="o-note">Replay number · ${esc(s.runSeed)}</p>`:''}
             </aside></div>`;
-    }
-    function filmRow(f,cut=false) {
-        const r=report(f), ready=awaiting(f), active=!f.distribution && !ready;
-        const left=active?ProductionSystem.weeksRemaining(f,state()):0;
-        const credits=[f.leadActors?.[0]?.name, f.director?.name && 'Dir. '+f.director.name].filter(Boolean).join('  ·  ');
-        const detail = cut?'Preview decision':ready?'Ready to release':active?pretty(f.phase)+' · ~'+weeks(left)+' left':
-            f.inTheaters?'Theaters · week '+r.week : r?.strategy==='states_rights'?'Rights sold':'Run closed';
-        const progress = active ? Math.max(1,Math.round(100*(f.totalWeeks || 0)/Math.max(1,(f.totalWeeks || 0)+left))) : 100;
-        return `<article class="o-film"><button class="o-thumb" data-office="picture" data-id="${esc(f.id)}" aria-label="Open the file on ${esc(f.title)}">${billed(f)}</button><div>
-            <div class="o-kicker">${detail}</div><h4>${esc(f.title)}</h4><p>${esc(credits)}${!active && f.finalQuality?' · '+f.finalQuality+'/100':''}</p>
-            ${f.letter?`<p><b>${f.letter.kept==null?'Promised the ending':f.letter.kept?'Promise kept':'Recut over objection'}</b> · ${esc(f.letter.from)}${f.letter.reply?' · “'+esc(f.letter.reply)+'”':''}</p>`:''}
-            ${active ? `<progress value="${progress}" max="100" aria-label="Production progress"></progress>` : ''}
-            </div><div class="o-payoff">${active || ready ? amount('Film cost',money(f.actualBudget||f.originalBudget)) :
-                amount(f.inTheaters?'Net to date':'Picture net',delta(r?.net))}
-            ${cut?link('cut','See preview →',f.id):ready?link('release','Book theaters →',f.id): active?
-                link('production','Cost sheet →',f.id):link('release',r?.canExpand?'Consider expansion →':'Box office →',f.id)}
-            </div></article>`;
     }
     function shortlist(market) {
         const picks = [];

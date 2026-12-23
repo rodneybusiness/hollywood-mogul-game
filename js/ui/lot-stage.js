@@ -100,8 +100,29 @@ window.LotStage = (() => {
         node.style.transform = `translate(${Math.round(Math.max(wide, Math.min(box.width - wide, x)))}px,${Math.round(Math.max(node.offsetHeight + 2, top))}px) translate(-50%,-100%)`;
         node.classList.toggle('away', !ahead || top > box.height + 10 || x < -40 || x > box.width + 40);
     }
+    /** Two stages can stand one behind the other. The farther sign moves up until both can be read. */
+    function spread() {
+        const hung = signs
+            .filter(([node]) => !node.classList.contains('away'))
+            .map(([node]) => {
+                const box = node.getBoundingClientRect();
+                return { node, left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+            })
+            .sort((a, b) => b.bottom - a.bottom);
+        hung.forEach((sign, i) => {
+            let up = 0;
+            for (const below of hung.slice(0, i))
+                if (sign.left < below.right + 4 && sign.right > below.left - 4 && sign.bottom - up > below.top - 4 && sign.top - up < below.bottom)
+                    up = sign.bottom - below.top + 4;
+            if (!up) return;
+            sign.top -= up;
+            sign.bottom -= up;
+            sign.node.style.transform += ` translateY(${-Math.round(up)}px)`;
+        });
+    }
     function onFrame() {
         for (const [node, part] of signs) place(node, part);
+        spread();
         if (hovered && !by('lot-tag').hidden) place(by('lot-tag'), hovered);
     }
     /** Price boards on the empty plots, and a slate over every stage at work. */
