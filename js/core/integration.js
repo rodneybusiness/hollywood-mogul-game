@@ -42,6 +42,7 @@ window.Integration = (function() {
      */
     function initializeSystems() {
         var systems = [
+            { name: 'LotStage', ref: window.LotStage },
             { name: 'DashboardUI', ref: window.DashboardUI },
             { name: 'TimelineUI', ref: window.TimelineUI },
             { name: 'HollywoodMogul', ref: window.HollywoodMogul },

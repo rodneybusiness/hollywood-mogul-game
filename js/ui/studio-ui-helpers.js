@@ -77,6 +77,7 @@
                             HollywoodMogul.calculateMonthlyBurn();
                         }
                         HollywoodMogul.closeModal();
+                        if (result.success) window.LotStage?.built(item.id);
                         DashboardUI.showNotification(result.success?'On the lot':'Purchase declined',result.message);
                         DashboardUI.updateDashboard();
                     };

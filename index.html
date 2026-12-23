@@ -31,67 +31,66 @@
     <link rel="stylesheet" href="css/release.css">
     <link rel="stylesheet" href="css/screening.css">
     <link rel="stylesheet" href="css/career.css">
+    <link rel="stylesheet" href="css/lot.css">
 </head>
 <body class="mogul">
     <div id="game-container">
-        <!-- Game Header -->
-        <header id="game-header">
-            <div class="studio-logo">
-                <h1>MOGUL PICTURES</h1>
-                <div class="studio-tagline">Hollywood · California</div>
-            </div>
-            <div class="game-date">
-                <time id="current-date" datetime="1933-01-01">January 1933</time>
-                <span id="current-era" class="era-indicator">Pre-Code Era</span>
-            </div>
-            <div class="audio-controls">
-                <button data-office="guide">Guide</button>
-                <button id="save-game">Save</button>
-                <button id="load-game">Load</button>
-                <button id="audio-mute-toggle" class="audio-btn" title="Mute/Unmute Audio" aria-label="Mute or unmute audio">
-                    🔊
-                </button>
-                <div class="audio-settings-panel hidden" id="audio-settings">
-                    <div class="volume-control">
-                        <label for="audio-master-volume">Master</label>
-                        <input type="range" id="audio-master-volume" min="0" max="100" value="70">
-                        <span class="volume-value" id="master-volume-display">70%</span>
+        <div id="lot-frame">
+            <div id="lot-stage" aria-hidden="true"></div>
+            <div id="top-line">
+                <header id="game-header">
+                    <div class="studio-logo">
+                        <h1>MOGUL PICTURES</h1>
+                        <div class="studio-tagline">Hollywood · California</div>
                     </div>
-                    <div class="volume-control">
-                        <label for="audio-music-volume">Music</label>
-                        <input type="range" id="audio-music-volume" min="0" max="100" value="50">
-                        <span class="volume-value" id="music-volume-display">50%</span>
+                    <div class="game-date">
+                        <time id="current-date" datetime="1933-01-01">January 1933</time>
+                        <span id="current-era" class="era-indicator">Pre-Code Era</span>
                     </div>
-                    <div class="volume-control">
-                        <label for="audio-sfx-volume">Sound FX</label>
-                        <input type="range" id="audio-sfx-volume" min="0" max="100" value="80">
-                        <span class="volume-value" id="sfx-volume-display">80%</span>
+                    <div class="audio-controls">
+                        <button data-office="guide" title="Guide" aria-label="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9.2a3.4 3.4 0 1 1 4.9 3c-1 .5-1.5 1.1-1.5 2.3M12 17.6v.2"/><circle cx="12" cy="12" r="9.2"/></svg></button>
+                        <button id="save-game" title="Save" aria-label="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6v11M7.6 10.4 12 14.8l4.4-4.4M4.4 16v4.2h15.2V16"/></svg></button>
+                        <button id="load-game" title="Load" aria-label="Load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.4V5.2h5.8l2 2.6h9v11.6zM3.6 10.6h16.8"/></svg></button>
+                        <button id="audio-mute-toggle" class="audio-btn" title="Sound" aria-label="Mute or unmute audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4h3.6L12.4 5v14l-4.8-4.4H4z"/><path class="waves" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="cross" d="m16 9.4 5.2 5.2M21.2 9.4 16 14.6"/></svg></button>
+                        <button id="audio-settings-toggle" class="audio-btn" title="Volume" aria-label="Open audio settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v6.4M5 14.6V20M12 4v2.4M12 10.6V20M19 4v8.4M19 16.6V20"/><circle cx="5" cy="12.5" r="2"/><circle cx="12" cy="8.5" r="2"/><circle cx="19" cy="14.5" r="2"/></svg></button>
+                        <div class="audio-settings-panel hidden" id="audio-settings">
+                            <div class="volume-control">
+                                <label for="audio-master-volume">Master</label>
+                                <input type="range" id="audio-master-volume" min="0" max="100" value="70">
+                                <span class="volume-value" id="master-volume-display">70%</span>
+                            </div>
+                            <div class="volume-control">
+                                <label for="audio-music-volume">Music</label>
+                                <input type="range" id="audio-music-volume" min="0" max="100" value="50">
+                                <span class="volume-value" id="music-volume-display">50%</span>
+                            </div>
+                            <div class="volume-control">
+                                <label for="audio-sfx-volume">Effects</label>
+                                <input type="range" id="audio-sfx-volume" min="0" max="100" value="80">
+                                <span class="volume-value" id="sfx-volume-display">80%</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <button id="audio-settings-toggle" class="audio-btn" title="Audio Settings" aria-label="Open audio settings">
-                    ⚙️
-                </button>
+                </header>
+                <section id="financial-dashboard" aria-label="Studio accounts">
+                    <div>Cash <b id="current-cash"></b><small class="office-change" id="cash-delta"></small></div>
+                    <div>Overhead <b id="monthly-burn"></b></div>
+                    <div>Runway <b id="cash-runway"></b></div>
+                    <div>Reputation <b id="office-reputation"></b></div>
+                </section>
+                <nav id="game-navigation" aria-label="Studio departments">
+                    <button class="nav-button" data-section="dashboard">Office</button>
+                    <button class="nav-button" data-section="scripts">Scripts</button>
+                    <button class="nav-button" data-section="talent">Talent</button>
+                    <button class="nav-button" data-section="archive">Pictures</button>
+                    <button class="nav-button" data-section="finances">Books</button>
+                    <button class="nav-button" data-section="studio">Lot</button>
+                    <button class="nav-button" data-section="timeline">History</button>
+                    <button class="nav-button" data-section="achievements">Awards</button>
+                </nav>
             </div>
-        </header>
-
-
-        <nav id="game-navigation" aria-label="Studio departments">
-            <button class="nav-button" data-section="dashboard">Office</button>
-            <button class="nav-button" data-section="scripts">Scripts</button>
-            <button class="nav-button" data-section="talent">Talent</button>
-            <button class="nav-button" data-section="archive">Pictures</button>
-            <button class="nav-button" data-section="finances">Books</button>
-            <button class="nav-button" data-section="studio">Lot</button>
-            <button class="nav-button" data-section="timeline">History</button>
-            <button class="nav-button" data-section="achievements">Awards</button>
-        </nav>
-        <section id="financial-dashboard" aria-label="Studio accounts">
-            <div>Cash <b id="current-cash"></b></div>
-            <div>Overhead <b id="monthly-burn"></b></div>
-            <div>Runway <b id="cash-runway"></b></div>
-            <div>Reputation <b id="office-reputation"></b></div>
-            <div class="office-change" id="cash-delta"></div>
-        </section>
+            <div id="lot-window"><div id="lot-tag" hidden></div></div>
+        </div>
         <!-- Main Game Area -->
         <main id="game-main">
             <section id="dashboard-section" class="game-section active">
@@ -143,8 +142,8 @@
             <!-- Studio Section -->
             <section id="studio-section" class="game-section">
                 <div class="section-header">
-                    <h2>STUDIO LOT</h2>
-                    <p class="section-description">Add stages, build standing sets and invest in new technology.</p>
+                    <h2>The lot</h2>
+                    <p class="section-description">Every empty plot has a price on it. Pick one above, or read the terms below.</p>
                 </div>
                 <div id="technology-panel"></div>
                 <div id="studio-management" class="studio-grid">
@@ -433,6 +432,12 @@
     <script src="js/ui/keyboard-shortcuts.js"></script>
     <script src="js/ui/save-load-ui.js"></script>
     <script src="js/data/preview.js"></script>
+    <script src="js/gfx/gl.js"></script>
+    <script src="js/gfx/lot-models.js"></script>
+    <script src="js/gfx/lot-plan.js"></script>
+    <script src="js/gfx/lot-shaders.js"></script>
+    <script src="js/gfx/lot.js"></script>
+    <script src="js/ui/lot-stage.js"></script>
     <script src="js/ui/menu.js"></script>
     <script src="js/ui/scenario-ui.js"></script>
     <script src="js/ui/dashboard.js"></script>

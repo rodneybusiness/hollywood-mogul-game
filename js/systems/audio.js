@@ -847,15 +847,9 @@ window.AudioSystem = (function() {
         const muteBtn = document.getElementById('audio-mute-toggle');
         if (!muteBtn) return;
 
-        if (audioState.muted) {
-            muteBtn.innerHTML = '🔇';
-            muteBtn.setAttribute('title', 'Unmute Audio');
-            muteBtn.classList.add('muted');
-        } else {
-            muteBtn.innerHTML = '🔊';
-            muteBtn.setAttribute('title', 'Mute Audio');
-            muteBtn.classList.remove('muted');
-        }
+        muteBtn.classList.toggle('muted', audioState.muted);
+        muteBtn.title = audioState.muted ? 'Sound on' : 'Sound off';
+        muteBtn.setAttribute('aria-pressed', String(audioState.muted));
     }
 
     /**

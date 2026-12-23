@@ -1,0 +1,121 @@
+/* The lot is the top of every page. The paper starts where the sidewalk ends. */
+body.mogul{--window:clamp(116px,19vh,190px);--rim:#0a2422;background:#0b2723}
+body.mogul[data-section=dashboard]{--window:clamp(320px,57vh,600px)}
+body.mogul[data-section=studio]{--window:clamp(360px,66vh,700px)}
+.mogul #game-container{padding:0 0 96px;max-width:none}
+#lot-frame{position:relative;isolation:auto}
+#lot-stage{position:absolute;inset:0;overflow:hidden;background:#0b2a2a url('../assets/images/palace.webp') center 62%/cover}
+.lot-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#lot-stage::before,#lot-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+#lot-stage::before{background:linear-gradient(180deg,#041a19ee 0,#041a19c9 84px,#041a1970 128px,transparent 190px)}
+#lot-stage::after{background:linear-gradient(0deg,#0a2422 0,#0a242200 34px)}
+[data-section=dashboard] #lot-stage::after{background:linear-gradient(0deg,#0a2422 0,#0a242200 34px),radial-gradient(120% 92% at 0 88%,#041d1cf2 0,#041d1cc4 27%,#041d1c4d 47%,transparent 60%)}
+#lot-window{position:relative;z-index:1;height:var(--window);pointer-events:none;overflow:hidden}
+
+/* Top line */
+#top-line{position:relative;z-index:2;max-width:1340px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"logo cash date tools" "nav nav nav nav";align-items:center;column-gap:clamp(18px,2.6vw,38px)}
+.mogul #game-header{display:contents}
+.mogul .studio-logo{grid-area:logo;display:block;padding:14px 0 12px;margin:0;min-width:0;text-align:left}
+.mogul .studio-logo h1{font:400 clamp(21px,2vw,31px)/1.1 Limelight,Cinzel,serif;letter-spacing:.02em;color:#ffe3ab;text-shadow:0 1px 8px #0009;margin:0;overflow-wrap:anywhere}
+.mogul .studio-logo .studio-tagline,.mogul #current-era{display:block;text-align:inherit;font:700 11px/1.4 Lato,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 0;padding:0;color:#e7c184;background:none;border:0;text-shadow:0 1px 5px #0009}
+.mogul .game-date{grid-area:date;display:block;text-align:right;min-width:0;margin:0;padding:0;border:0;background:none}
+.mogul .game-date #current-date{font:700 19px/1.15 var(--deskfont);letter-spacing:.01em;color:#fff6de;text-shadow:0 1px 6px #0009}
+.mogul .audio-controls{grid-area:tools;position:relative;inset:auto;display:flex;flex-direction:row;transform:none;margin:0;gap:0}
+.mogul .audio-controls button{padding:0;width:40px;height:44px;min-height:0;background:none;color:#f4e6c4;display:grid;place-items:center}
+.mogul .audio-controls button:hover{background:#f3e3b91f}
+.audio-controls svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#audio-mute-toggle .cross,#audio-mute-toggle.muted .waves{display:none}
+#audio-mute-toggle.muted .cross{display:inline}
+.mogul #financial-dashboard{grid-area:cash;align-items:flex-start;width:auto;padding:0;gap:clamp(16px,1.9vw,30px);background:none;box-shadow:none;border:0;color:#e7c184;font:700 11px/1.35 Lato,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mogul #financial-dashboard>div{white-space:nowrap}
+.mogul #financial-dashboard b{display:block;margin:2px 0 0;text-shadow:0 1px 6px #0009;font:700 19px/1.15 var(--deskfont);letter-spacing:-.01em;color:#fff6de;text-transform:none;font-variant-numeric:tabular-nums lining-nums}
+.mogul #financial-dashboard .office-change{display:block;text-align:left;font:700 12px/1.2 Lato;letter-spacing:0;text-transform:none;color:#8fd0a8;min-height:15px}
+.mogul #financial-dashboard .o-red{color:#ff9d86!important}
+.mogul #game-navigation{grid-area:nav;display:grid;grid-template-columns:repeat(8,1fr);background:none;border-block:1px solid #e7c18452;box-shadow:none;backdrop-filter:none;gap:0}
+.mogul #game-navigation button{position:relative;padding:12px 4px 11px;font:700 13px/1.15 Lato,Arial,sans-serif;text-transform:uppercase;border-bottom:2px solid transparent;color:#f4e6c4;font-size:13px;letter-spacing:.1em;text-shadow:0 1px 5px #000a}
+.mogul #game-navigation button:hover{background:#f3e3b91f}
+.mogul #game-navigation button.active{background:none;color:#ffd58a;border-color:#ffd58a}
+
+/* The headline sits on the picture, not on the paper. */
+.mogul #game-main{position:relative;z-index:2;width:min(1340px,100%);margin:0 auto}
+.mogul .o-hero{position:absolute;left:0;color:var(--warm);bottom:100%;margin:0;min-height:0;width:min(38%,450px);padding:0 0 clamp(24px,4.4vh,46px) 34px;pointer-events:none}
+.mogul .o-hero .o-btn,.mogul .o-hero .o-link{pointer-events:auto}
+.mogul .o-hero h2{color:#fff2cf;letter-spacing:-.034em;font:900 clamp(38px,4.1vw,62px)/1.02 var(--deskfont);text-shadow:0 2px 18px #031614b3;margin:6px 0 12px}
+.mogul .o-hero p{max-width:440px;color:#fff5df;font:400 17px/1.42 Lato,Arial,sans-serif;text-wrap:pretty;margin-bottom:17px;text-shadow:0 1px 8px #031614}
+.mogul .o-hero .o-kicker{color:#f2c07b;text-shadow:0 1px 6px #031614}
+
+/* One rule under a page title, the same on every page. */
+.mogul #game-main .section-header h2::after{display:none}
+.mogul #studio-section .section-header{border-bottom:3px double #746c53;padding-bottom:10px;margin-bottom:22px}
+.mogul #front-office .o-layout{margin-top:0;padding-top:clamp(20px,2.4vw,32px)}
+.mogul #front-office .o-layout aside{align-self:start}
+.mogul #front-office .o-layout>*>.o-rule:first-child{padding-top:0;min-height:47px;align-items:flex-end}
+
+/* Signs */
+#lot-tag,.lot-sign{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;color:#fff6de;font:400 13px/1.3 Lato,Arial,sans-serif;text-align:left}
+#lot-tag[hidden]{display:none}
+#lot-tag{background:#08211ff2;border:1px solid #e7c184;padding:8px 13px 9px;margin-top:-13px;box-shadow:0 5px 18px #0007;z-index:5}
+#lot-tag::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:#08211f;border:solid #e7c184;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#lot-tag b{display:block;font:700 17px/1.2 var(--deskfont);color:#ffe0a2}
+.mogul .lot-sign{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;padding:5px 10px 6px;margin-top:-6px;background:#08211fe0;border-top:2px solid #e7c184;color:#f6ead0;font:400 12px/1.25 Lato,Arial,sans-serif;box-shadow:0 3px 12px #0006}
+.lot-sign b{display:block;font-weight:700;font-size:13px;color:#fff6de}
+.mogul .lot-sign.away{visibility:hidden}
+.mogul .lot-sign.open{background:#ffd58a;color:#4a2b12;border-color:#fff1cd}
+.lot-sign.open b{color:#132821}
+.mogul .lot-sign.shut{opacity:.9;border-color:#8b9a86}
+.lot-sign i{display:none;font-style:normal}
+.lot-sign:hover i,.lot-sign:focus-visible i{display:block}
+.mogul .lot-sign.live{border-color:#e2452c}
+.lot-sign.live span::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#ff4a2e;box-shadow:0 0 8px #ff4a2e}
+.mogul .lot-sign:hover,.mogul .lot-sign:focus-visible{z-index:6;background:#fff0c9;color:#4a2b12}
+.lot-sign:hover b,.lot-sign:focus-visible b{color:#132821}
+
+/* The title page. The whole lot, and a name going up on the gate. */
+.at-gate #lot-stage{position:fixed;z-index:8999}
+.at-gate #lot-stage::before{background:linear-gradient(90deg,#041716e8 0,#041716b0 26%,#04171638 47%,transparent 62%)}
+.at-gate #lot-stage::after{background:linear-gradient(0deg,#041716c0 0,transparent 20%)}
+body.at-gate{overflow:hidden}
+.mogul #main-menu{background:none}
+.mogul #main-menu::before{display:none}
+.mogul #main-menu h1{font:400 clamp(74px,9.6vw,178px)/1 Limelight,var(--deskfont);letter-spacing:-.01em;color:#ffe7b5;text-shadow:0 0 34px #ffb8475c,0 3px 0 #8d5524,0 12px 34px #000a;margin:6px 0 18px}
+
+@media(max-width:1180px){
+  #top-line{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"logo date tools" "cash cash cash" "nav nav nav";column-gap:22px}
+  .mogul #financial-dashboard{justify-content:space-between;border-top:1px solid #e7c18452;padding:9px 0 8px;width:100%}
+  #lot-stage::before{background:linear-gradient(180deg,#041a19ee 0,#041a19d6 140px,#041a1970 186px,transparent 240px)}
+}
+@media(max-width:740px){
+  body.mogul[data-section=dashboard]{--window:clamp(210px,36vh,330px)}
+  body.mogul[data-section=studio]{--window:clamp(280px,48vh,460px)}
+  body.mogul{--window:104px}
+  #top-line{padding:0 14px;column-gap:10px}
+  .mogul .studio-logo{padding:10px 0 7px}
+  .mogul .studio-logo h1{font-size:20px}
+  .mogul .game-date #current-date{font-size:15px}
+  .mogul #current-era,.mogul .studio-logo .studio-tagline{font-size:10px;letter-spacing:.06em}
+  .mogul .audio-controls{width:auto}
+  .mogul .audio-controls button{width:36px;flex:none}
+  .mogul .audio-controls button[data-office=guide],.mogul .audio-controls #audio-settings-toggle{display:none}
+  #top-line{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo tools" "date date" "cash cash" "nav nav"}
+  .mogul .game-date{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:7px;width:100%}
+  .mogul #current-era{margin:0}
+  .mogul #financial-dashboard{gap:8px;padding:7px 0 6px}
+  .mogul #financial-dashboard b{font-size:15px}
+  .mogul #financial-dashboard .office-change{display:none}
+  .mogul #game-navigation{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 8px}
+  .mogul #game-navigation button{flex:none;padding:12px 12px 10px;font-size:12px}
+  .mogul .o-hero{position:static;width:auto;padding:2px 16px 22px;margin:0 calc(-1 * clamp(16px,2.4vw,34px));background:var(--rim)}
+  .mogul .o-hero h2{font-size:clamp(33px,9.6vw,46px)}
+  .mogul .o-hero p{max-width:none;font-size:16px}
+  [data-section=dashboard] #lot-stage::after{background:linear-gradient(0deg,#0a2422 0,#0a242200 44px)}
+  .at-gate #lot-stage::before{background:linear-gradient(0deg,#041716f7 0,#041716d9 38%,#04171626 66%,transparent)}
+  .lot-sign{font-size:11px}.lot-sign b{font-size:12px}
+  /* No room for eleven price boards. The plots are listed under the picture. */
+  .mogul .lot-sign.open,.mogul .lot-sign.shut{display:none}
+  #main-menu .gate-form{margin:auto auto 14px;padding:16px 16px 6px;width:calc(100% - 28px)}
+  .gate-form .o-kicker{display:none}
+  .gate-form h2{font-size:28px;margin:0 0 10px}
+  .gate-form label{margin:9px 0 4px}
+  #main-menu .gate-form p{font-size:15px;margin:4px 0 6px;max-width:none}
+  .gate-seed{margin-bottom:10px}
+}

@@ -106,6 +106,7 @@ window.DashboardUI = (() => {
             else b.removeAttribute('aria-current');
         });
         if (state().gameStarted) updateDashboard();
+        window.LotStage?.show(key);
         if (state().interactiveCuts) window.scrollTo(0,0);
     }
     function updateDashboard() {
