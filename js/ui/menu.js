@@ -10,9 +10,10 @@ window.MainMenu = (function () {
         overlay?.remove();
         overlay = null;
         document.getElementById('game-container')?.removeAttribute('inert');
+        window.LotStage?.gate(false);
     }
     function show() {
-        hide();
+        overlay?.remove();
         document.getElementById('game-container')?.setAttribute('inert','');
         overlay = document.createElement('div');
         overlay.id = 'main-menu';
@@ -59,10 +60,13 @@ window.MainMenu = (function () {
         const audioLabel = () => q('audio').textContent = AudioSystem.isMuted() ? 'Sound off' : 'Sound on';
         audioLabel();
         q('audio').onclick = () => { AudioSystem.toggleMute(); audioLabel(); };
+        const note = q('notice');
+        if (!SaveLoadSystem.checkStorageAvailability().available) note.textContent = 'This browser won’t keep saves for this page. You can play, but closing the tab closes the studio.';
         q('about').onclick = () => {
-            const note = q('notice');
-            note.textContent = note.textContent ? '' : 'Hollywood Mogul  ·  rodneybusiness  ·  Studio Edition. Fictional players and pictures in a historical setting. Original generated poster art and a synthesized score. Saves live in this browser.';
+            note.textContent = /^Hollywood/.test(note.textContent) ? '' : 'Hollywood Mogul  ·  rodneybusiness  ·  Studio Edition. Fictional players and pictures in a historical setting. Original generated art. An original score for sampled period instruments. Saves live in this browser.';
         };
+        window.LotStage?.gate(true);
+        window.AudioSystem?.playMenuMusic?.();
         overlay.querySelector('button').focus({preventScroll:true});
     }
     function naming() {
@@ -84,6 +88,9 @@ window.MainMenu = (function () {
             <button type="button" id="gate-back">← Back</button>
         </form>`;
         const input = overlay.querySelector('input'), select = overlay.querySelector('select');
+        window.LotStage?.gate(true, true);
+        input.oninput = () => window.LotStage?.name(sanitizeName(input.value));
+        input.oninput();
         const update = () => {
             const item = ScenarioSystem.getScenarioById(select.value), s = item.initialState;
             overlay.querySelector('#career-preview').innerHTML = `<b>${money(s.cash)} cash · ${s.reputation} reputation${s.debt?' · '+money(s.debt)+' debt':''}</b>
@@ -114,7 +121,9 @@ window.MainMenu = (function () {
         const select = overlay.querySelector('#career');
         select.value = s.scenario?.id || 'classic_start';
         select.onchange();
-        overlay.querySelector('#studio-name-input').value = s.studioName;
+        const input = overlay.querySelector('#studio-name-input');
+        input.value = s.studioName;
+        input.oninput();
         overlay.querySelector('#replay-number').value = s.runSeed ?? '';
         overlay.querySelector('.gate-seed').open = true;
     }

@@ -50,7 +50,7 @@
             <div class="o-rule"><h3>${groups[group][0]}</h3></div>
             <div class="o-covers">${options.map(x=>`<article class="o-building">
                 <div class="o-kicker">${money(x.cost)} · ${money(x.maintenanceCost)}/mo</div>
-                <h4>${x.name}</h4><p>${benefits(x)}</p>
+                <h4>${x.name}</h4><p>${x.description}</p><p class="o-terms">${benefits(x)}</p>
                 ${x.meetsRequirements && x.canAfford?`<button class="o-btn" data-buy="${group}" data-key="${x.key}">Review purchase</button>`:
                     `<p class="o-extra">${!x.meetsRequirements?x.requirementMessage:money(x.cost-s.cash)+' short'}</p>`}
                 </article>`).join('')}</div>`).join('')}`;
@@ -61,7 +61,7 @@
             const item=choices[group].find(x=>x.key===b.dataset.key);
             if(!item)return;
             HollywoodMogul.showModal(`<div class="o-sheet"><div class="o-kicker">Capital approval</div>
-                <h2>${item.name}</h2><p>${benefits(item)}</p><p>Pay ${money(item.cost)} today and ${money(item.maintenanceCost)} in base upkeep each month.
+                <h2>${item.name}</h2><p>${item.description}</p><p><b>${benefits(item)}</b></p><p>Pay ${money(item.cost)} today and ${money(item.maintenanceCost)} in base upkeep each month.
                 Cash left after purchase · ${money(s.cash-item.cost)}.</p>
                 <div class="o-actions"><button id="o-purchase" class="o-btn">Buy for ${money(item.cost)}</button>
                 <button class="o-link" data-office="close">Cancel</button></div></div>`,
@@ -77,6 +77,7 @@
                             HollywoodMogul.calculateMonthlyBurn();
                         }
                         HollywoodMogul.closeModal();
+                        if (result.success) window.LotStage?.built(item.id);
                         DashboardUI.showNotification(result.success?'On the lot':'Purchase declined',result.message);
                         DashboardUI.updateDashboard();
                     };

@@ -668,7 +668,7 @@ window.Screening = (function () {
     }
 
     const esc = s => String(s).replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const dollars = n => '$' + n.toLocaleString('en-US');
     const signed = n => n > 0 ? '+' + n : String(n).replace('-', '−');
 
@@ -679,23 +679,44 @@ window.Screening = (function () {
             (showCost && cut.cost ? ' &nbsp;·&nbsp; ' + dollars(cut.cost) : '');
     }
 
+    /** Hang a painting from the vault, now or when it's delivered. */
+    function hang(img, key) {
+        const place = () => { img.src = window.ArtBank.url(key); };
+        if (window.ArtBank.url(key)) place();
+        else window.ArtBank.need('scene-' + key).then(ok => ok && place());
+    }
+
+    const TOWNS = ['Pasadena', 'Glendale', 'Pomona', 'Riverside', 'Long Beach', 'Santa Ana', 'San Bernardino', 'Whittier'];
+    const MARKS = ['Excellent', 'Good', 'Fair', 'Poor'];
+    /** Where a picture was previewed, and how the house marked its cards: mostly the laugh, partly the craft. */
+    function card(film) {
+        const cut = film.screening || {}, liked = (cut.audience || 0) + (cut.quality || 0) / 2;
+        return { town: TOWNS[window.GameRNG.hashStr(film.id + film.title) % TOWNS.length], mark: liked >= 9 ? 0 : liked >= 1 ? 1 : 2 };
+    }
+
     function showResult(film, slip) {
         const next = pending()[0];
         const credit = slip.cost ? dollars(window.HollywoodMogul.getGameState().cash) + ' left after the retake.' :
             slip.trusted ? 'You backed ' + esc(slip.artist) + ' again. The trust bonus is included.' :
             slip.artistId ? 'Back ' + esc(slip.artist) + ' again on a later picture for a trust bonus.' : '';
+        const { town, mark } = card(film);
         const html = `
             <section class="cut-room cut-result" aria-label="Preview card">
-                <div class="cut-label"><span>Sneak preview</span><span>Audience card</span></div>
-                <h2>${esc(film.title)}</h2>
-                <blockquote>“${esc(slip.response)}”</blockquote>
-                <div class="cut-stamp">Print approved</div>
-                <p class="cut-note">${esc(slip.choice)}</p>
-                ${film.letter ? `<p class="cut-note"><b>${esc(film.letter.from)}</b> · “${esc(film.letter.reply)}”</p>
-                    <p class="cut-legend">${film.letter.kept?'Promise kept.':'−7 reputation. The director won’t take another picture here for 52 weeks.'}</p>` : ''}
-                <div class="cut-impact">${effects(film, slip)}</div>
-                ${credit ? '<p class="cut-legend">' + credit + '</p>' : ''}
-                <button type="button" class="cut-next">${next ? 'Next picture' : film.letter ? 'Continue this studio' : 'Back to the studio'} &nbsp;→</button>
+                <div class="cut-set" aria-hidden="true"><img src="${esc(window.ArtBank.path('press/preview.webp'))}" alt=""></div>
+                <div class="cut-card">
+                    <div class="cut-label"><span>Preview card</span><span>${town}</span></div>
+                    <h2>${esc(film.title)}</h2>
+                    <blockquote>“${esc(slip.response)}”</blockquote>
+                    <p class="cut-marks">${MARKS.map((word, i) => `<span${i === mark ? ' class="on"' : ''}>${word}</span>`).join('')}</p>
+                </div>
+                <div class="cut-print">
+                    <p class="cut-note"><span class="cut-stamp">Print approved</span>${esc(slip.choice)}</p>
+                    ${film.letter ? `<p class="cut-note"><b>${esc(film.letter.from)}</b> · “${esc(film.letter.reply)}”</p>
+                        <p class="cut-legend">${film.letter.kept?'Promise kept.':'−7 reputation. The director won’t take another picture here for 52 weeks.'}</p>` : ''}
+                    <div class="cut-impact">${effects(film, slip)}</div>
+                    ${credit ? '<p class="cut-legend">' + credit + '</p>' : ''}
+                    <button type="button" class="cut-next">${next ? 'Next picture' : film.letter ? 'Continue this studio' : 'Back to the studio'} &nbsp;→</button>
+                </div>
             </section>`;
         window.HollywoodMogul.showModal(html, {
             replace: true,
@@ -706,8 +727,23 @@ window.Screening = (function () {
                     if (next) open(next.id);
                 }, { once: true });
                 button.focus({ preventScroll: true });
+                if (mark !== 1) setTimeout(() => window.AudioSystem?.playSFX?.(mark ? 'cough' : 'claps', .6), 650);
             }
         });
+    }
+
+    /** One way to end it, on its own trim of film, with whoever is arguing for it. */
+    function trim(film, cut, i, short) {
+        const who = cut.artist.talentId ? window.Faces.html(cut.artist) :
+            `<span class="face" aria-hidden="true"><img src="${esc(window.ArtBank.path('press/camera.webp'))}" alt=""></span>`;
+        return `<button type="button" class="cut-option" data-take="${i}" ${short ? 'disabled' : ''}><span class="cut-frame">
+                ${who}
+                <span class="cut-by"><b>${esc(cut.artist.name || cut.role)}</b> ${cut.cost ? dollars(cut.cost) : cut.role}</span>
+                <span class="cut-choice">${esc(cut.take[0])}</span>
+                <span class="cut-impact">${effects(film, cut, false)}</span>
+                ${short ? '<span class="cut-credit">Insufficient cash</span>' : ''}
+                ${cut.trust ? '<span class="cut-credit">' + esc(cut.trust) + '</span>' : ''}
+            </span></button>`;
     }
 
     function open(id) {
@@ -720,32 +756,28 @@ window.Screening = (function () {
         const saved = window.DirectorsLetters?.expeditedWeeks(film) || 0;
         const html = `
             <section class="cut-room" aria-label="The cutting room" data-film="${esc(film.id)}">
-                <div class="cut-label"><span>Cutting room</span><span>${esc(film.title)}</span></div>
-                <h2 tabindex="-1" autofocus>${esc(deal.title)}</h2>
-                ${film.letter ? `<p class="cut-premise">${esc(film.description)}</p>` : ''}
-                <p class="cut-scene">${esc(deal.scene)}</p>
-                ${film.letter ? `<p class="cut-legend">You promised director ${esc(film.letter.from)} the ending. ${saved?'The star’s cut is ready '+saved+' week'+(saved===1?'':'s')+' sooner. ':''}Overrule the director and lose 7 reputation. They walk for 52 weeks.</p>` : ''}
-                <div class="cut-rule"><span>Choose the cut</span><span>${dollars(state.cash)} cash</span></div>
-                <div class="cut-options">
-                    ${deal.options.map((cut, i) => {
-                        const short = cut.cost && state.cash < cut.cost;
-                        return `<button type="button" class="cut-option" data-take="${i}" ${short ? 'disabled' : ''}>
-                            <span class="cut-by">${cut.role}${cut.cost ? ' &nbsp;·&nbsp; ' + dollars(cut.cost) :
-                                cut.artist.name ? ' &nbsp;·&nbsp; ' + esc(cut.artist.name) : ''}</span>
-                            <span class="cut-choice">${esc(cut.take[0])}</span>
-                            <span class="cut-impact">${effects(film, cut, false)}</span>
-                            ${short ? '<span class="cut-credit">Insufficient cash</span>' : ''}
-                            ${cut.trust ? '<span class="cut-credit">' + esc(cut.trust) + '</span>' : ''}
-                        </button>`;
-                    }).join('')}
+                <div class="cut-set">
+                    <div class="cut-scenery" aria-hidden="true"><img alt=""><i class="cut-lamp"></i><i class="cut-rain"></i></div>
+                    <div class="cut-sheet" aria-hidden="true">${window.OneSheet.sheet(film)}</div>
+                    <div class="cut-label"><span>Cutting room</span></div>
+                    <div class="cut-head"><div class="cut-label">${esc(film.title)}</div>
+                        <h2 tabindex="-1" autofocus>${esc(deal.title)}</h2></div>
                 </div>
-                <p class="cut-legend">Work print · ${Math.round(film.currentQuality ?? film.scriptQuality ?? 0)}/100. Quality affects reviews and awards. Draw changes potential ticket sales.</p>
-                <div class="cut-error" role="status"></div>
+                <div class="cut-paper">
+                    ${film.letter ? `<p class="cut-premise">${esc(film.description)}</p>` : ''}
+                    <p class="cut-scene">${esc(deal.scene)}</p>
+                    ${film.letter ? `<p class="cut-legend">You promised director ${esc(film.letter.from)} the ending. ${saved?'The star’s cut is ready '+saved+' week'+(saved===1?'':'s')+' sooner. ':''}Overrule the director and lose 7 reputation. They walk for 52 weeks.</p>` : ''}
+                    <div class="cut-rule"><span>Choose the cut</span><span>${dollars(state.cash)} cash</span></div>
+                    <div class="cut-options of-${deal.options.length}">${deal.options.map((cut, i) => trim(film, cut, i, cut.cost && state.cash < cut.cost)).join('')}</div>
+                    <p class="cut-legend">Work print · ${Math.round(film.currentQuality ?? film.scriptQuality ?? 0)}/100. Quality affects reviews and awards. Draw changes potential ticket sales.</p>
+                    <div class="cut-error" role="status"></div>
+                </div>
             </section>`;
         window.HollywoodMogul.showModal(html, {
             required: true,
             onShow() {
                 const node = document.querySelector('#modal-content .cut-room');
+                hang(node.querySelector('.cut-scenery img'), 'cutting-room');
                 node.querySelector('h2').focus({ preventScroll: true });
                 node.querySelectorAll('button[data-take]').forEach(button => {
                     button.addEventListener('click', () => {
@@ -755,7 +787,7 @@ window.Screening = (function () {
                             node.querySelector('.cut-error').textContent = result.message;
                             return;
                         }
-                        window.AudioSystem?.playSFX?.('typewriter');
+                        window.AudioSystem?.playSFX?.('splice');
                         showResult(film, result.screening);
                     });
                 });
@@ -764,5 +796,5 @@ window.Screening = (function () {
         return true;
     }
 
-    return { needsCut, pending, preview, choose, open };
+    return { needsCut, pending, preview, choose, open, card };
 })();

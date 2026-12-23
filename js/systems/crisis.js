@@ -1,353 +1,170 @@
-/**
- * HOLLYWOOD MOGUL - CRISIS MANAGEMENT SYSTEM
- * Major decisions, scandals, HUAC testimony, industry crises
- * Player choices with long-term consequences
- */
-
+/* Seven things that can go wrong with a studio, and what you say when they do.
+   Each one grows out of something you own: a star, a contract, a finished
+   picture, an empty bank account. What you say stays in the yearbook. */
 window.CrisisSystem = (function() {
     'use strict';
 
     const roll = () => window.HollywoodMogul?.random?.('crisis') ?? Math.random();
 
-    /**
-     * Crisis database - major events requiring player decisions
-     */
+    /* `terms` are printed on the button; the usual ones (cost, reputation, draw,
+       quality) are worked out from the effects. `after` is what came of it.
+       `slate` is a change in draw on every picture you have not opened yet. */
     const CRISIS_SCENARIOS = {
-        // Scandal Crises
         star_scandal: {
-            id: 'star_scandal',
-            title: 'Star Scandal Erupts',
-            description: 'A columnist has a photograph of your lead leaving the wrong house at six in the morning. The last edition goes to press at noon.',
-            trigger: {
-                probability: 0.08,
-                requiresActiveFilm: true,
-                minReputation: 0
-            },
+            id: 'star_scandal', photo: 'scandal', title: 'The wrong house',
+            text: 'A columnist has a photograph of {star} leaving the wrong house at six in the morning. The last edition goes to press at noon.',
+            // It never happens twice to the same star, or twice the same way.
+            again: [
+                { photo: 'picket', title: 'The studio car', text: '{star} was caught borrowing a studio car to drive picketers to the front gate. The picture in the paper is excellent. It even got your name on the door.' },
+                { photo: 'fan-mail', title: 'The fan mail', text: 'A fan magazine has found the person who answers {star}’s love letters. She is eighty, lives in Pomona and is marrying one of the fans on Saturday.' }
+            ],
+            trigger: { probability: 0.08, requiresActiveFilm: true, minReputation: 0 },
             choices: [
                 {
-                    id: 'support_star',
-                    text: 'Stand By Your Star',
-                    description: 'Take the heat. −8 reputation, −15% draw on this film. +4 chemistry on future bookings.',
-                    effects: {
-                        reputation: -8,
-                        starLoyalty: 20,
-                        boxOffice: -0.15,
-                        message: 'Your star is grateful, but some audiences are staying away.'
-                    }
+                    id: 'support_star', say: 'Stand by {star}.', terms: [['{star} works harder for you from now on', 1]],
+                    effects: { reputation: -8, boxOffice: -0.15 },
+                    after: '{star} sent flowers. Kansas sent the prints back.'
                 },
                 {
-                    id: 'distance_studio',
-                    text: 'Distance the Studio',
-                    description: 'Repudiate the star. +3 reputation, −5% draw on this film. −6 chemistry on future bookings.',
-                    effects: {
-                        reputation: 3,
-                        starLoyalty: -30,
-                        boxOffice: -0.05,
-                        message: 'Reputation protected, but you\'ve made an enemy.'
-                    }
+                    id: 'distance_studio', say: 'Put out a statement.', terms: [['{star} won’t forget it', -1]],
+                    effects: { reputation: 3, boxOffice: -0.05 },
+                    after: 'The statement was very dignified. {star} heard it on the radio.'
                 },
                 {
-                    id: 'hire_pr',
-                    text: 'Hire PR Firm ($25,000)',
-                    description: 'Bring in professionals. −3% draw on this film.',
-                    effects: {
-                        cash: -25000,
-                        reputation: 0,
-                        boxOffice: -0.03,
-                        message: 'Crisis expertly managed. Damage minimized.'
-                    },
-                    requiresCash: 25000
+                    id: 'hire_pr', say: 'Hire a man who knows the editors.', memo: 'Press agent', effects: { cash: -25000, boxOffice: -0.03 },
+                    after: 'The story ran on page thirty, next to the tide tables.'
                 }
             ]
         },
-
-        // HUAC Crises
         huac_investigation: {
-            id: 'huac_investigation',
-            title: 'HUAC Calls You to Testify',
-            description: 'The House Un-American Activities Committee wants you to testify about Communist influence in your studio.',
-            trigger: {
-                probability: 0.15,
-                requiresHUAC: true,
-                years: [1947, 1948, 1949]
-            },
+            id: 'huac_investigation', photo: 'hearing', title: 'The Caucus Room, Monday',
+            text: 'A marshal has left a subpoena on your blotter. The House committee already has the names. It wants to hear you say them.',
+            trigger: { probability: 0.15, requiresHUAC: true, years: [1947, 1948, 1949] },
             choices: [
                 {
-                    id: 'cooperate_name_names',
-                    text: 'Cooperate - Name Names',
-                    description: 'Provide names of suspected Communists. Protect your studio.',
-                    effects: {
-                        integrity: -35,
-                        reputation: -25,
-                        huacRisk: -50,
-                        blacklistKarma: 30,
-                        industryRelations: -20,
-                        message: 'You are now a "friendly witness." Many in Hollywood despise you.'
-                    },
-                    longTermEffect: 'cooperative_witness'
+                    id: 'cooperate_name_names', say: 'Say the names.', longTermEffect: 'cooperative_witness',
+                    terms: [['Everyone you hire asks 25% more', -1], ['Academy voters will remember', -1]],
+                    effects: { integrity: -35, reputation: -25 },
+                    after: 'The chairman thanked you by name. Several people you know will not work again.'
                 },
                 {
-                    id: 'plead_fifth',
-                    text: 'Plead the Fifth Amendment',
-                    description: 'Refuse to answer on constitutional grounds.',
-                    effects: {
-                        integrity: 5,
-                        reputation: -10,
-                        huacRisk: 20,
-                        blacklistRisk: 40,
-                        message: 'You\'ve invoked your rights, but HUAC is suspicious.'
-                    },
-                    longTermEffect: 'suspicious_witness'
+                    id: 'plead_fifth', say: 'Decline, politely, on constitutional grounds.', longTermEffect: 'suspicious_witness',
+                    effects: { integrity: 5, reputation: -10, slate: -0.05 },
+                    after: 'You said nothing for forty minutes. The committee wrote all of it down.'
                 },
                 {
-                    id: 'defiant_stand',
-                    text: 'Take a Defiant Stand',
-                    description: 'Publicly denounce the hearings as un-American.',
-                    effects: {
-                        integrity: 20,
-                        reputation: 15,
-                        huacRisk: 80,
-                        blacklistRisk: 90,
-                        industryRelations: 10,
-                        message: 'You\'re a hero to some, but HUAC will come after you hard.'
-                    },
-                    longTermEffect: 'blacklisted'
+                    id: 'defiant_stand', say: 'Tell them what you think of the hearing.', longTermEffect: 'blacklisted',
+                    terms: [['Academy voters will remember', 1]],
+                    effects: { integrity: 20, reputation: 15, slate: -0.2 },
+                    after: 'The gallery applauded and the chairman broke a gavel. Two theater chains have returned your calls to say they won’t be returning your calls.'
                 }
             ]
         },
-
         huac_employee_accused: {
-            id: 'huac_employee_accused',
-            title: 'Your Employee Accused of Communism',
-            description: 'A talented writer/director on your payroll has been named as a Communist sympathizer.',
-            trigger: {
-                probability: 0.20,
-                requiresHUAC: true,
-                years: [1947, 1948, 1949]
-            },
+            id: 'huac_employee_accused', photo: 'visitors', title: 'A name on a list',
+            text: 'One of your writers has been named. The evidence is a magazine subscription, a petition and a cousin.',
+            trigger: { probability: 0.20, requiresHUAC: true, years: [1947, 1948, 1949] },
             choices: [
                 {
-                    id: 'fire_immediately',
-                    text: 'Fire Them Immediately',
-                    description: 'Cut ties to protect the studio from investigation.',
-                    effects: {
-                        integrity: -30,
-                        reputation: -5,
-                        huacRisk: -20,
-                        talentPool: -10,
-                        message: 'You\'ve fired an innocent person to save yourself.'
-                    }
+                    id: 'fire_immediately', say: 'Fire the writer today.', effects: { integrity: -30, reputation: -5 },
+                    after: 'The office was empty by three. The plant is still there.'
                 },
                 {
-                    id: 'defend_employee',
-                    text: 'Defend Your Employee',
-                    description: 'Stand up for them. Refuse to participate in witch hunts.',
-                    effects: {
-                        integrity: 15,
-                        reputation: 12,
-                        huacRisk: 35,
-                        talentLoyalty: 25,
-                        message: 'Talent respects your integrity, but HUAC is watching.'
-                    },
-                    longTermEffect: 'huac_target'
+                    id: 'defend_employee', say: 'Keep the writer.', longTermEffect: 'huac_target',
+                    effects: { integrity: 15, reputation: 12, slate: -0.1 },
+                    after: 'The writer is at the same desk. The men in the parked car are at the same curb.'
                 },
                 {
-                    id: 'quiet_dismissal',
-                    text: 'Quiet Dismissal',
-                    description: 'Let them go quietly. Don\'t make waves.',
-                    effects: {
-                        integrity: -10,
-                        reputation: -2,
-                        huacRisk: -10,
-                        message: 'Cowardly, but pragmatic.'
-                    }
+                    id: 'quiet_dismissal', say: 'Let the contract run out.', effects: { integrity: -10, reputation: -2 },
+                    after: 'Nobody was fired. Nobody was renewed, either.'
                 }
             ]
         },
-
-        // Financial Crises
         near_bankruptcy: {
-            id: 'near_bankruptcy',
-            title: 'Studio on Brink of Bankruptcy',
-            description: 'Your cash reserves are critically low. Creditors are circling.',
-            trigger: {
-                probability: 1.0,
-                cashThreshold: 10000
-            },
+            id: 'near_bankruptcy', photo: 'cashier', title: 'Payroll',
+            text: 'The cashier has asked to see you with the door closed. There’s not enough in the bank to meet the payroll. Three men are sitting in the outer office, and all three have heard.',
+            trigger: { probability: 1.0, cashThreshold: 10000 },
             choices: [
                 {
-                    id: 'emergency_loan',
-                    text: 'Take Emergency Loan (40% interest)',
-                    description: 'Get $50,000 now. Pay back $70,000 over the next twelve months.',
-                    effects: {
-                        cash: 50000,
-                        loan: { amount: 50000, interest: 0.40, term: 12 },
-                        message: 'You\'re drowning in debt, but still in business.'
-                    }
+                    id: 'emergency_loan', say: 'See the one with the briefcase.', memo: 'Emergency loan', terms: [['$50,000 today', 1], ['$70,000 back, over twelve months', -1]],
+                    effects: { cash: 50000, loan: { amount: 50000, interest: 0.40, term: 12 } },
+                    after: 'He counted it out on your desk. Then he counted it again.'
                 },
                 {
-                    id: 'sell_assets',
-                    text: 'Sell Studio Assets',
-                    description: 'Receive $75,000 now. Rental costs rise $5,000 a month. Lose 10 reputation.',
-                    effects: {
-                        cash: 75000,
-                        monthlyBurn: 5000, // Higher operating costs
-                        reputation: -10,
-                        message: 'Quick cash, but you\'ve gutted the studio.'
-                    }
+                    id: 'sell_assets', say: 'Sell the cameras, and rent them back.', memo: 'Cameras sold', terms: [['$75,000 today', 1], ['$5,000 more a month', -1]],
+                    effects: { cash: 75000, monthlyBurn: 5000, reputation: -10 },
+                    after: 'The cameras haven’t moved an inch. They belong to somebody else now.'
                 },
                 {
-                    id: 'find_investor',
-                    text: 'Find Silent Partner',
-                    description: 'Receive $100,000 now. Your partner gets 30% of your final legacy score.',
-                    effects: {
-                        cash: 100000,
-                        equityLoss: 30,
-                        message: 'Saved, but you no longer fully own your studio.'
-                    },
-                    longTermEffect: 'partnership'
+                    id: 'find_investor', say: 'Take on a silent partner.', memo: 'Silent partner', longTermEffect: 'partnership',
+                    terms: [['$100,000 today', 1], ['30% of what you leave behind', -1]],
+                    effects: { cash: 100000, equityLoss: 30 },
+                    after: 'The silent partner has telephoned twice since lunch.'
                 },
                 {
-                    id: 'hold_on',
-                    text: 'Decline all offers',
-                    description: 'Keep control. If you go into the red, the bank gives you eight weeks to recover.',
-                    effects: { message: 'You sent the financiers home. These offers will not return.' }
+                    id: 'hold_on', say: 'Send all three home.', terms: [['The bank gives you eight weeks in the red', 0]], effects: {},
+                    after: 'They put their hats back on. They won’t be back.'
                 }
             ]
         },
-
-        // Industry Crises
         union_strike: {
-            id: 'union_strike',
-            title: 'Studio Workers Go on Strike',
-            description: 'Crew members are striking for better wages and working conditions.',
-            trigger: {
-                probability: 0.10,
-                requiresActiveFilm: true,
-                years: [1945, 1946, 1947] // Post-war labor unrest
-            },
+            id: 'union_strike', photo: 'picket', title: 'The gate, 6 a.m.',
+            text: 'The painters walked out, then the carpenters, and by breakfast the whole crew was on the sidewalk. The signs are beautifully lettered. They were made in your art department.',
+            trigger: { probability: 0.10, requiresActiveFilm: true, years: [1945, 1946, 1947] },
             choices: [
                 {
-                    id: 'meet_demands',
-                    text: 'Meet Their Demands',
-                    description: 'Raise monthly pay by $8,000. Gain 8 reputation.',
-                    effects: {
-                        monthlyBurn: 8000,
-                        reputation: 8,
-                        laborRelations: 30,
-                        message: 'Workers return immediately. Morale is high.'
-                    }
+                    id: 'meet_demands', say: 'Give them what they’re asking.', terms: [['$8,000 more a month', -1]],
+                    effects: { monthlyBurn: 8000, reputation: 8 },
+                    after: 'They were back by lunch. The signs are hanging in the paint shop.'
                 },
                 {
-                    id: 'hire_scabs',
-                    text: 'Hire Replacement Workers',
-                    description: 'Delay active shoots four weeks. Lose 15 reputation.',
-                    effects: {
-                        reputation: -15,
-                        laborRelations: -50,
-                        productionDelay: 4,
-                        message: 'Strike broken, but you\'ve made permanent enemies.'
-                    }
+                    id: 'hire_scabs', say: 'Send buses for replacements.', terms: [['Four weeks lost on every picture', -1]],
+                    effects: { reputation: -15, productionDelay: 4 },
+                    after: 'The buses got through. Nobody inside knows where anything is.'
                 },
                 {
-                    id: 'negotiate',
-                    text: 'Negotiate Compromise',
-                    description: 'Raise pay by $4,000 a month. Delay shoots two weeks. Gain 2 reputation.',
-                    effects: {
-                        monthlyBurn: 4000,
-                        reputation: 2,
-                        productionDelay: 2,
-                        message: 'Reasonable compromise reached.'
-                    }
+                    id: 'negotiate', say: 'Meet them halfway.', terms: [['$4,000 more a month', -1], ['Two weeks lost on every picture', -1]],
+                    effects: { monthlyBurn: 4000, reputation: 2, productionDelay: 2 },
+                    after: 'Both sides say they lost, so it must be fair.'
                 }
             ]
         },
-
-        // Moral Crises
         controversial_film: {
-            id: 'controversial_film',
-            title: 'Your Film Sparks Controversy',
-            description: 'A completed film is drawing condemnation from religious groups and politicians.',
-            trigger: {
-                probability: 0.12,
-                requiresCompletedFilm: true
-            },
+            id: 'controversial_film', photo: 'preview', title: 'Banned in Boston',
+            text: 'Boston has banned “{title}” without seeing it. Three other cities would like to ban it too and have asked for tickets.',
+            trigger: { probability: 0.12, requiresCompletedFilm: true },
             choices: [
                 {
-                    id: 'defend_film',
-                    text: 'Defend Artistic Freedom',
-                    description: 'Refuse to cave to pressure. Release as planned.',
-                    effects: {
-                        reputation: 10,
-                        boxOffice: -0.20,
-                        controversy: 50,
-                        message: 'Free speech victory, but boycotts will hurt revenue.'
-                    }
+                    id: 'defend_film', say: 'Refuse to cut a frame.', effects: { reputation: 10, boxOffice: -0.20 },
+                    after: 'The editorial pages are with you. The theaters in nine states are not.'
                 },
                 {
-                    id: 'cut_scenes',
-                    text: 'Cut Controversial Scenes',
-                    description: 'Edit the film to appease critics.',
-                    effects: {
-                        reputation: -8,
-                        quality: -15,
-                        boxOffice: 0.05,
-                        message: 'Film neutered, but it will get wider distribution.'
-                    }
+                    id: 'cut_scenes', say: 'Cut whatever they object to.', effects: { reputation: -8, quality: -15, boxOffice: 0.05 },
+                    after: 'Boston has passed it. It’s now about a man who considers doing something.'
                 },
                 {
-                    id: 'cancel_release',
-                    text: 'Buy Ads in the Sunday Papers',
-                    description: 'Spend $25,000 defending the picture in print.',
-                    effects: {
-                        reputation: 2,
-                        cash: -25000,
-                        message: 'The Sunday editorial page now belongs to your studio.'
-                    }
+                    id: 'cancel_release', say: 'Buy ads in the Sunday papers.', memo: 'Sunday papers', effects: { cash: -25000, reputation: 2 },
+                    after: 'The Sunday editorial page now belongs to your studio.'
                 }
             ]
         },
-
-        // Competition Crises
         rival_studio_bid: {
-            id: 'rival_studio_bid',
-            title: 'Rival Studio Tries to Poach Your Star',
-            description: 'A rival has sent your contract player an offer by messenger. The messenger is still in the lobby.',
-            trigger: {
-                probability: 0.08,
-                minReputation: 40
-            },
+            id: 'rival_studio_bid', photo: 'messenger', title: 'The messenger',
+            text: 'A rival has sent {star} an offer by messenger. The messenger is still in the lobby.',
+            trigger: { probability: 0.08, minReputation: 40 },
             choices: [
                 {
-                    id: 'match_offer',
-                    text: 'Match Their Offer',
-                    description: 'Raise pay by $750 a week for the rest of the contract.',
-                    effects: {
-                        monthlyBurn: 3000,
-                        starLoyalty: 15,
-                        message: 'Star stays, but your payroll just exploded.'
-                    }
+                    id: 'match_offer', say: 'Match it.', terms: [['$750 more a week', -1]], effects: { monthlyBurn: 3000 },
+                    after: '{star} is staying. The messenger went back with a very short note.'
                 },
                 {
-                    id: 'let_them_go',
-                    text: 'Let Them Go',
-                    description: 'Release them from contract. Find someone cheaper.',
-                    effects: {
-                        reputation: -5,
-                        boxOffice: -0.10,
-                        message: 'You\'ve lost a valuable asset to a rival.'
-                    }
+                    id: 'let_them_go', say: 'Let {star} go.', terms: [['The contract ends today', 0]], effects: { reputation: -5, boxOffice: -0.10 },
+                    after: 'The messenger held the door for them.'
                 },
                 {
-                    id: 'long_term_deal',
-                    text: 'Offer Long-Term Deal',
-                    description: 'Raise pay by $375 a week. Extend the contract for twelve months.',
-                    effects: {
-                        monthlyBurn: 1500,
-                        starLoyalty: 20,
-                        contractLength: 5,
-                        message: 'The contract is extended by a year.'
-                    }
+                    id: 'long_term_deal', say: 'Offer another year.', terms: [['$375 more a week, for twelve more months', -1]],
+                    effects: { monthlyBurn: 1500, contractLength: 5 },
+                    after: 'Signed in the lobby. The messenger was the witness.'
                 }
             ]
         }
@@ -381,7 +198,8 @@ window.CrisisSystem = (function() {
             if (history.some(c => c.id === id && (trigger.requiresHUAC || id === 'union_strike' ||
                 id === 'near_bankruptcy' || gameState.gameWeek - c.week < 52))) continue;
 
-            const target = id === 'controversial_film' ? waiting : active[0];
+            const target = id === 'controversial_film' ? waiting : id === 'rival_studio_bid' ?
+                active.find(f => f.leadActors?.some(a => a.talentId === contracted.talentId)) : active[0];
             const subject = id === 'rival_studio_bid' ? contracted.name :
                 (id === 'star_scandal' ? target?.leadActors?.[0]?.name :
                     (id === 'controversial_film' ? waiting.title : ''));
@@ -401,134 +219,81 @@ window.CrisisSystem = (function() {
 
     function resume(state) {
         const crisis = CRISIS_SCENARIOS[state.pendingCrisis?.id];
-        if (crisis) showCrisisModal(crisis, state);
+        if (crisis) present(crisis, state);
     }
 
-    /**
-     * Trigger a crisis
-     */
+    /** The story as it happened this time: which scandal it is, and whose name goes in the blanks. */
+    function telling(crisis, state) {
+        const before = (state.crises || []).filter(c => c.id === crisis.id && c.resolved).length;
+        const { photo, title, text } = (before && crisis.again?.[before - 1]) || crisis;
+        const name = state.pendingCrisis?.subject || 'your star';
+        const fill = words => words.replace(/\{(star|title)\}/g, () => name).replace(/^./, first => first.toUpperCase());
+        return { photo, title, text: fill(text), fill };
+    }
+
     function triggerCrisis(crisis, gameState) {
-        // Show crisis modal
-        showCrisisModal(crisis, gameState);
-
-        // Add alert
-        window.HollywoodMogul.addAlert({
-            type: 'warning',
-            icon: '⚠️',
-            message: `CRISIS: ${crisis.title}`,
-            priority: 'high'
-        });
-
-        // Record in game state
-        if (!gameState.crises) {
-            gameState.crises = [];
-        }
-        gameState.crises.push({
+        const { title } = telling(crisis, gameState);
+        const subject = gameState.pendingCrisis?.subject;
+        present(crisis, gameState);
+        window.HollywoodMogul.addAlert({ type: 'warning', message: title + (subject ? ' · ' + subject : ''), priority: 'high' });
+        (gameState.crises ||= []).push({
             id: crisis.id,
             year: gameState.gameYear,
             month: gameState.currentDate.getMonth() + 1,
-            title: crisis.title,
-            subject: gameState.pendingCrisis?.subject,
+            title,
+            subject,
             artist: crisis.id === 'star_scandal' ? gameState.activeFilms[0]?.leadActors?.[0]?.talentId : undefined,
             week: gameState.gameWeek,
             resolved: false
         });
-
         return crisis;
     }
 
-    /**
-     * Show crisis modal with choices
-     */
-    function showCrisisModal(crisis, state) {
-        if (!state.interactiveCuts) return;
-        const slip = document.createElement('section');
-        slip.className = 'career-slip';
-        const subject = state.pendingCrisis?.subject;
-        slip.innerHTML = `<small>Private memorandum</small>
-            <h2>${crisis.title}</h2><p>${crisis.description}</p>`;
-        if (crisis.id === 'star_scandal') {
-            const index = (state.crises || []).filter(c=>c.id===crisis.id && c.resolved).length;
-            const copy = [
-                crisis.description,
-                'Your lead was caught borrowing a studio car to drive picketers to the front gate. The picture in the paper is excellent. It even got your name on the door.',
-                'A fan magazine has found the person who answers your star’s love letters. She is eighty, lives in Pomona and is marrying one of the fans on Saturday.'
-            ];
-            slip.querySelector('p').textContent = copy[index] || copy[0];
-        }
-        if (subject) slip.querySelector('small').textContent += '  /  ' + subject;
-        const buttons = crisis.choices.map((choice, i) => {
-            const button = document.createElement('button');
-            const impact = choice.effects.integrity;
-            button.innerHTML = `<b>${choice.text}</b><span>${choice.description}${
-                impact ? ' Integrity ' + (impact > 0 ? '+' : '') + impact + '.' : ''}</span>`;
-            button.addEventListener('click', () => handleCrisisChoice(crisis.id, i));
-            slip.append(button);
-            return button;
-        });
-        window.HollywoodMogul.showModal(slip, {
-            required: true,
-            onShow() {
-                crisis.choices.forEach((choice, i) => {
-                    buttons[i].disabled = !!choice.requiresCash && state.cash < choice.requiresCash;
-                });
-            }
-        });
+    /** What a choice does, in words. Integrity counts only in the assignment that is about it. */
+    function terms({ effects, terms: own = [] }, state, fill) {
+        const percent = n => Math.round((n || 0) * 100);
+        const film = state.activeFilms.concat(state.completedFilms).find(f => f.id === state.pendingCrisis?.filmId);
+        return [
+            ...window.Slip.terms({ cost: effects.cash < 0 ? -effects.cash : 0 }),
+            ...own.map(([words, side]) => [fill(words), side]),
+            ...window.Slip.terms({ quality: effects.quality, reputation: effects.reputation }),
+            ...(effects.boxOffice && film ? [[(effects.boxOffice > 0 ? '+' : '−') + Math.abs(percent(effects.boxOffice)) + '% draw' + (film.phase === 'COMPLETED' ? '' : ' on ' + film.title), effects.boxOffice]] : []),
+            ...(effects.slate ? [[(effects.slate > 0 ? '+' : '−') + Math.abs(percent(effects.slate)) + '% draw on every picture you haven’t opened', effects.slate]] : []),
+            ...(effects.integrity && state.scenario?.victoryConditions?.integrityScore ? [[(effects.integrity > 0 ? '+' : '−') + Math.abs(effects.integrity) + ' integrity', effects.integrity]] : [])
+        ];
     }
 
-    /**
-     * Handle player's crisis choice
-     */
+    function present(crisis, state) {
+        if (!state.interactiveCuts) return;
+        const { photo, title, text, fill } = telling(crisis, state);
+        const subject = state.pendingCrisis?.subject;
+        window.Slip.show({
+            photo, title, text, slug: state.studioName + '  ·  ' + window.Slip.dated(state.currentDate),
+            kicker: 'For your eyes' + (subject ? '  ·  ' + subject : ''),
+            choices: crisis.choices.map(choice => ({
+                say: fill(choice.say), terms: terms(choice, state, fill), cost: Math.max(0, -(choice.effects.cash || 0))
+            }))
+        }, index => handleCrisisChoice(crisis.id, index));
+    }
+
+    /** Takes your answer once. Returns how it went. */
     function handleCrisisChoice(crisisId, choiceIndex) {
         const gameState = window.HollywoodMogul.getGameState();
         const crisis = CRISIS_SCENARIOS[crisisId];
-        if (gameState.interactiveCuts && gameState.pendingCrisis?.id !== crisisId) return;
+        if (gameState.interactiveCuts && gameState.pendingCrisis?.id !== crisisId) return null;
         const choice = crisis.choices[choiceIndex];
+        if (!choice || (choice.effects.cash < 0 && gameState.cash < -choice.effects.cash)) return null;
 
-        if (!choice) {
-            console.error('Invalid choice index');
-            return;
-        }
-
-        // Check cash requirement
-        if (choice.requiresCash && gameState.cash < choice.requiresCash) {
-            window.HollywoodMogul.addAlert({
-                type: 'warning',
-                icon: '💰',
-                message: 'Insufficient funds for this option',
-                priority: 'medium'
-            });
-            return;
-        }
-
-        // Apply choice effects
+        const { fill } = telling(crisis, gameState), outcome = fill(choice.after);
         applyChoiceEffects(choice, gameState);
         delete gameState.pendingCrisis;
 
-        // Mark crisis as resolved
-        const crisisRecord = gameState.crises.find(c => c.id === crisisId && !c.resolved);
-        if (crisisRecord) {
-            crisisRecord.resolved = true;
-            crisisRecord.choice = choice.id;
-        }
-
-        // Show result message
-        window.HollywoodMogul.addAlert({
-            type: 'info',
-            icon: '✓',
-            message: choice.effects.message,
-            priority: 'high'
-        });
-
-        // Close modal
-        window.HollywoodMogul.closeModal();
-
-        // Update UI
+        const record = gameState.crises.find(c => c.id === crisisId && !c.resolved);
+        if (record) Object.assign(record, { resolved: true, choice: choice.id, say: fill(choice.say), outcome });
+        window.HollywoodMogul.addAlert({ type: 'info', message: outcome, priority: 'high' });
         window.EventBus?.emit('state:changed', gameState);
         if (window.SaveLoadSystem?.isIronmanMode?.()) window.SaveLoadSystem.ironmanSave(gameState);
-        if (window.Integration && window.Integration.syncAllToUI) {
-            window.Integration.syncAllToUI();
-        }
+        return { text: outcome };
     }
 
     /**
@@ -542,11 +307,11 @@ window.CrisisSystem = (function() {
         const target = gameState.activeFilms.concat(gameState.completedFilms).find(f => f.id === pending.filmId);
         if (effects.cash) {
             if (effects.cash < 0 && target && window.ProductionSystem?.chargeExtra) {
-                window.ProductionSystem.chargeExtra(target, -effects.cash, choice.text, gameState);
+                window.ProductionSystem.chargeExtra(target, -effects.cash, choice.memo, gameState);
             } else {
                 gameState.cash += effects.cash;
                 if (effects.cash < 0) gameState.totalExpenses -= effects.cash;
-                window.FinancialSystem?.addTransaction?.(effects.cash, choice.text);
+                window.FinancialSystem?.addTransaction?.(effects.cash, choice.memo);
                 window.EventBus?.emit('financial:updated', { cash: gameState.cash, change: effects.cash });
             }
         }
@@ -574,24 +339,11 @@ window.CrisisSystem = (function() {
         }
         window.HollywoodMogul.calculateMonthlyBurn?.();
 
-        // HUAC risk effects
-        if (effects.huacRisk) {
-            gameState.huacRisk = (gameState.huacRisk || 0) + effects.huacRisk;
-        }
-
-        // Blacklist risk effects
-        if (effects.blacklistRisk) {
-            gameState.blacklistRisk = (gameState.blacklistRisk || 0) + effects.blacklistRisk;
-        }
-
-        // Naming-names karma and industry standing (audit HIST-009 — these
-        // keys were authored but silently dropped)
-        if (effects.blacklistKarma) {
-            gameState.blacklistKarma = (gameState.blacklistKarma || 0) + effects.blacklistKarma;
-        }
-        if (effects.industryRelations) {
-            gameState.industryRelations = Math.max(0, Math.min(100,
-                (gameState.industryRelations || 50) + effects.industryRelations));
+        // What the theater chains hear about you reaches every picture still to open.
+        if (effects.slate) {
+            for (const film of gameState.activeFilms.concat(gameState.completedFilms.filter(f => !f.distribution && !f.distributionStrategy))) {
+                film.boxOfficeMultiplier = (film.boxOfficeMultiplier || 1) * (1 + effects.slate);
+            }
         }
 
         // Long-term effects
@@ -625,27 +377,5 @@ window.CrisisSystem = (function() {
         }
     }
 
-    /**
-     * Get crisis history
-     */
-    function getCrisisHistory(gameState) {
-        return gameState.crises || [];
-    }
-
-    /**
-     * Check if player has specific long-term effect
-     */
-    function hasLongTermEffect(gameState, effect) {
-        return (gameState.longTermEffects || []).includes(effect);
-    }
-
-    // Public API
-    return {
-        checkForCrisis,
-        resume,
-        handleCrisisChoice,
-        getCrisisHistory,
-        hasLongTermEffect,
-        CRISIS_SCENARIOS
-    };
+    return { checkForCrisis, resume, handleCrisisChoice, telling, terms, CRISIS_SCENARIOS };
 })();

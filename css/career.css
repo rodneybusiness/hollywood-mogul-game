@@ -1,14 +1,16 @@
 /* The studio vault and the decision slips share ink, type and ruled stock. */
-#save-load-modal,#delete-confirm-modal {
+#save-load-modal,#save-question {
     padding: 12px;
     background: rgba(7,20,16,.86);
     backdrop-filter: blur(5px);
+    z-index: 11000;
 }
+#save-question {z-index:11001}
 #save-load-modal .modal-content::before,#save-load-modal .modal-content::after,
-#delete-confirm-modal .modal-content::before,#delete-confirm-modal .modal-content::after,
+#save-question .modal-content::before,#save-question .modal-content::after,
 #save-load-modal::before,#save-load-modal::after,
-#delete-confirm-modal::before,#delete-confirm-modal::after {display:none}
-#save-load-modal .save-load-modal, #delete-confirm-modal .confirm-modal {
+#save-question::before,#save-question::after {display:none}
+#save-load-modal .save-load-modal, #save-question .modal-content {
     position: relative;
     box-sizing: border-box;
     width: min(810px,100%);
@@ -25,9 +27,9 @@
     font: 16px/1.45 Lato,sans-serif;
     box-shadow: 0 20px 60px #070e0c88;
 }
-#delete-confirm-modal .confirm-modal {width:min(480px,100%)}
+#save-question .modal-content {width:min(480px,100%)}
 #save-load-modal :is(.modal-header,.slot-header,.modal-footer),
-#delete-confirm-modal :is(.modal-header,.modal-actions) {
+#save-question .modal-actions {
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -38,7 +40,7 @@
     padding:0;
     flex-wrap:wrap;
 }
-#save-load-modal .modal-body, #delete-confirm-modal .modal-body {padding:0;overflow:visible;max-height:none}
+#save-load-modal .modal-body {padding:0;overflow:visible;max-height:none}
 #save-load-modal .modal-footer {margin:14px 0 0}
 #save-load-modal .modal-close {
     color:#132821;
@@ -49,7 +51,7 @@
     font:28px/1 Lato,sans-serif;
     position:static;
 }
-#save-load-modal :is(h2,h3,h4), #delete-confirm-modal h2 {
+#save-load-modal :is(h2,h3,h4), #save-question h2 {
     margin:0;
     text-shadow:none;
     color:#132821;
@@ -57,7 +59,7 @@
     font:900 clamp(1.4rem,4vw,2.1rem)/1.2 "Playfair Display", Georgia, serif;
 }
 #save-load-modal h3,#save-load-modal h4 {font-size:1.1rem;margin-bottom:8px}
-#save-load-modal :is(.option-description,.ironman-info p,.storage-text,.keyboard-shortcuts,.slot-info,.empty-slot-text,.slot-date),#delete-confirm-modal p {
+#save-load-modal :is(.option-description,.ironman-info p,.storage-text,.keyboard-shortcuts,.slot-info,.empty-slot-text,.slot-date),#save-question p {
     font:14px/1.45 Lato,sans-serif;
     color:#47574f;
     text-transform:none;
@@ -66,7 +68,9 @@
     opacity:1;
 }
 #save-load-modal .keyboard-shortcuts {font-size:12px}
-#save-load-modal .option-description,#delete-confirm-modal p {margin-bottom:12px}
+#save-load-modal .option-description {margin-bottom:12px}
+#save-question h2 {margin-bottom:9px}
+#save-question p {margin-bottom:20px}
 #save-load-modal .save-tabs {flex-direction:row;gap:0;border:1px solid #132821;margin:0 0 16px}
 #save-load-modal .save-tab {
     color:#132821;
@@ -116,7 +120,7 @@
 }
 #save-load-modal .slot-select {background:#fffcf0;color:#132821;border:1px solid #857e68;border-radius:0;font-size:16px;margin:5px 0 12px}
 #save-load-modal label {color:#132821}
-#save-load-modal .action-btn,#delete-confirm-modal .action-btn {
+#save-load-modal .action-btn,#save-question .action-btn {
     border-radius:1px;
     min-height:43px;
     padding:12px 16px;
@@ -127,12 +131,11 @@
     border:1px solid #132821;
     box-shadow:none;
 }
-#save-load-modal .danger,#delete-confirm-modal .danger {background:#ae3927;color:white;border-color:#ae3927}
-#save-load-modal :focus-visible,#delete-confirm-modal :focus-visible {outline:3px solid #ae3927;outline-offset:2px}
-#save-load-modal [hidden] {display:none}
-#save-load-modal .action-btn:hover,#delete-confirm-modal .action-btn:hover {background:#344e43;border-color:#344e43}
+#save-load-modal .danger,#save-question .danger {background:#ae3927;color:white;border-color:#ae3927}
+#save-load-modal :focus-visible,#save-question :focus-visible {outline:3px solid #ae3927;outline-offset:2px}
+#save-load-modal .action-btn:hover,#save-question .action-btn:hover {background:#344e43;border-color:#344e43}
 #save-load-modal .storage-info {background:none;padding:0;border:0}
-#save-load-modal .ironman-info .warning-text {color:#943423}
+#save-load-modal .ironman-info .warning-text {color:#943423;font-weight:600}
 #save-load-modal .toggle-switch:focus-within {outline:3px solid #ae3927;outline-offset:2px}
 #save-load-modal .storage-fill {background:#ae3927}
 #save-load-modal .storage-bar {background:#d4c7a9;height:5px}
@@ -181,3 +184,38 @@
 #modal-content .career-slip button:enabled:is(:focus-visible,:hover) {border-color:#ae3927;background:#ffefb8}
 #modal-content .career-slip > div {display:flex;justify-content:space-between;gap:12px;border-top:1px solid #13282144;padding:10px 0;flex-wrap:wrap}
 #modal-content .career-slip > div + p {margin-top:18px}
+
+/* Slips with a photograph on them: events, crises and scenes from the set. */
+.mogul #modal-content:has(.slip) {width:min(780px,100%);box-shadow:0 26px 90px #000b}
+/* The photograph gives up its height before an answer goes below the fold. */
+#modal-content .career-slip.slip {display:flex;flex-direction:column;width:100%;max-height:calc(92dvh - 2px);overflow:auto;overscroll-behavior:contain;padding:0;background:#f6efda}
+#modal-content .slip-photo {position:relative;flex:0 1 min(330px,43vw);min-height:104px;margin:0;overflow:hidden;background:#0c0f0e}
+#modal-content .slip-photo img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 46%}
+#modal-content .slip-photo::after {content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(#0000 72%,#000a),repeating-linear-gradient(#0000 0 2px,#0000000b 2px 3px)}
+#modal-content .slip-photo figcaption {position:absolute;z-index:1;left:clamp(17px,3vw,34px);bottom:11px;color:#fffdf4;
+    font:13px/1.2 "Special Elite",Courier,monospace;letter-spacing:.04em;text-shadow:0 0 4px #000,0 1px 1px #000}
+#modal-content .slip > .slip-copy {display:grid;flex:none;border:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:clamp(16px,2.6vw,26px) clamp(17px,3vw,34px) clamp(16px,2.2vw,22px)}
+#modal-content .slip-copy > :not([data-say]) {grid-column:1/-1}
+#modal-content .slip-copy h2 {margin:0;font-size:clamp(25px,3.6vw,34px)}
+#modal-content .slip-copy p {margin:2px 0 8px;font-size:18px}
+#modal-content .slip-copy button {display:flex;flex-direction:column;align-items:flex-start;margin:0;padding:12px 15px;font-size:17px}
+#modal-content .slip-copy [data-say]:last-of-type:nth-of-type(odd) {grid-column:1/-1}
+#modal-content .slip-copy b {font-weight:700}
+#modal-content .slip-copy .slip-terms {display:flex;flex-wrap:wrap;gap:1px 12px;margin-top:5px;font-size:14px;line-height:1.4}
+#modal-content .slip-terms i {font-style:normal;color:#5c584c}
+#modal-content .slip-terms .up {color:#1f6243}
+#modal-content .slip-terms .down {color:#9b3521}
+#modal-content .slip-copy .slip-cash {margin-top:6px;color:#5c584c;letter-spacing:.08em}
+#modal-content .slip-copy .slip-wire {padding:14px 16px 12px;background:#efdf9d;border:1px solid #c7b36c;font:17px/1.55 "Special Elite",Courier,monospace}
+#modal-content .slip-after .slip-said {margin:0;font:italic 18px/1.4 Georgia,serif;color:#4d5a50}
+#modal-content .slip-after .slip-said::before {content:"You said: "}
+#modal-content .slip-after h2 {font-size:clamp(22px,3vw,30px);line-height:1.22}
+#modal-content .slip-after button {display:block;justify-self:start;width:auto;margin-top:10px;padding:12px 22px;background:#132821;border-color:#132821;color:#f6efda;font-weight:700}
+#modal-content .slip-after button:enabled:is(:hover,:focus-visible) {background:#254f43;border-color:#254f43}
+@media(max-width:640px) {
+    #modal-content .slip-photo {flex-basis:48vw}
+    #modal-content .slip > .slip-copy {grid-template-columns:minmax(0,1fr);gap:7px}
+    #modal-content .slip-copy p {font-size:17px;line-height:1.4;margin-bottom:5px}
+    #modal-content .slip-copy button {padding:10px 13px;font-size:16px}
+}

@@ -64,40 +64,6 @@ window.FinancialSystem = (function() {
         }
     };
     
-    // Mob favor types - escalating commitment and danger
-    const MOB_FAVORS = [
-        {
-            type: 'CAST_GIRLFRIEND',
-            description: 'Cast Carmine\'s girlfriend in your next picture',
-            severity: 1,
-            impact: { actingSkill: 20, scandalRisk: 30 } // She can't act, might cause scandal
-        },
-        {
-            type: 'LAUNDER_MONEY',
-            description: 'Report inflated box office numbers to help launder mob money',
-            severity: 2,
-            impact: { fbiAttention: 40, moralCorruption: 20 }
-        },
-        {
-            type: 'UNION_PRESSURE',
-            description: 'Use your influence to pressure union leaders during negotiations',
-            severity: 3,
-            impact: { unionRelations: -30, reputation: -10 }
-        },
-        {
-            type: 'PROPAGANDA_FILM',
-            description: 'Produce a film that portrays organized crime sympathetically',
-            severity: 3,
-            impact: { censorshipHeat: 60, reputation: -15, fbiAttention: 30 }
-        },
-        {
-            type: 'CASINO_INVESTMENT',
-            description: 'Invest your studio\'s profits in Carmine\'s Las Vegas casino project',
-            severity: 4,
-            impact: { cashDrain: 100000, fbiInvestigation: true }
-        }
-    ];
-    
     // Investment opportunities
     const INVESTMENT_OPPORTUNITIES = {
         THEATER_CHAIN: {
@@ -554,346 +520,13 @@ window.FinancialSystem = (function() {
         return { success: true, loan: loan, message: 'Loan approved' };
     }
     
-    /**
-     * Show investment opportunities
-     */
-    function showInvestmentOptions(gameState) {
-        const availableInvestments = Object.entries(INVESTMENT_OPPORTUNITIES).filter(([key, investment]) => 
-            meetsInvestmentRequirements(investment, gameState) && !hasInvestment(key, gameState)
-        );
-        
-        let modalContent = `
-            <div class="investment-office">
-                <h2>Investment Opportunities</h2>
-                <p class="investment-subtitle">Diversify your income beyond film production</p>
-                
-                <div class="investment-options">
-                    ${availableInvestments.length > 0 ? 
-                        availableInvestments.map(([key, investment]) => createInvestmentCard(key, investment, gameState)).join('') :
-                        '<p class="no-investments">No investment opportunities currently available.</p>'
-                    }
-                </div>
-                
-                ${gameState.finances && gameState.finances.investments.length > 0 ? `
-                    <div class="current-investments">
-                        <h3>Current Investments</h3>
-                        ${gameState.finances.investments.map(investment => `
-                            <div class="investment-summary">
-                                <strong>${investment.name}</strong> - Monthly Income: $${investment.monthlyReturn.toLocaleString()}
-                            </div>
-                        `).join('')}
-                    </div>
-                ` : ''}
-                
-                <div class="investment-footer">
-                    <button onclick="HollywoodMogul.closeModal()" class="action-btn secondary">Close</button>
-                </div>
-            </div>
-        `;
-        
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.showModal(modalContent);
-        }
-    }
     
-    /**
-     * Create investment opportunity card
-     */
-    function createInvestmentCard(investmentKey, investment, gameState) {
-        const canAfford = gameState.cash >= investment.cost;
-        const roi = ((investment.monthlyRevenue * 12) / investment.cost * 100).toFixed(1);
-        
-        return `
-            <div class="investment-card ${canAfford ? '' : 'unaffordable'}">
-                <div class="investment-header">
-                    <h3>${investment.name}</h3>
-                    <div class="investment-cost">$${investment.cost.toLocaleString()}</div>
-                </div>
-                
-                <div class="investment-details">
-                    <p class="investment-description">${investment.description}</p>
-                    
-                    <div class="investment-stats">
-                        <div class="stat-row">
-                            <span>Monthly Revenue:</span>
-                            <span class="text-success">+$${investment.monthlyRevenue.toLocaleString()}</span>
-                        </div>
-                        <div class="stat-row">
-                            <span>Annual ROI:</span>
-                            <span>${roi}%</span>
-                        </div>
-                        <div class="stat-row">
-                            <span>Payback Period:</span>
-                            <span>${Math.ceil(investment.cost / investment.monthlyRevenue)} months</span>
-                        </div>
-                    </div>
-                    
-                    ${investment.benefits ? `
-                        <div class="investment-benefits">
-                            <h5>Additional Benefits:</h5>
-                            <ul>
-                                ${investment.benefits.map(benefit => `<li>${benefit.replace('_', ' ')}</li>`).join('')}
-                            </ul>
-                        </div>
-                    ` : ''}
-                    
-                    ${investment.risks ? `
-                        <div class="investment-risks">
-                            <h5>Risks:</h5>
-                            <ul>
-                                ${investment.risks.map(risk => `<li>${risk.replace('_', ' ')}</li>`).join('')}
-                            </ul>
-                        </div>
-                    ` : ''}
-                </div>
-                
-                <div class="investment-actions">
-                    <button onclick="FinancialSystem.makeInvestment('${investmentKey}')" 
-                            class="action-btn ${canAfford ? 'primary' : 'disabled'}"
-                            ${canAfford ? '' : 'disabled'}>
-                        ${canAfford ? 'Invest' : 'Insufficient Funds'}
-                    </button>
-                </div>
-            </div>
-        `;
-    }
     
-    /**
-     * Make an investment
-     */
-    function makeInvestment(investmentKey) {
-        const investment = INVESTMENT_OPPORTUNITIES[investmentKey];
-        const gameState = window.HollywoodMogul ? window.HollywoodMogul.getGameState() : null;
-        
-        if (!investment || !gameState) return;
-        if (!isInvestmentAvailable(investmentKey, gameState)) {
-            if (window.HollywoodMogul) {
-                window.HollywoodMogul.addAlert({
-                    type: 'warning', icon: '⚖️',
-                    message: 'The Paramount Decree bars studios from owning theater chains.',
-                    priority: 'high'
-                });
-            }
-            return;
-        }
-        
-        if (gameState.cash < investment.cost) {
-            if (window.HollywoodMogul) {
-                window.HollywoodMogul.addAlert({
-                    type: 'warning',
-                    icon: '💸',
-                    message: `Cannot afford ${investment.name} - need $${investment.cost.toLocaleString()}`,
-                    priority: 'high'
-                });
-            }
-            return;
-        }
-        
-        // Make the investment
-        gameState.cash -= investment.cost;
-        addTransaction(-investment.cost, investment.name + ' · purchased');
-        window.EventBus?.emit('financial:updated', { cash: gameState.cash, change: -investment.cost });
-        
-        if (!gameState.finances) {
-            initializeFinancialSystem(gameState);
-        }
-        
-        const newInvestment = {
-            id: generateInvestmentId(),
-            type: investmentKey,
-            name: investment.name,
-            cost: investment.cost,
-            monthlyReturn: investment.monthlyRevenue,
-            purchaseDate: new Date(gameState.currentDate),
-            benefits: investment.benefits || [],
-            risks: investment.risks || []
-        };
-        
-        gameState.finances.investments.push(newInvestment);
-        
-        // Apply immediate benefits
-        if (investment.benefits) {
-            applyInvestmentBenefits(investment.benefits, gameState);
-        }
-        
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.addAlert({
-                type: 'success',
-                icon: '🏢',
-                message: `Successfully invested in ${investment.name}! +$${investment.monthlyRevenue.toLocaleString()}/month`,
-                priority: 'high'
-            });
-            
-            window.HollywoodMogul.closeModal();
-        }
-        
-    }
     
-    /**
-     * Check if player qualifies for mob favor event
-     */
-    function checkMobFavorEvent(gameState) {
-        if (!gameState.finances || gameState.finances.mobFavorsOwed <= 0) {
-            return false;
-        }
-        
-        // 15% chance per month if favors are owed
-        return roll() < 0.15;
-    }
     
-    /**
-     * Trigger mob favor request
-     */
-    function triggerMobFavor(gameState) {
-        if (!gameState.finances || gameState.finances.mobFavorsOwed <= 0) {
-            return;
-        }
-        
-        const availableFavors = MOB_FAVORS.filter(favor => 
-            favor.severity <= gameState.finances.mobFavorsOwed
-        );
-        
-        if (availableFavors.length === 0) return;
-        
-        const favor = availableFavors[Math.floor(roll() * availableFavors.length)];
-        
-        showMobFavorRequest(favor, gameState);
-    }
     
-    /**
-     * Show mob favor request modal
-     */
-    function showMobFavorRequest(favor, gameState) {
-        let modalContent = `
-            <div class="mob-favor-request">
-                <div class="favor-header">
-                    <h2>Carmine "The Suit" Torrino</h2>
-                    <div class="favor-subtitle">A Request from a Friend</div>
-                </div>
-                
-                <div class="favor-message">
-                    <p>"Hey there, partner. Remember that little loan we discussed? Time for you to do me a solid."</p>
-                    <p><strong>"${favor.description}"</strong></p>
-                    <p>"I'm sure you understand - this ain't really a request. We're partners, after all."</p>
-                </div>
-                
-                <div class="favor-consequences">
-                    <h4>Consequences:</h4>
-                    <ul>
-                        ${Object.entries(favor.impact).map(([key, value]) => {
-                            const description = getImpactDescription(key, value);
-                            return `<li>${description}</li>`;
-                        }).join('')}
-                    </ul>
-                </div>
-                
-                <div class="favor-choices">
-                    <button onclick="FinancialSystem.acceptMobFavor('${favor.type}')" 
-                            class="action-btn danger">
-                        Accept "Request"
-                    </button>
-                    <button onclick="FinancialSystem.refuseMobFavor('${favor.type}')" 
-                            class="action-btn secondary">
-                        Refuse (DANGEROUS)
-                    </button>
-                </div>
-                
-                <div class="favor-warning">
-                    ⚠️ Refusing Carmine's requests increases the risk of "accidents" and mysterious setbacks.
-                </div>
-            </div>
-        `;
-        
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.showModal(modalContent);
-            
-            // Store favor for resolution
-            window._currentMobFavor = favor;
-        }
-    }
     
-    /**
-     * Accept mob favor
-     */
-    function acceptMobFavor(favorType) {
-        const favor = window._currentMobFavor;
-        const gameState = window.HollywoodMogul ? window.HollywoodMogul.getGameState() : null;
-        
-        if (!favor || !gameState) return;
-        
-        // Apply favor consequences
-        Object.entries(favor.impact).forEach(([key, value]) => {
-            applyFavorImpact(key, value, gameState);
-        });
-        
-        // Reduce favors owed
-        gameState.finances.mobFavorsOwed -= 1;
-        gameState.finances.mobFavorsCompleted.push({
-            type: favorType,
-            date: new Date(gameState.currentDate),
-            description: favor.description
-        });
-        
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.addAlert({
-                type: 'warning',
-                icon: '🤝',
-                message: `Favor completed for Carmine. He's pleased... for now.`,
-                priority: 'high'
-            });
-            
-            window.HollywoodMogul.closeModal();
-        }
-        
-        delete window._currentMobFavor;
-    }
     
-    /**
-     * Refuse mob favor (dangerous)
-     */
-    function refuseMobFavor(favorType) {
-        const gameState = window.HollywoodMogul ? window.HollywoodMogul.getGameState() : null;
-        if (!gameState) return;
-        
-        // Increase mob heat significantly
-        gameState.finances.mobFavorsOwed += 2; // Penalty for refusal
-        
-        // Immediate retaliation
-        const retaliation = [
-            'Mysterious equipment failures cost you $15,000',
-            'Union "problems" delay your current production by 2 weeks',
-            'Key crew members suddenly find "better opportunities" elsewhere',
-            'Your theater bookings mysteriously get "mixed up"'
-        ];
-        
-        const retaliationType = retaliation[Math.floor(roll() * retaliation.length)];
-        
-        // Apply retaliation
-        if (retaliationType.includes('$15,000')) {
-            gameState.cash -= 15000;
-        }
-        // Additional retaliation effects would be handled by production system
-        
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.addAlert({
-                type: 'danger',
-                icon: '💀',
-                message: `Carmine is not pleased. ${retaliationType}`,
-                priority: 'critical'
-            });
-            
-            window.HollywoodMogul.addAlert({
-                type: 'warning',
-                icon: '⚠️',
-                message: `Your relationship with Carmine has deteriorated significantly. Expect more "problems."`,
-                priority: 'high'
-            });
-            
-            window.HollywoodMogul.closeModal();
-        }
-        
-        delete window._currentMobFavor;
-    }
     
     /**
      * HELPER FUNCTIONS
@@ -949,27 +582,7 @@ window.FinancialSystem = (function() {
         return true;
     }
     
-    function meetsInvestmentRequirements(investment, gameState) {
-        const req = investment.requirements;
-        
-        if (req.cash && gameState.cash < req.cash) {
-            return false;
-        }
-        
-        if (req.reputation && gameState.reputation < req.reputation) {
-            return false;
-        }
-        
-        return true;
-    }
     
-    function hasInvestment(investmentKey, gameState) {
-        if (!gameState.finances || !gameState.finances.investments) {
-            return false;
-        }
-        
-        return gameState.finances.investments.some(inv => inv.type === investmentKey);
-    }
     
     function calculateLoanTerm(amount, loanType) {
         // Larger loans = longer terms
@@ -1127,60 +740,13 @@ window.FinancialSystem = (function() {
         // request here used to follow the player into other saves.
     }
     
-    function applyInvestmentBenefits(benefits, gameState) {
-        benefits.forEach(benefit => {
-            switch (benefit) {
-                case 'reputation_boost':
-                    gameState.reputation += 5;
-                    break;
-                case 'talent_attraction':
-                    // Would be handled by talent system
-                    break;
-            }
-        });
-    }
     
-    function applyFavorImpact(impactType, value, gameState) {
-        switch (impactType) {
-            case 'fbiAttention':
-                gameState.finances.fbiAttention += value;
-                break;
-            case 'reputation':
-                gameState.reputation += value;
-                break;
-            case 'cashDrain':
-                gameState.cash -= value;
-                break;
-            case 'moralCorruption':
-                // Track moral choices - could affect endings
-                break;
-        }
-    }
     
-    function getImpactDescription(impactType, value) {
-        const descriptions = {
-            actingSkill: `Acting quality reduced (terrible performance)`,
-            scandalRisk: `Increased scandal risk (+${value}%)`,
-            fbiAttention: `FBI attention increased (+${value}%)`,
-            moralCorruption: `Moral corruption increased`,
-            unionRelations: `Union relations damaged (${value})`,
-            reputation: `Studio reputation affected (${value > 0 ? '+' : ''}${value})`,
-            censorshipHeat: `Censorship scrutiny increased (+${value}%)`,
-            cashDrain: `Financial cost: $${value.toLocaleString()}`,
-            fbiInvestigation: `Triggers FBI investigation`
-        };
-        
-        return descriptions[impactType] || `${impactType}: ${value}`;
-    }
     
     function generateLoanId() {
         return 'loan_' + Date.now() + '_' + Math.floor(roll() * 1000);
     }
     
-    function generateInvestmentId() {
-        return 'investment_' + Date.now() + '_' + Math.floor(roll() * 1000);
-    }
-
     /**
      * Get available loans based on player's current standing
      */
@@ -1286,16 +852,8 @@ window.FinancialSystem = (function() {
         updateLoanPreview,
         submitLoanApplication,
         takeLoan,
-        showInvestmentOptions,
-        makeInvestment,
         applyParamountDecree,
         isInvestmentAvailable,
-
-        // Mob favor functions
-        checkMobFavorEvent,
-        triggerMobFavor,
-        acceptMobFavor,
-        refuseMobFavor,
 
         // Utility functions
         calculateLoanTerm,
@@ -1310,7 +868,6 @@ window.FinancialSystem = (function() {
 
         // Constants for other systems
         LOAN_TYPES,
-        MOB_FAVORS,
         INVESTMENT_OPPORTUNITIES
     };
 })();

@@ -1,5 +1,7 @@
 # Hollywood Mogul · Studio Edition
 
+*A record of the first Studio Edition build. The art, sound, news and event writing have been replaced since. See the [changelog](../CHANGELOG.md).*
+
 ## What should the player remember?
 
 The director she kept hiring. The picture the preview audience misunderstood. The second week in the theaters when she bet her payroll on more prints. Which of those bets changed the studio she ran in 1949?

@@ -30,6 +30,13 @@ ACT = r"""async plan => {
     for (let i = 0; i < 24; i++) {
         const panel = q('.modal-overlay:not(.hidden), dialog[open]');
         let button;
+        if (panel?.matches('.stage') && !panel.querySelector('button')) {
+            // The curtain is still up while the painting loads.
+            if ((log.waited = (log.waited || 0) + 1) > 4000) throw new Error('The stage never opened');
+            await new Promise(done => setTimeout(done, 25));
+            i--;
+            continue;
+        }
         if (panel) {
             if (q('[data-approve]')) {
                 q('[data-key=approach][data-id=' + plan + ']').click();
@@ -100,7 +107,7 @@ def play(browser, plan):
         raise RuntimeError('Career did not finish within 3,600 steps')
     assert result['seed'] == args.seed and result['cuts'] > 0 and result['bookings'] > 0, result
     page.wait_for_selector('#game-over-screen:not(.hidden)')
-    page.locator('#game-over-screen [data-retrospective]').click()
+    page.locator('#game-over-screen .o-link[data-retrospective]').click()
     page.wait_for_selector('dialog[open]')
     if args.screenshot_dir:
         args.screenshot_dir.mkdir(parents=True, exist_ok=True)

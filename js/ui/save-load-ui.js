@@ -7,7 +7,8 @@ window.SaveLoadUI = (function() {
     'use strict';
 
     let previousFocus = null;
-    let deleteFocus = null;
+    let askedFrom = null;
+    let settle = null;
 
     function escape(value) {
         const field = document.createElement('span');
@@ -90,7 +91,6 @@ window.SaveLoadUI = (function() {
             toggle.disabled = !canSave;
         }
         if (modal.classList.contains('hidden')) previousFocus = document.activeElement;
-        modal.style.zIndex = '11000';
         switchSaveTab(!canSave && initialTab === 'save' ? 'load' : initialTab);
         updateStorageInfo();
         modal.classList.remove('hidden');
@@ -105,7 +105,7 @@ window.SaveLoadUI = (function() {
         const modal = document.getElementById('save-load-modal');
         if (modal && !modal.classList.contains('hidden')) {
             modal.classList.add('hidden');
-            closeDeleteConfirmModal();
+            answer(false);
             if (document.querySelector('#main-menu')) {
                 // Importing or deleting a slot can change the Continue target.
                 window.MainMenu.show();
@@ -139,13 +139,15 @@ window.SaveLoadUI = (function() {
                 event.target.click();
             }
         });
-        document.getElementById('delete-confirm-modal')?.addEventListener('keydown', event => {
+        document.getElementById('save-question')?.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
                 event.preventDefault();
                 event.stopPropagation();
-                closeDeleteConfirmModal();
+                answer(false);
             }
         });
+        document.getElementById('save-question-yes')?.addEventListener('click', () => answer(true));
+        document.getElementById('save-question-no')?.addEventListener('click', () => answer(false));
 
         // Tab buttons
         const tabButtons = document.querySelectorAll('.save-tab');
@@ -271,7 +273,7 @@ window.SaveLoadUI = (function() {
                     if (deleteBtn) {
                         deleteBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
-                            showDeleteConfirmation(idx + 1);
+                            handleDeleteSave(idx + 1);
                         });
                     }
                 }
@@ -368,12 +370,12 @@ window.SaveLoadUI = (function() {
     /**
      * Handle save to slot
      */
-    function handleSaveToSlot(slotNumber) {
+    async function handleSaveToSlot(slotNumber) {
         if (!window.HollywoodMogul || !window.SaveLoadSystem) return;
 
         const gameState = window.HollywoodMogul.getGameState();
         if (!gameState.gameStarted || gameState.gameEnded || window.SaveLoadSystem.isIronmanMode()) return;
-        if (!confirmOverwrite(slotNumber)) return;
+        if (!await mayReplace(slotNumber)) return;
         const result = window.SaveLoadSystem.saveGame(slotNumber, gameState);
 
         if (result.success) {
@@ -416,13 +418,37 @@ window.SaveLoadUI = (function() {
     }
 
     /**
-     * Handle load auto-save
+     * Ask in the game's own window. A page in a sandboxed frame is refused
+     * the browser's confirm(), and that reads as "no".
      */
-    function confirmOverwrite(slot) {
-        const existing = window.SaveLoadSystem.getSaveSlotInfo()[slot - 1];
-        return !existing?.exists || confirm('Replace “' + existing.name + '” in slot ' + slot + '?');
+    function ask(title, text, yes) {
+        const modal = document.getElementById('save-question');
+        document.getElementById('save-question-title').textContent = title;
+        document.getElementById('save-question-text').textContent = text;
+        document.getElementById('save-question-yes').textContent = yes;
+        askedFrom = document.activeElement;
+        modal.classList.remove('hidden');
+        document.getElementById('save-question-no').focus();
+        return new Promise(resolve => { settle = resolve; });
     }
 
+    function answer(agreed) {
+        if (!settle) return;
+        document.getElementById('save-question').classList.add('hidden');
+        if (askedFrom?.isConnected) askedFrom.focus({ preventScroll: true });
+        settle(agreed);
+        askedFrom = settle = null;
+    }
+
+    async function mayReplace(slot) {
+        const existing = window.SaveLoadSystem.getSaveSlotInfo()[slot - 1];
+        return !existing?.exists || ask('Replace this studio?',
+            '“' + existing.name + '” is in slot ' + slot + '. Saving here writes over it.', 'Replace it');
+    }
+
+    /**
+     * Handle load auto-save
+     */
     function handleLoadAutoSave(slot) {
         if (!window.SaveLoadSystem) return;
 
@@ -469,7 +495,7 @@ window.SaveLoadUI = (function() {
 
         if (result.success) {
             if (window.DashboardUI && window.DashboardUI.showNotification) {
-                window.DashboardUI.showNotification('Export Successful', result.message, 'success');
+                window.DashboardUI.showNotification('Save file ready', result.message, 'success');
             }
         } else {
             if (window.DashboardUI && window.DashboardUI.showNotification) {
@@ -481,17 +507,18 @@ window.SaveLoadUI = (function() {
     /**
      * Handle import save
      */
-    function handleImportSave(event) {
+    async function handleImportSave(event) {
         if (!window.SaveLoadSystem) return;
 
-        const file = event.target.files[0];
+        const input = event.target;
+        const file = input.files[0];
         if (!file) return;
 
         const slotSelect = document.getElementById('import-slot-select');
         const targetSlot = parseInt(slotSelect.value);
 
-        if (!confirmOverwrite(targetSlot)) {
-            event.target.value = '';
+        if (!await mayReplace(targetSlot)) {
+            input.value = '';
             return;
         }
 
@@ -509,26 +536,27 @@ window.SaveLoadUI = (function() {
             }
 
             // Reset file input
-            event.target.value = '';
+            input.value = '';
         });
     }
 
     /**
      * Handle Ironman mode toggle
      */
-    function handleIronmanToggle(event) {
+    async function handleIronmanToggle(event) {
         if (!window.SaveLoadSystem) return;
 
-        const enabled = event.target.checked;
+        const toggle = event.target;
 
-        if (enabled) {
-            if (confirm('Use a single automatic Ironman slot? This will replace any earlier Ironman studio.')) {
+        if (toggle.checked) {
+            if (await ask('Play in Ironman?',
+                'One automatic save, written every time the calendar moves. It replaces any earlier Ironman studio.', 'Turn it on')) {
                 const result = window.SaveLoadSystem.enableIronmanMode();
                 if (result.success) {
                     const write = window.SaveLoadSystem.ironmanSave(window.HollywoodMogul.getGameState());
                     if (!write.success) {
                         window.SaveLoadSystem.disableIronmanMode();
-                        event.target.checked = false;
+                        toggle.checked = false;
                         window.DashboardUI?.showNotification?.('Save failed', write.message, 'error');
                         return;
                     }
@@ -537,7 +565,7 @@ window.SaveLoadUI = (function() {
                     }
                 }
             } else {
-                event.target.checked = false;
+                toggle.checked = false;
             }
         } else {
             const result = window.SaveLoadSystem.disableIronmanMode();
@@ -550,58 +578,12 @@ window.SaveLoadUI = (function() {
     }
 
     /**
-     * Show delete confirmation
-     */
-    function showDeleteConfirmation(slotNumber) {
-        const modal = document.getElementById('delete-confirm-modal');
-        const message = document.getElementById('delete-confirm-message');
-        const confirmBtn = document.getElementById('btn-confirm-delete');
-        const cancelBtn = document.getElementById('btn-cancel-delete');
-
-        if (!modal || !message || !confirmBtn || !cancelBtn) return;
-
-        message.textContent = 'Are you sure you want to delete the save in Slot ' + slotNumber + '? This action cannot be undone.';
-
-        deleteFocus = document.activeElement;
-        modal.setAttribute('aria-label', 'Delete saved game');
-        modal.setAttribute('aria-describedby', 'delete-confirm-message');
-        modal.style.zIndex = '11001';
-        modal.classList.remove('hidden');
-
-        // Remove old listeners
-        const newConfirmBtn = confirmBtn.cloneNode(true);
-        const newCancelBtn = cancelBtn.cloneNode(true);
-        confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
-        cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
-
-        // Add new listeners
-        newConfirmBtn.addEventListener('click', () => {
-            handleDeleteSave(slotNumber);
-            closeDeleteConfirmModal();
-        });
-
-        newCancelBtn.addEventListener('click', closeDeleteConfirmModal);
-        newCancelBtn.focus();
-    }
-
-    /**
-     * Close delete confirmation modal
-     */
-    function closeDeleteConfirmModal() {
-        const modal = document.getElementById('delete-confirm-modal');
-        if (modal && !modal.classList.contains('hidden')) {
-            modal.classList.add('hidden');
-            if (deleteFocus?.isConnected) deleteFocus.focus({ preventScroll: true });
-            else document.querySelector('.save-tab.active')?.focus();
-            deleteFocus = null;
-        }
-    }
-
-    /**
      * Handle delete save
      */
-    function handleDeleteSave(slotNumber) {
+    async function handleDeleteSave(slotNumber) {
         if (!window.SaveLoadSystem) return;
+        const { name } = window.SaveLoadSystem.getSaveSlotInfo()[slotNumber - 1];
+        if (!await ask('Delete this studio?', '“' + name + '” in slot ' + slotNumber + '. This can’t be undone.', 'Delete it')) return;
 
         const result = window.SaveLoadSystem.deleteSave(slotNumber);
 
@@ -620,16 +602,9 @@ window.SaveLoadUI = (function() {
     /**
      * Handle clear all saves
      */
-    function handleClearAllSaves() {
-        if (!confirm('Are you ABSOLUTELY SURE you want to delete ALL save data? This cannot be undone!')) {
-            return;
-        }
-
-        if (!confirm('This is your last warning. All saves will be permanently deleted. Continue?')) {
-            return;
-        }
-
-        if (!window.SaveLoadSystem) return;
+    async function handleClearAllSaves() {
+        if (!window.SaveLoadSystem || !await ask('Delete every studio?',
+            'All five slots, the automatic saves and their backups. This can’t be undone.', 'Delete them all')) return;
 
         const result = window.SaveLoadSystem.clearAllSaves();
 

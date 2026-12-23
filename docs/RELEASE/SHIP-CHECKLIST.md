@@ -15,10 +15,10 @@ human/elapsed-time gates that block the actual launch.
 - [x] Full campaign playable start→end — sim: 98-film campaigns to the
       Jan 1950 epilogue across strategies/seeds; no interaction-free
       dead-zone mechanism remains (weekly events + monthly pipeline).
-- [x] Real audio — generative period score + full SFX through the
-      volume/mute controls (tests/sim/presentation.test.js); licensed
-      recordings optional post-launch via FILE_AUDIO_ENABLED
-      (audio/AUDIO_CREDITS.md).
+- [x] Real audio — an original recorded score and thirty-three effects
+      replaced the generative one in December 2026. Mute and volume act on
+      whatever is playing (tests/sim/presentation.test.js). Credits in
+      assets/CREDITS.txt.
 - [x] Save round-trip + v2→v3 migration + quota safety —
       tests/save-load.test.js (54 tests) + 12-year campaign round-trip.
 - [x] Fully offline — fonts self-hosted; zero external requests
@@ -26,11 +26,19 @@ human/elapsed-time gates that block the actual launch.
 - [ ] Legal pass on the fictionalized roster — packet ready
       (docs/FICTIONALIZATION-MAP.md); **counsel review outstanding**
       (budgeted $500–1,500).
-- [~] Browser matrix — Chromium verified throughout; **Firefox/Safari/
-      Edge runs outstanding** (not installable in the build container).
+- [~] Browser matrix — Chromium throughout. Firefox 162 and WebKitGTK
+      2.52.6 ran the trailer, newsreel, premiere, Academy evening, event
+      slips and sound with no page errors (December 2026). **Safari on a Mac
+      and an iPhone, Edge, and frame rate on ordinary graphics hardware are
+      outstanding.** The build container has no graphics card.
+- [ ] AI disclosure — the art, the score and much of the writing are
+      generated. Both stores ask (docs/ART-AND-SOUND.md). **Copyright
+      position on generated art belongs in the counsel review.**
+- [ ] Palace painting — the generator behind assets/images/palace.webp was
+      never recorded. Establish it or repaint it.
 - [x] Ship hygiene — version display, CHANGELOG v3.0.0, release console
       gating, crash-report copy button, web package builds
-      (scripts/build-web.sh, 3.4MB), Tauri scaffold (src-tauri/).
+      (scripts/build-web.sh, 25 MB zipped), Tauri scaffold (src-tauri/).
 
 **Launch sequence** (docs/RELEASE/BUILD.md): counsel sign-off → beta
 per protocol → Firefox/Safari/Edge pass → itch.io draft page

@@ -178,12 +178,6 @@ window.PreviewSave = {
         "onBudget": false,
         "productionEvents": [
           {
-            "week": 2,
-            "type": "Director's Vision Too Expensive",
-            "description": "Compromised vision. The scene is adequate, not amazing.",
-            "text": "Scale it down to what's affordable"
-          },
-          {
             "week": 8,
             "type": "A face in the crowd",
             "description": "The scene calls for a hundred happy people. One extra keeps looking straight through the camera. Inez Stone wants to follow her home.",
@@ -223,9 +217,9 @@ window.PreviewSave = {
         "morale": 40,
         "eventChoice": {
           "id": "director_vision_exceeds_budget",
-          "title": "Director's Vision Too Expensive",
-          "choice": "Scale it down to what's affordable",
-          "outcome": "Compromised vision. The scene is adequate, not amazing."
+          "title": "Five hundred extras",
+          "choice": "Fifty extras, moving quickly.",
+          "outcome": "If you look closely, the same man runs past eleven times."
         },
         "shootingProgress": 100
       }
@@ -365,14 +359,7 @@ window.PreviewSave = {
         "completion": 100,
         "onSchedule": true,
         "onBudget": false,
-        "productionEvents": [
-          {
-            "week": 13,
-            "type": "Writer Credit War",
-            "description": "Diplomatic solution. Everyone is moderately happy.",
-            "text": "Pay all three, share credit equally"
-          }
-        ],
+        "productionEvents": [],
         "crisisCount": 0,
         "delayWeeks": 0,
         "startDate": {
@@ -422,9 +409,9 @@ window.PreviewSave = {
         "boxOfficeMultiplier": 0.85,
         "eventChoice": {
           "id": "writer_credit_dispute",
-          "title": "Writer Credit War",
-          "choice": "Pay all three, share credit equally",
-          "outcome": "Diplomatic solution. Everyone is moderately happy."
+          "title": "Written by",
+          "choice": "Credit all three.",
+          "outcome": "The names run in alphabetical order. That took a second meeting."
         },
         "finalQuality": 63,
         "yearReleased": 1933,
@@ -949,7 +936,7 @@ window.PreviewSave = {
       {
         "type": "warning",
         "icon": "⚠️",
-        "message": "National Recovery Act Affects Studios",
+        "message": "Washington Sets the Working Week",
         "priority": "normal",
         "id": 1797305238285.4722,
         "timestamp": {
@@ -1026,7 +1013,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Meridian greenlights \"The Racket\", a gangster picture with $70,490.416 budget",
+        "message": "Meridian greenlights \"The Racket\", a gangster picture with a $70,490 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -1074,7 +1061,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Pinnacle greenlights \"City Streets\", a gangster picture with $72,094.565 budget",
+        "message": "Pinnacle greenlights \"City Streets\", a gangster picture with a $72,095 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -1110,7 +1097,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with $55,569.064 budget",
+        "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with a $55,569 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -1134,7 +1121,7 @@ window.PreviewSave = {
       {
         "type": "market",
         "title": "Industry News",
-        "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with $137,652 budget",
+        "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with a $137,652 budget",
         "severity": "info",
         "date": {
           "__type": "Date",
@@ -2270,7 +2257,7 @@ window.PreviewSave = {
           "title": "Stardust Romance",
           "genre": "romance",
           "budget": 79695.11111111118,
-          "message": "Meridian greenlights \"Stardust Romance\", a romance picture with $79,695.111 budget",
+          "message": "Meridian greenlights \"Stardust Romance\", a romance picture with a $79,695 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-05-14T08:00:00.000Z",
@@ -2297,7 +2284,7 @@ window.PreviewSave = {
           "title": "The Racket",
           "genre": "gangster",
           "budget": 70490.41637426907,
-          "message": "Meridian greenlights \"The Racket\", a gangster picture with $70,490.416 budget",
+          "message": "Meridian greenlights \"The Racket\", a gangster picture with a $70,490 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-05-28T08:00:00.000Z",
@@ -2348,7 +2335,7 @@ window.PreviewSave = {
           "title": "City Streets",
           "genre": "gangster",
           "budget": 72094.56483516474,
-          "message": "Pinnacle greenlights \"City Streets\", a gangster picture with $72,094.565 budget",
+          "message": "Pinnacle greenlights \"City Streets\", a gangster picture with a $72,095 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-05-28T08:00:00.000Z",
@@ -2388,7 +2375,7 @@ window.PreviewSave = {
           "title": "The Turning Point",
           "genre": "drama",
           "budget": 55569.06445054937,
-          "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with $55,569.064 budget",
+          "message": "Pinnacle greenlights \"The Turning Point\", a drama picture with a $55,569 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-06-04T08:00:00.000Z",
@@ -2415,7 +2402,7 @@ window.PreviewSave = {
           "title": "The Underworld",
           "genre": "gangster",
           "budget": 137652,
-          "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with $137,652 budget",
+          "message": "Whitmore Bros greenlights \"The Underworld\", a gangster picture with a $137,652 budget",
           "timestamp": {
             "__type": "Date",
             "iso": "1933-06-18T08:00:00.000Z",
@@ -2559,7 +2546,6 @@ window.PreviewSave = {
       "march_bank_holiday",
       "nra_studios"
     ],
-    "worldFlags": {},
     "eventMods": {
       "genre": {},
       "boxOffice": 0.97,
@@ -2573,13 +2559,13 @@ window.PreviewSave = {
         "id": "march_bank_holiday",
         "year": 1933,
         "month": 3,
-        "title": "Bank Holiday - 1933"
+        "title": "Bank Holiday Closes Every Till"
       },
       {
         "id": "nra_studios",
         "year": 1933,
         "month": 6,
-        "title": "National Recovery Act Affects Studios"
+        "title": "Washington Sets the Working Week"
       }
     ],
     "crises": [

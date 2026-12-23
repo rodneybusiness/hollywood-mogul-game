@@ -29,7 +29,6 @@ window.Integration = (function() {
             return;
         }
 
-
         initializeSystems();
         wireEventDelegation();
         subscribeToEvents();
@@ -42,6 +41,7 @@ window.Integration = (function() {
      */
     function initializeSystems() {
         var systems = [
+            { name: 'LotStage', ref: window.LotStage },
             { name: 'DashboardUI', ref: window.DashboardUI },
             { name: 'TimelineUI', ref: window.TimelineUI },
             { name: 'HollywoodMogul', ref: window.HollywoodMogul },
@@ -141,15 +141,7 @@ window.Integration = (function() {
             }
         });
 
-        // Update era display when time changes
-        window.EventBus.on('state:changed', function(gameState) {
-            updateEraDisplay(gameState);
-        });
-
-        // Era transition notification
-        window.EventBus.on('era:changed', function(data) {
-            showEraTransitionModal(data);
-        });
+        window.EventBus.on('era:changed', postNewPrices);
 
         // The desk presents ready films and the monthly newspaper on demand.
         // Both can coincide with an urgent production choice or a new era.
@@ -158,81 +150,18 @@ window.Integration = (function() {
     }
 
     /**
-     * Show a modal when the game transitions to a new historical era.
+     * Prices go up in the January an era turns. The turning point itself had
+     * its own evening (js/ui/turning-points.js); this is the bill for it.
      */
-    function showEraTransitionModal(data) {
-        var eraInfo = data.eraInfo;
-        var eraName = eraInfo ? eraInfo.name : data.newEra.replace(/_/g, ' ');
-        var year = data.year;
-
-        var ERA_DESCRIPTIONS = {
-            PRE_CODE: 'The Wild West of Hollywood. Before the Production Code is enforced, studios push boundaries with risqu\u00e9 content.',
-            GOLDEN_AGE: 'The Hays Code is strictly enforced. Studios must navigate censorship while producing quality entertainment.',
-            WAR_YEARS: 'America enters WWII. Studios rally with patriotic films, talent enlists, and the government eyes Hollywood.',
-            POST_WAR: 'The war is over but new threats emerge. The Red Scare, antitrust rulings, and the Paramount Decree reshape the industry.',
-            TV_THREAT: 'Television arrives in American living rooms. Box office attendance plummets as studios fight for survival.',
-            NEW_WAVE: 'The Production Code weakens. A new generation of filmmakers pushes creative boundaries.',
-            RATINGS_ERA: 'The MPAA rating system replaces the Hays Code. Creative freedom explodes with G, PG, R, and X ratings.',
-            NEW_HOLLYWOOD: 'Director-driven cinema dominates. Auteurs like Coppola, Scorsese, and Spielberg reshape the art form.',
-            BLOCKBUSTER_AGE: 'The summer blockbuster is born. High-concept films, merchandising, and sequels drive the industry.',
-            INDIE_BOOM: 'Independent cinema surges. Sundance, Miramax, and low-budget hits prove smaller can be profitable.',
-            DIGITAL_DAWN: 'Digital filmmaking transforms production. CGI spectacles and the internet reshape distribution.',
-            CONVERGENCE: 'Studios chase global audiences. Franchise filmmaking, 3D, and streaming platforms define the landscape.'
-        };
-
-        var description = ERA_DESCRIPTIONS[data.newEra] || 'A new chapter in Hollywood history begins.';
-
-        var scaling = null;
-        if (window.GameConstants && window.GameConstants.getEraScalingForYear) {
-            scaling = window.GameConstants.getEraScalingForYear(year);
-        }
-
-        var modalHtml = '<div class="era-transition-modal">' +
-            '<h2>A NEW ERA BEGINS</h2>' +
-            '<h3>' + eraName + ' (' + year + ')</h3>' +
-            '<p class="era-description">' + description + '</p>';
-
-        if (scaling) {
-            modalHtml += '<div class="era-scaling-info">' +
-                '<h4>Industry Changes</h4>' +
-                '<div class="era-stat">Budget range: $' + scaling.budgetRange[0].toLocaleString() + ' \u2013 $' + scaling.budgetRange[1].toLocaleString() + '</div>' +
-                '<div class="era-stat">Operating costs: ' + scaling.monthlyBurnMult.toFixed(1) + 'x baseline</div>' +
-                '</div>';
-        }
-
-        modalHtml += '<button class="action-btn primary" onclick="HollywoodMogul.closeModal()">ONWARD</button>' +
-            '</div>';
-
-        if (window.HollywoodMogul && window.HollywoodMogul.showModal) {
-            window.HollywoodMogul.showModal(modalHtml);
-        }
-
-        if (window.HollywoodMogul && window.HollywoodMogul.addAlert) {
-            window.HollywoodMogul.addAlert({
-                type: 'info',
-                icon: '\uD83C\uDFAC',
-                message: 'Welcome to the ' + eraName + '!',
-                priority: 'critical'
-            });
-        }
-    }
-
-    // ================================================================
-    // ERA DISPLAY (uses TimeSystem as single source of truth)
-    // ================================================================
-
-    function updateEraDisplay(gameState) {
-        var eraElement = document.getElementById('current-era');
-        if (!eraElement) return;
-
-        if (window.TimeSystem && window.TimeSystem.getCurrentPeriod) {
-            var year = gameState.currentDate ? gameState.currentDate.getFullYear() : gameState.gameYear;
-            var era = window.TimeSystem.getCurrentPeriod(year);
-            if (era) {
-                eraElement.textContent = era.name;
-                eraElement.className = 'era-indicator era-' + era.key.toLowerCase();
-            }
-        }
+    function postNewPrices(data) {
+        var now = window.GameConstants.getEraScalingForYear(data.year), was = window.GameConstants.getEraScalingForYear(data.year - 1);
+        var rise = function(key) { return '+' + Math.round((now[key] / was[key] - 1) * 100) + '%'; };
+        window.HollywoodMogul.addAlert({
+            type: 'info',
+            message: 'New Year, new prices',
+            detail: 'Ticket prices ' + rise('inflationMult') + ' · Overhead ' + rise('monthlyBurnMult') + ' · Prints and advertising ' + rise('marketingMult'),
+            priority: 'high'
+        });
     }
 
     // ================================================================
@@ -371,51 +300,9 @@ window.Integration = (function() {
     // ORCHESTRATION: LOANS
     // ================================================================
 
-    function handleLoan(loanType, amount) {
-        if (window.FinancialSystem && window.FinancialSystem.takeLoan) {
-            var result = window.FinancialSystem.takeLoan(loanType, amount);
-
-            if (result && result.success) {
-                window.HollywoodMogul.addAlert({
-                    type: 'info',
-                    icon: '\uD83D\uDCB0',
-                    message: 'Loan approved: $' + amount.toLocaleString(),
-                    priority: 'medium'
-                });
-            } else {
-                window.HollywoodMogul.addAlert({
-                    type: 'warning',
-                    icon: '\u26A0\uFE0F',
-                    message: (result && result.message) || 'Loan application denied',
-                    priority: 'medium'
-                });
-            }
-        }
-    }
-
     // ================================================================
     // HELPERS
     // ================================================================
-
-    function formatProductionPhase(phase) {
-        if (!phase) return 'In Production';
-
-        var normalized = phase.toString().toLowerCase();
-        var mapping = {
-            'development': 'Development',
-            'pre_production': 'Pre-Production',
-            'preproduction': 'Pre-Production',
-            'principal_photography': 'Principal Photography',
-            'shooting': 'Principal Photography',
-            'post_production': 'Post-Production',
-            'distribution_prep': 'Distribution Prep',
-            'post_production_complete': 'Ready for Release',
-            'completed': 'Completed',
-            'in_theaters': 'In Theaters'
-        };
-
-        return mapping[normalized] || phase;
-    }
 
     // ================================================================
     // PUBLIC API
@@ -425,9 +312,7 @@ window.Integration = (function() {
         init: init,
         handleScriptGreenlight: handleScriptGreenlight,
         completeIntegrationGreenlight: completeIntegrationGreenlight,
-        handleLoan: handleLoan,
-        formatProductionPhase: formatProductionPhase
-    };
+   };
 })();
 
 // Auto-initialize when DOM is ready

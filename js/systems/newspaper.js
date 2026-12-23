@@ -2,7 +2,7 @@
 window.NewspaperSystem = (() => {
     'use strict';
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
-        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&rsquo;'
     })[c]);
     const cash = n => Math.round(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
     const when = d => new Date(d?.date || d).getTime();
@@ -120,7 +120,7 @@ window.NewspaperSystem = (() => {
         const history = (s.historicalEvents || []).filter(e => e.year < s.gameYear ||
             (e.year === s.gameYear && e.month <= s.currentDate.getMonth() + 1)).map(e => {
                 const source = window.HistoricalEvents?.getEventById(e.id);
-                return { date:new Date(e.year,e.month - 1,1), title:e.title || source?.title || source?.modal?.title };
+                return { date:new Date(e.year,e.month - 1,1), title:source?.title || e.title };
             }).filter(e => e.title).sort((a,b) => b.date - a.date).slice(0,3);
         const news = (s.competitionData?.industryNews || []).filter(e => e.message && when(e.timestamp) <= now &&
             now - when(e.timestamp) < 28 * 86400000).slice(-3).reverse();
@@ -131,7 +131,7 @@ window.NewspaperSystem = (() => {
         if (s.debtPaymentSchedule) {
             const schedule = s.debtPaymentSchedule;
             notes.unshift({ headline:'The estate account', copy:s.debt > 0 ? cash(s.debt) + ' remains outstanding. The next ' +
-                cash(Math.min(schedule.amount,s.debt)) + ' instalment falls due in ' +
+                cash(Math.min(schedule.amount,s.debt)) + ' installment falls due in ' +
                 count(Math.max(0,schedule.nextPayment - (s.gameWeek - 1)), 'week') + '.' : 'The estate debt has been paid in full.' });
         }
         const active = rivals.filter(r => r.activeProductions?.length).map(r => ({studio:r.nickname, film:r.activeProductions[0].title}));
@@ -152,7 +152,7 @@ window.NewspaperSystem = (() => {
     function html(n) {
         const main = n.mainHeadline, f = main.film, sheet = n.boxOfficeSection;
         const slip = f?.screening;
-        const picture = f && window.DashboardUI?.art ? window.DashboardUI.art(f) : '';
+        const picture = f && window.OneSheet ? window.OneSheet.art(f) : '';
         const illustration = picture ? '<figure>' + picture + '<figcaption>' + esc(f.title) + ' · ' + esc(f.genre) + '</figcaption></figure>' : '';
         const table = (label, rows, note) => rows.length ? '<section><h3>' + label + '</h3>' +
             rows.map(([name, by, number, cls]) => '<div class="tr-amount ' + (cls || '') + '"><div>' + esc(name) +

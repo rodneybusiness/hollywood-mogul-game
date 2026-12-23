@@ -10,7 +10,6 @@
     color: var(--hon-ink);
     overflow-wrap: anywhere;
 }
-#achievements-section > .section-header { display:none }
 #achievements-progress { display:block; margin:0; }
 .honor-ledger {
     display:grid;
@@ -117,7 +116,7 @@
     padding:16px 20px;
     margin:24px 0 0;
 }
-#achievement-categories { background:var(--hon-page); border-radius:0; margin:0; gap:4px; padding:12px; }
+#achievement-categories { display:flex; flex-wrap:wrap; background:var(--hon-page); border-radius:0; margin:0; gap:4px; padding:12px; }
 #achievement-categories .category-btn {
     font:700 11px/1.3 Lato,sans-serif;
     letter-spacing:.05em;
@@ -203,7 +202,9 @@
     #achievements-section .honor-archive button { grid-template-columns:44px 1fr; gap:4px; }
     .honor-archive button span:last-child { grid-column:2; font-size:14px; }
     #modal-content .honor-actions button { flex:auto; }
-    #achievement-categories .category-btn { font-size:11px; min-height:44px; }
+    #achievement-categories { flex-wrap:nowrap; overflow-x:auto; padding:10px 0; scrollbar-width:none; mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000); }
+    #achievement-categories .category-btn { font-size:11px; min-height:44px; flex:none; white-space:nowrap; }
+    #achievement-categories .category-btn:last-child { margin-right:30px; }
 }
 
 /* A program that also opens over the final score. */
@@ -243,6 +244,8 @@ body:has(.hon-retro[open]) { overflow:hidden; }
 }
 .hon-retro p { margin:6px 0; font:400 16px/1.5 Lato,sans-serif; color:inherit; }
 .retro-title { padding-bottom:14px; margin-bottom:18px; border-bottom:4px double #132821; }
+.hon-retro [data-career-reel] { margin:10px 0 4px; padding:11px 17px; min-height:44px; background:#ad3a24; color:#fff; font:700 15px/1.2 Lato,sans-serif; border:1px solid #913323; }
+.hon-retro [data-career-reel]:hover { background:#872915; text-decoration:none; }
 .hon-retro .retro-main p button, .hon-retro .retro-copy button {
     padding:0; min-height:0; color:#9c3526; text-decoration:underline; text-underline-offset:2px;
 }
@@ -254,9 +257,7 @@ body:has(.hon-retro[open]) { overflow:hidden; }
 }
 .retro-grid button span:last-child { padding:14px; }
 .retro-grid b { display:block; font:700 22px/1.2 'Playfair Display',Georgia,serif; margin:4px 0 8px; }
-.retro-grid .o-art { max-height:230px; }
 @media (min-width:681px) {
-    .retro-grid .o-art::before { aspect-ratio:1; top:50%; bottom:auto; transform:translateY(-50%); }
     .hon-retro .retro-grid button:only-child {
         display:grid; grid-template-columns:210px minmax(0,1fr); align-items:center;
     }

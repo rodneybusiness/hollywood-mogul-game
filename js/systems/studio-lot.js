@@ -13,7 +13,8 @@ window.StudioLotSystem = (function() {
             name: 'Basic Sound Stage',
             cost: 50000,
             maintenanceCost: 2000,
-            description: 'A modest sound stage for independent productions',
+            description: 'Four walls, a light grid and a padded door. It was a hay barn until sound came in.',
+            opened: 'The stage is yours. Somebody has painted the studio’s name on the door and spelled it right.',
             benefits: {
                 concurrentProductions: 1,
                 productionSpeedBonus: 0,
@@ -26,7 +27,8 @@ window.StudioLotSystem = (function() {
             name: 'Professional Sound Stage',
             cost: 150000,
             maintenanceCost: 5000,
-            description: 'State-of-the-art facility with superior acoustics and lighting',
+            description: 'Eighteen inches of wall. You can shoot a whisper while the plumbers work next door.',
+            opened: 'The new stage is up. It’s so quiet inside that the carpenters whisper.',
             benefits: {
                 concurrentProductions: 2,
                 productionSpeedBonus: 10, // 10% faster
@@ -42,7 +44,8 @@ window.StudioLotSystem = (function() {
             name: 'Grand Sound Stage',
             cost: 350000,
             maintenanceCost: 10000,
-            description: 'Massive production facility capable of epic spectacles',
+            description: 'Big enough for a ballroom or a battleship. The heating bill is the same either way.',
+            opened: 'The grand stage is finished. The crew has asked for bicycles.',
             benefits: {
                 concurrentProductions: 3,
                 productionSpeedBonus: 20, // 20% faster
@@ -63,7 +66,8 @@ window.StudioLotSystem = (function() {
             name: 'Western Town',
             cost: 75000,
             maintenanceCost: 1500,
-            description: 'Complete Old West frontier town with saloons, jail, and main street',
+            description: 'A saloon, a jail and a church with no back. It’s one street, and every western you make will ride down it.',
+            opened: 'The western town stands where the oranges were. Please don’t lean on the bank.',
             benefits: {
                 genreDiscount: 'Western',
                 costReduction: 15, // 15% cost reduction
@@ -76,7 +80,8 @@ window.StudioLotSystem = (function() {
             name: 'New York Streets',
             cost: 100000,
             maintenanceCost: 2000,
-            description: 'Authentic urban streets, brownstones, and storefronts',
+            description: 'Six brownstones, a stretch of the elevated and a hydrant that works. Nobody is ever home.',
+            opened: 'New York is open for business, four blocks of it. The stoops hold weight.',
             benefits: {
                 genres: ['Crime', 'Gangster', 'Drama'],
                 costReduction: 15,
@@ -91,7 +96,8 @@ window.StudioLotSystem = (function() {
             name: 'Jungle Set',
             cost: 125000,
             maintenanceCost: 2500,
-            description: 'Tropical paradise with waterfalls, exotic plants, and ancient ruins',
+            description: 'A lagoon, a ruined temple and four hundred palms. The parrots are on salary.',
+            opened: 'The jungle is planted. Somebody has to water it on Sundays.',
             benefits: {
                 genres: ['Adventure', 'Jungle'],
                 costReduction: 15,
@@ -106,7 +112,8 @@ window.StudioLotSystem = (function() {
             name: 'European Village',
             cost: 150000,
             maintenanceCost: 3000,
-            description: 'Charming European streets, cafes, and period architecture',
+            description: 'Paris, Vienna or Prague, depending on the signs. The cobbles are plaster.',
+            opened: 'The village is finished. It’s Paris until Thursday, and then it’s Vienna.',
             benefits: {
                 genres: ['War', 'Romance', 'Drama'],
                 costReduction: 15,
@@ -126,7 +133,8 @@ window.StudioLotSystem = (function() {
             name: 'Technicolor Lab',
             cost: 200000,
             maintenanceCost: 5000,
-            description: 'Revolutionary color film processing - dramatically increases box office appeal',
+            description: 'Your own dye baths, and a color consultant who has never cared for red.',
+            opened: 'The color lab is running. The consultant has seen the wardrobe and asked to sit down.',
             benefits: {
                 enablesColor: true,
                 revenueBonus: 20, // 20% higher revenue for color films
@@ -143,7 +151,8 @@ window.StudioLotSystem = (function() {
             name: 'Recording Studio',
             cost: 100000,
             maintenanceCost: 3000,
-            description: 'Professional sound recording and mixing - essential for talkies',
+            description: 'Room for sixty players and a microphone that hears all of them, including the one who drinks.',
+            opened: 'The recording studio is open. The orchestra has already found the good chairs.',
             benefits: {
                 soundQualityBonus: 5,
                 musicalBonus: 4, // Extra bonus for musicals
@@ -159,7 +168,8 @@ window.StudioLotSystem = (function() {
             name: 'Costume Department',
             cost: 75000,
             maintenanceCost: 2500,
-            description: 'Full wardrobe facility - faster pre-production and period film bonuses',
+            description: 'Nine thousand costumes and one woman who knows where each of them hangs.',
+            opened: 'Wardrobe has moved in. They would like a key that works.',
             benefits: {
                 preProductionSpeedBonus: 20, // 20% faster pre-production
                 periodFilmBonus: 10,
@@ -174,7 +184,8 @@ window.StudioLotSystem = (function() {
             name: 'Screening Room',
             cost: 50000,
             maintenanceCost: 1000,
-            description: 'Private theater for test screenings and executive previews',
+            description: 'Thirty chairs, a projector and a button that stops the picture. You’ll wear out the button.',
+            opened: 'The screening room is ready. Yours is the chair with the button.',
             benefits: {
                 testScreenings: true,
                 qualityBonus: 2,
@@ -256,7 +267,7 @@ window.StudioLotSystem = (function() {
 
         return {
             success: true,
-            message: `${stage.name} purchased for $${stage.cost.toLocaleString()}!`,
+            message: stage.opened,
             facility: stage
         };
     }
@@ -304,7 +315,7 @@ window.StudioLotSystem = (function() {
 
         return {
             success: true,
-            message: `${backlot.name} constructed for $${backlot.cost.toLocaleString()}!`,
+            message: backlot.opened,
             facility: backlot
         };
     }
@@ -352,7 +363,7 @@ window.StudioLotSystem = (function() {
 
         return {
             success: true,
-            message: `${facility.name} built for $${facility.cost.toLocaleString()}!`,
+            message: facility.opened,
             facility: facility
         };
     }
@@ -466,16 +477,6 @@ window.StudioLotSystem = (function() {
     }
 
     /**
-     * Check if studio can handle another concurrent production
-     */
-    function canStartNewProduction(gameState) {
-        const activeCount = gameState.activeFilms ? gameState.activeFilms.length : 0;
-        const maxAllowed = getMaxConcurrentProductions(gameState);
-
-        return activeCount < maxAllowed;
-    }
-
-    /**
      * Get max concurrent productions allowed
      */
     function getMaxConcurrentProductions(gameState) {
@@ -490,18 +491,6 @@ window.StudioLotSystem = (function() {
         });
 
         return max;
-    }
-
-    /**
-     * Process monthly maintenance costs
-     */
-    function processMonthlyMaintenance(gameState) {
-        if (!gameState.studioLot) return 0;
-
-        const maintenanceCost = gameState.studioLot.totalMaintenanceCost || 0;
-        gameState.cash -= maintenanceCost;
-
-        return maintenanceCost;
     }
 
     /**
@@ -608,7 +597,7 @@ window.StudioLotSystem = (function() {
         if (requirements.reputation && gameState.reputation < requirements.reputation) {
             return {
                 success: false,
-                message: `Requires reputation ${requirements.reputation} (current: ${gameState.reputation})`
+                message: `Needs a reputation of ${requirements.reputation}. Yours is ${Math.round(gameState.reputation)}`
             };
         }
 
@@ -616,7 +605,7 @@ window.StudioLotSystem = (function() {
         if (requirements.filmsProduced && gameState.stats.filmsProduced < requirements.filmsProduced) {
             return {
                 success: false,
-                message: `Requires ${requirements.filmsProduced} films produced (current: ${gameState.stats.filmsProduced})`
+                message: `Needs ${requirements.filmsProduced} pictures finished. You have ${gameState.stats.filmsProduced || 'none'}`
             };
         }
 
@@ -624,7 +613,7 @@ window.StudioLotSystem = (function() {
         if (requirements.year && gameState.gameYear < requirements.year) {
             return {
                 success: false,
-                message: `Not available until ${requirements.year} (current: ${gameState.gameYear})`
+                message: `Not until ${requirements.year}`
             };
         }
 
@@ -632,7 +621,7 @@ window.StudioLotSystem = (function() {
         if (requirements.cash && gameState.cash < requirements.cash) {
             return {
                 success: false,
-                message: `Requires minimum cash reserve of $${requirements.cash.toLocaleString()}`
+                message: `The bank wants to see $${requirements.cash.toLocaleString()} first`
             };
         }
 
@@ -704,7 +693,6 @@ window.StudioLotSystem = (function() {
         // Query functions
         getAvailableFacilities,
         getOwnedFacilities,
-        canStartNewProduction,
         getMaxConcurrentProductions,
 
         // Production bonuses
@@ -714,7 +702,6 @@ window.StudioLotSystem = (function() {
         getProductionSpeedBonus,
 
         // Monthly processing
-        processMonthlyMaintenance,
 
         // Constants (for other systems to reference)
         SOUND_STAGES,

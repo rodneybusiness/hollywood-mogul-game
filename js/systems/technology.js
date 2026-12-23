@@ -24,7 +24,8 @@ window.TechnologySystem = (function() {
             yearAvailable: 1935,
             prerequisites: [],
             maintenanceCost: 3000,
-            description: 'Three-strip Technicolor — vivid color that dazzles audiences and commands premium ticket prices.',
+            description: 'Three strips of film through one enormous camera. They rent you the camera, the crew and the opinion.',
+            opened: 'Technicolor will do business. The camera weighs about what a piano does.',
             benefits: {
                 qualityBonus: 5,
                 revenueMultiplier: 1.20,
@@ -245,12 +246,12 @@ window.TechnologySystem = (function() {
             window.HollywoodMogul.addAlert({
                 type: 'success',
                 icon: '\u2699\uFE0F',
-                message: 'Technology acquired: ' + tech.name + ' ($' + scaledCost.toLocaleString() + ')',
+                message: tech.name + ' comes to the lot for $' + scaledCost.toLocaleString(),
                 priority: 'high'
             });
         }
 
-        return { success: true, message: tech.name + ' is now available for your productions!', tech: tech };
+        return { success: true, message: tech.opened || tech.name + ' is on the lot.', tech: tech };
     }
 
     /**

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hollywood Mogul · Studio Edition</title>
     <meta name="theme-color" content="#102d28">
-    <link rel="icon" href="data:,">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23102d28'/%3E%3Cpath d='M32.0 10.0L37.6 26.2L54.8 26.6L41.1 37.0L46.1 53.4L32.0 43.6L17.9 53.4L22.9 37.0L9.2 26.6L26.4 26.2z' fill='%23e9a94c' stroke='%236d381f' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M32.0 10.0L37.6 26.2L32 34zM54.8 26.6L41.1 37.0L32 34zM46.1 53.4L32.0 43.6L32 34zM17.9 53.4L22.9 37.0L32 34zM9.2 26.6L26.4 26.2L32 34z' fill='%23ffe9b8'/%3E%3C/svg%3E">
     
     <!-- CSS Files - Design System -->
     <link rel="stylesheet" href="css/design-tokens.css">
@@ -14,13 +14,10 @@
     <link rel="stylesheet" href="css/animations.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/scenarios.css">
-    <link rel="stylesheet" href="css/tutorial.css">
-    <link rel="stylesheet" href="css/help.css">
     <link rel="stylesheet" href="css/achievements.css">
     <link rel="stylesheet" href="css/modals-extended.css">
     <link rel="stylesheet" href="css/talent.css">
     <link rel="stylesheet" href="css/timeline.css">
-    <link rel="stylesheet" href="css/studio-lot.css">
     <link rel="stylesheet" href="css/newspaper.css">
     <link rel="stylesheet" href="css/screens.css">
     
@@ -31,67 +28,69 @@
     <link rel="stylesheet" href="css/release.css">
     <link rel="stylesheet" href="css/screening.css">
     <link rel="stylesheet" href="css/career.css">
+    <link rel="stylesheet" href="css/lot.css">
+    <link rel="stylesheet" href="css/pictures.css">
+    <link rel="stylesheet" href="css/front-office.css">
 </head>
 <body class="mogul">
     <div id="game-container">
-        <!-- Game Header -->
-        <header id="game-header">
-            <div class="studio-logo">
-                <h1>MOGUL PICTURES</h1>
-                <div class="studio-tagline">Hollywood · California</div>
-            </div>
-            <div class="game-date">
-                <time id="current-date" datetime="1933-01-01">January 1933</time>
-                <span id="current-era" class="era-indicator">Pre-Code Era</span>
-            </div>
-            <div class="audio-controls">
-                <button data-office="guide">Guide</button>
-                <button id="save-game">Save</button>
-                <button id="load-game">Load</button>
-                <button id="audio-mute-toggle" class="audio-btn" title="Mute/Unmute Audio" aria-label="Mute or unmute audio">
-                    🔊
-                </button>
-                <div class="audio-settings-panel hidden" id="audio-settings">
-                    <div class="volume-control">
-                        <label for="audio-master-volume">Master</label>
-                        <input type="range" id="audio-master-volume" min="0" max="100" value="70">
-                        <span class="volume-value" id="master-volume-display">70%</span>
+        <div id="lot-frame">
+            <div id="lot-stage" aria-hidden="true"></div>
+            <div id="top-line">
+                <header id="game-header">
+                    <div class="studio-logo">
+                        <h1>MOGUL PICTURES</h1>
+                        <div class="studio-tagline">Hollywood · California</div>
                     </div>
-                    <div class="volume-control">
-                        <label for="audio-music-volume">Music</label>
-                        <input type="range" id="audio-music-volume" min="0" max="100" value="50">
-                        <span class="volume-value" id="music-volume-display">50%</span>
+                    <div class="game-date">
+                        <time id="current-date" datetime="1933-01-01">January 1933</time>
+                        <span id="current-era" class="era-indicator">Pre-Code Era</span>
                     </div>
-                    <div class="volume-control">
-                        <label for="audio-sfx-volume">Sound FX</label>
-                        <input type="range" id="audio-sfx-volume" min="0" max="100" value="80">
-                        <span class="volume-value" id="sfx-volume-display">80%</span>
+                    <div class="audio-controls">
+                        <button data-office="guide" title="Guide" aria-label="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9.2a3.4 3.4 0 1 1 4.9 3c-1 .5-1.5 1.1-1.5 2.3M12 17.6v.2"/><circle cx="12" cy="12" r="9.2"/></svg></button>
+                        <button id="save-game" title="Save" aria-label="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6v11M7.6 10.4 12 14.8l4.4-4.4M4.4 16v4.2h15.2V16"/></svg></button>
+                        <button id="load-game" title="Load" aria-label="Load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.4V5.2h5.8l2 2.6h9v11.6zM3.6 10.6h16.8"/></svg></button>
+                        <button id="audio-mute-toggle" class="audio-btn" title="Sound" aria-label="Mute or unmute audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4h3.6L12.4 5v14l-4.8-4.4H4z"/><path class="waves" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="cross" d="m16 9.4 5.2 5.2M21.2 9.4 16 14.6"/></svg></button>
+                        <button id="audio-settings-toggle" class="audio-btn" title="Volume" aria-label="Open audio settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v6.4M5 14.6V20M12 4v2.4M12 10.6V20M19 4v8.4M19 16.6V20"/><circle cx="5" cy="12.5" r="2"/><circle cx="12" cy="8.5" r="2"/><circle cx="19" cy="14.5" r="2"/></svg></button>
+                        <div class="audio-settings-panel hidden" id="audio-settings">
+                            <div class="volume-control">
+                                <label for="audio-master-volume">Master</label>
+                                <input type="range" id="audio-master-volume" min="0" max="100" value="70">
+                                <span class="volume-value" id="master-volume-display">70%</span>
+                            </div>
+                            <div class="volume-control">
+                                <label for="audio-music-volume">Music</label>
+                                <input type="range" id="audio-music-volume" min="0" max="100" value="50">
+                                <span class="volume-value" id="music-volume-display">50%</span>
+                            </div>
+                            <div class="volume-control">
+                                <label for="audio-sfx-volume">Effects</label>
+                                <input type="range" id="audio-sfx-volume" min="0" max="100" value="80">
+                                <span class="volume-value" id="sfx-volume-display">80%</span>
+                            </div>
+                            <div class="record-control"><span>On the radio</span><b id="audio-record">Between records</b><button type="button" id="audio-next">Next record</button></div>
+                        </div>
                     </div>
-                </div>
-                <button id="audio-settings-toggle" class="audio-btn" title="Audio Settings" aria-label="Open audio settings">
-                    ⚙️
-                </button>
+                </header>
+                <section id="financial-dashboard" aria-label="Studio accounts">
+                    <div>Cash <b id="current-cash"></b><small class="office-change" id="cash-delta"></small></div>
+                    <div>Overhead <b id="monthly-burn"></b></div>
+                    <div>Runway <b id="cash-runway"></b></div>
+                    <div>Reputation <b id="office-reputation"></b></div>
+                </section>
+                <nav id="game-navigation" aria-label="Studio departments">
+                    <button class="nav-button" data-section="dashboard">Office</button>
+                    <button class="nav-button" data-section="scripts">Scripts</button>
+                    <button class="nav-button" data-section="talent">Talent</button>
+                    <button class="nav-button" data-section="archive">Pictures</button>
+                    <button class="nav-button" data-section="finances">Books</button>
+                    <button class="nav-button" data-section="studio">Lot</button>
+                    <button class="nav-button" data-section="timeline">History</button>
+                    <button class="nav-button" data-section="achievements">Awards</button>
+                </nav>
             </div>
-        </header>
-
-
-        <nav id="game-navigation" aria-label="Studio departments">
-            <button class="nav-button" data-section="dashboard">Office</button>
-            <button class="nav-button" data-section="scripts">Scripts</button>
-            <button class="nav-button" data-section="talent">Talent</button>
-            <button class="nav-button" data-section="archive">Pictures</button>
-            <button class="nav-button" data-section="finances">Books</button>
-            <button class="nav-button" data-section="studio">Lot</button>
-            <button class="nav-button" data-section="timeline">History</button>
-            <button class="nav-button" data-section="achievements">Awards</button>
-        </nav>
-        <section id="financial-dashboard" aria-label="Studio accounts">
-            <div>Cash <b id="current-cash"></b></div>
-            <div>Overhead <b id="monthly-burn"></b></div>
-            <div>Runway <b id="cash-runway"></b></div>
-            <div>Reputation <b id="office-reputation"></b></div>
-            <div class="office-change" id="cash-delta"></div>
-        </section>
+            <div id="lot-window"><div id="lot-tag" hidden></div></div>
+        </div>
         <!-- Main Game Area -->
         <main id="game-main">
             <section id="dashboard-section" class="game-section active">
@@ -103,81 +102,43 @@
             <section id="archive-section" class="game-section">
                 <div id="film-library"></div>
             </section>
-            <!-- Talent Section -->
             <section id="talent-section" class="game-section">
                 <div class="section-header">
-                    <h2>TALENT ROSTER</h2>
-                    <p class="section-description">Manage actors and directors under contract</p>
+                    <h2>The casting office</h2>
+                    <p class="section-description"></p>
                 </div>
-
-                <!-- Contract Players -->
                 <div class="game-panel">
-                    <h3 class="panel-title">PLAYERS UNDER CONTRACT</h3>
-                    <div id="contract-players" class="talent-grid">
-                        <div class="no-content">No talent currently under contract</div>
-                    </div>
+                    <h3 class="panel-title">Under contract</h3>
+                    <div id="contract-players" class="talent-grid"></div>
                 </div>
-
-                <!-- Available Talent -->
                 <div class="game-panel">
-                    <h3 class="panel-title">AVAILABLE TALENT</h3>
+                    <h3 class="panel-title">The agency list</h3>
                     <div class="talent-filters">
-                        <button class="filter-btn active" data-filter="all">ALL</button>
-                        <button class="filter-btn" data-filter="actor">ACTORS</button>
-                        <button class="filter-btn" data-filter="director">DIRECTORS</button>
-                        <button class="filter-btn" data-filter="a-list">A-LIST ONLY</button>
+                        <button class="filter-btn" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="actor">Actors</button>
+                        <button class="filter-btn" data-filter="director">Directors</button>
+                        <button class="filter-btn" data-filter="a-list">A-list</button>
                     </div>
-                    <div id="available-talent" class="talent-grid">
-                        <!-- Talent cards will be dynamically generated -->
-                    </div>
+                    <div id="available-talent" class="talent-grid"></div>
                 </div>
             </section>
-
-            <!-- Finances Section -->
             <section id="finances-section" class="game-section">
-                <div id="financial-details" class="office-books">
-                    <!-- Financial details will be dynamically generated -->
-                </div>
+                <div id="financial-details" class="office-books"></div>
             </section>
-
-            <!-- Studio Section -->
             <section id="studio-section" class="game-section">
                 <div class="section-header">
-                    <h2>STUDIO LOT</h2>
-                    <p class="section-description">Add stages, build standing sets and invest in new technology.</p>
+                    <h2>The lot</h2>
+                    <p class="section-description">Every empty plot has a price on it. Pick one above, or read the terms below.</p>
                 </div>
-                <div id="technology-panel"></div>
-                <div id="studio-management" class="studio-grid">
-                    <div class="no-content">Loading your facilities…</div>
-                </div>
+                <div id="studio-management"></div>
             </section>
-
-            <!-- Timeline Section -->
             <section id="timeline-section" class="game-section">
-                <div class="section-header">
-                    <h2>HOLLYWOOD HISTORY TIMELINE</h2>
-                    <p class="section-description">Track your journey through Hollywood history (1933–1949)</p>
-                </div>
-                <div id="timeline-visualization" class="timeline-container">
-                    <!-- Timeline will be dynamically generated -->
-                </div>
+                <div id="timeline-visualization"></div>
             </section>
-
-            <!-- Achievements Section -->
             <section id="achievements-section" class="game-section">
-                <div class="section-header">
-                    <h2>TROPHY CASE</h2>
-                    <p class="section-description">Track your achievements and milestones as a Hollywood mogul</p>
-                </div>
-
-                <!-- Achievement Progress Overview -->
-                <div id="achievements-progress" class="achievement-progress">
-                    <!-- Progress will be dynamically generated -->
-                </div>
-
-                <!-- Category Filters -->
-                <div id="achievement-categories" class="achievement-categories">
-                    <button class="category-btn active" data-category="all">ALL</button>
+                <div id="achievements-progress"></div>
+                <div id="achievement-categories">
+                    <button class="category-btn" data-category="all">ALL</button>
                     <button class="category-btn" data-category="production">PRODUCTION MASTER</button>
                     <button class="category-btn" data-category="financial">FINANCIAL MOGUL</button>
                     <button class="category-btn" data-category="oscars">OSCAR ROYALTY</button>
@@ -188,11 +149,7 @@
                     <button class="category-btn" data-category="secret">SECRET</button>
                     <button class="category-btn" data-category="historical">HISTORICAL</button>
                 </div>
-
-                <!-- Achievements Grid -->
-                <div id="achievements-grid" class="achievements-grid">
-                    <!-- Achievement cards will be dynamically generated -->
-                </div>
+                <div id="achievements-grid"></div>
             </section>
         </main>
 
@@ -239,9 +196,7 @@
                     </div>
                     <div class="option-section">
                         <h3>Save to Slot</h3>
-                        <div id="save-slots-container" class="slots-container">
-                            <!-- Save slots will be dynamically generated -->
-                        </div>
+                        <div id="save-slots-container" class="slots-container"></div>
                     </div>
                 </div>
             </div>
@@ -256,15 +211,11 @@
                     </div>
                     <div class="option-section">
                         <h3>Load from Slot</h3>
-                        <div id="load-slots-container" class="slots-container">
-                            <!-- Load slots will be dynamically generated -->
-                        </div>
+                        <div id="load-slots-container" class="slots-container"></div>
                     </div>
                     <div class="option-section">
                         <h3>Auto Save</h3>
-                        <div id="autosave-slot" class="save-slot">
-                            <!-- Auto save slot will be dynamically generated -->
-                        </div>
+                        <div id="autosave-slot" class="save-slot"></div>
                     </div>
                 </div>
             </div>
@@ -345,34 +296,31 @@
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
-<div id="delete-confirm-modal" class="modal-overlay hidden" role="alertdialog" aria-modal="true">
-    <div class="modal-content confirm-modal">
-        <div class="modal-header">
-            <h2>CONFIRM DELETE</h2>
-        </div>
-        <div class="modal-body">
-            <p id="delete-confirm-message" class="confirm-message"></p>
-        </div>
+<!-- One question before a saved studio is lost -->
+<div id="save-question" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="save-question-title" aria-describedby="save-question-text">
+    <div class="modal-content">
+        <h2 id="save-question-title"></h2>
+        <p id="save-question-text"></p>
         <div class="modal-actions">
-            <button id="btn-confirm-delete" class="action-btn danger">DELETE</button>
-            <button id="btn-cancel-delete" class="action-btn secondary">CANCEL</button>
+            <button type="button" id="save-question-yes" class="action-btn danger"></button>
+            <button type="button" id="save-question-no" class="action-btn">Go back</button>
         </div>
     </div>
 </div>
     <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
-        <div id="modal-content" class="modal-content">
-            <!-- Dynamic modal content will be inserted here -->
-        </div>
+        <div id="modal-content" class="modal-content"></div>
     </div>
 
     <!-- Game Over Screen -->
     <div id="game-over-screen" class="game-over hidden">
+        <div class="ls-back" aria-hidden="true"></div>
         <div class="game-over-content">
-            <h1 id="game-over-title">THE END</h1>
-            <div id="game-over-message"></div>
+            <p id="game-over-date"></p>
+            <h1 id="game-over-title" tabindex="-1"></h1>
+            <p id="game-over-message"></p>
             <div id="final-stats"></div>
-            <div class="o-actions"><button class="o-btn" data-retrospective>Studio retrospective</button>
+            <div class="o-actions"><button class="o-btn" data-career-reel>Run the last newsreel</button>
+            <button class="o-link" data-retrospective>Studio retrospective</button>
             <button id="btn-replay" class="o-link">Replay this start</button>
             <button id="btn-restart" class="o-link">Start a new studio</button></div>
         </div>
@@ -411,6 +359,7 @@
     <script src="js/systems/financial.js"></script>
     <script src="js/systems/production.js"></script>
     <script src="js/systems/boxoffice.js"></script>
+    <script src="js/data/studio-events.js"></script>
     <script src="js/systems/events.js"></script>
     <script src="js/systems/censorship.js"></script>
     <script src="js/systems/crisis.js"></script>
@@ -418,6 +367,7 @@
     <script src="js/systems/awards.js"></script>
     <script src="js/systems/studio-lot.js"></script>
     <script src="js/systems/talent-management.js"></script>
+    <script src="js/data/rival-titles.js"></script>
     <script src="js/systems/rival-studios.js"></script>
     <script src="js/systems/newspaper.js"></script>
     <script src="js/systems/technology.js"></script>
@@ -428,13 +378,37 @@
     <script src="js/data/scripts.js"></script>
     <script src="js/data/historical-events.js"></script>
     <script src="js/data/talent-roster.js"></script>
+    <script src="js/data/talent-notes.js"></script>
 
     <!-- UI Components -->
     <script src="js/ui/keyboard-shortcuts.js"></script>
     <script src="js/ui/save-load-ui.js"></script>
     <script src="js/data/preview.js"></script>
+    <script src="js/data/sheet-inks.js"></script>
+    <script src="js/gfx/art-bank.js"></script>
+    <script src="js/ui/slip.js"></script>
+    <script src="js/ui/one-sheet.js"></script>
+    <script src="js/ui/faces.js"></script>
+    <script src="js/gfx/gl.js"></script>
+    <script src="js/gfx/reel.js"></script>
+    <script src="js/data/footage.js"></script>
+    <script src="js/ui/trailers.js"></script>
+    <script src="js/ui/palace.js"></script>
+    <script src="js/data/pinnacle-news.js"></script>
+    <script src="js/ui/newsreel.js"></script>
+    <script src="js/ui/turning-points.js"></script>
+    <script src="js/ui/last-screen.js"></script>
+    <script src="js/ui/stage.js"></script>
+    <script src="js/ui/premiere.js"></script>
+    <script src="js/ui/academy-night.js"></script>
+    <script src="js/gfx/lot-models.js"></script>
+    <script src="js/gfx/lot-plan.js"></script>
+    <script src="js/gfx/lot-shaders.js"></script>
+    <script src="js/gfx/lot.js"></script>
+    <script src="js/ui/lot-stage.js"></script>
     <script src="js/ui/menu.js"></script>
     <script src="js/ui/scenario-ui.js"></script>
+    <script src="js/ui/front-office.js"></script>
     <script src="js/ui/dashboard.js"></script>
     <script src="js/ui/dashboard-talent-addon.js"></script>
     <script src="js/ui/timeline.js"></script>

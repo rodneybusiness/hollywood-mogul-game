@@ -5,8 +5,14 @@
 scripts/build-web.sh          # -> dist/ + mogul-web-v<version>.zip
 ```
 Upload the zip; set "This file will be played in the browser";
-viewport 1440x900 (min 1280x800). The game is fully offline — no CSP
-or external-host issues.
+viewport 1440x900 (min 1280x800), with the fullscreen button on. The
+package is 405 files and 31 MB unpacked, 25 MB zipped, well inside the
+[limits for HTML5 uploads](https://itch.io/docs/creators/html5). The game
+is fully offline.
+
+For one file to send someone, run `python3 scripts/build-review.py`
+afterwards. It writes `dist/Mogul.html`, 35 MB. Move that file out of
+`dist/` before a desktop build or it will be packed into the app.
 
 ## Desktop (Tauri 2.x, Win/macOS/Linux)
 Prereqs: Rust stable + platform toolchain + `cargo install tauri-cli`.
@@ -14,8 +20,10 @@ Prereqs: Rust stable + platform toolchain + `cargo install tauri-cli`.
 scripts/build-web.sh          # produce dist/ (frontendDist)
 cd src-tauri && cargo tauri build
 ```
-Artifacts land in `src-tauri/target/release/bundle/`. An app icon is
-required at `src-tauri/icons/icon.png` (1024x1024) before bundling.
+Artifacts land in `src-tauri/target/release/bundle/`. The icon is
+`src-tauri/icons/icon.png` (1024x1024). The art and the sound load under the
+content policy in `tauri.conf.json`, checked in Chromium. The desktop build
+itself has not been run.
 
 Remaining desktop work before Steam (tracked in ROADMAP P7.1/Steam
 prep): file-backed saves via the existing SaveLoadSystem

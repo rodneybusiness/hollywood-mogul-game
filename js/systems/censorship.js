@@ -325,9 +325,9 @@ window.CensorshipSystem = (function() {
             return 'Script approved without reservations. Proceed with production.';
         }
         if (approved && violations.length > 0) {
-            return prefix + ` has flagged ${violations.length} issue(s). Minor changes required before filming.`;
+            return prefix + ` has flagged ${violations.length} ${violations.length === 1 ? 'issue' : 'issues'}. Minor changes required before filming.`;
         }
-        return prefix + ` has REJECTED this script. ${violations.length} serious violation(s) identified. Major revisions required.`;
+        return prefix + ` has REJECTED this script. ${violations.length} serious ${violations.length === 1 ? 'violation' : 'violations'} identified. Major revisions required.`;
     }
 
     // ================================================================
@@ -355,7 +355,7 @@ window.CensorshipSystem = (function() {
                     '<strong>' + icon + ' ' + violation.type.toUpperCase() + ':</strong> ' +
                     violation.description + '<br>' +
                     '<em>Penalty: ' + violation.penalty.quality + ' quality, +$' +
-                    violation.penalty.budget.toLocaleString() + ', +' + violation.penalty.weeks + ' weeks</em>' +
+                    violation.penalty.budget.toLocaleString() + ', +' + violation.penalty.weeks + (violation.penalty.weeks === 1 ? ' week</em>' : ' weeks</em>') +
                     '</li>';
             }
             violationsHTML += '</ul>';
@@ -378,7 +378,7 @@ window.CensorshipSystem = (function() {
                 '<p>Revise the script to comply. Costs time and money but ensures PCA seal.</p>' +
                 '<ul><li>Total penalty: ' + totalQuality + ' quality</li>' +
                 '<li>Additional cost: $' + totalBudget.toLocaleString() + '</li>' +
-                '<li>Delay: +' + totalWeeks + ' weeks</li></ul></div>' +
+                '<li>Delay: +' + totalWeeks + (totalWeeks === 1 ? ' week' : ' weeks') + '</li></ul></div>' +
                 '<div class="option-card risky"><h4>2. Proceed Anyway (Risky)</h4>' +
                 '<p>Ignore PCA. <strong>Film cannot be widely exhibited without PCA seal.</strong></p></div>' +
                 '<div class="option-card"><h4>3. Abandon Project</h4>' +
@@ -525,71 +525,9 @@ window.CensorshipSystem = (function() {
     // FINAL REVIEW (before release)
     // ================================================================
 
-    function finalPCAReview(film, gameState) {
-        var regulation = getRegulationType(gameState);
-
-        // Pre-Code or MPAA: no final review needed
-        if (regulation === 'none' || regulation === 'mpaa') {
-            return {
-                passed: true,
-                seal: regulation === 'mpaa' ? false : true,
-                rated: film.mpaaRating || null,
-                message: regulation === 'mpaa'
-                    ? 'Film rated ' + (film.mpaaRatingName || film.mpaaRating || 'N/A') + '. Ready for release.'
-                    : 'Pre-Code era - no review required'
-            };
-        }
-
-        // Hays Code: if already censored, auto-pass
-        if (film.pcaCensored) {
-            return {
-                passed: true,
-                seal: true,
-                message: 'PCA seal granted. Film approved for exhibition.'
-            };
-        }
-
-        // Weak code: lower rejection chance
-        var rejectionChance = regulation === 'hays_code_weak' ? 0.05 : 0.10;
-        if (Math.random() < rejectionChance) {
-            return {
-                passed: false,
-                seal: false,
-                message: 'PCA seal DENIED. Last-minute content concerns. Film cannot be released.',
-                requiresReshoots: true,
-                reshootCost: 15000
-            };
-        }
-
-        return {
-            passed: true,
-            seal: true,
-            message: 'PCA seal granted. Film approved for exhibition.'
-        };
-    }
-
     // ================================================================
     // FILM REJECTION
     // ================================================================
-
-    function handleRejectedFilm(film, gameState) {
-        window.HollywoodMogul.addAlert({
-            type: 'warning',
-            icon: '&#x1F6AB;',
-            message: '"' + film.title + '" REJECTED by PCA. Cannot be released.',
-            priority: 'high'
-        });
-
-        film.unmarketable = true;
-        film.pcaRejected = true;
-        gameState.reputation = Math.max(0, gameState.reputation - 15);
-
-        var activeIndex = gameState.activeFilms.indexOf(film);
-        if (activeIndex >= 0) {
-            gameState.activeFilms.splice(activeIndex, 1);
-            gameState.completedFilms.push(film);
-        }
-    }
 
     // ================================================================
     // STATUS REPORTING
@@ -638,15 +576,6 @@ window.CensorshipSystem = (function() {
         };
     }
 
-    function calculateReputationImpact(gameState) {
-        var censoredFilms = (gameState.completedFilms || []).filter(function(f) { return f.pcaCensored; });
-        var rejectedFilms = (gameState.completedFilms || []).filter(function(f) { return f.pcaRejected; });
-        var impact = 0;
-        impact -= censoredFilms.length * 2;
-        impact -= rejectedFilms.length * 15;
-        return impact;
-    }
-
     // ================================================================
     // PUBLIC API
     // ================================================================
@@ -655,10 +584,7 @@ window.CensorshipSystem = (function() {
         showPCAEvaluationModal: showPCAEvaluationModal,
         applyPCAPenalties: applyPCAPenalties,
         applyMPAARating: applyMPAARating,
-        finalPCAReview: finalPCAReview,
-        handleRejectedFilm: handleRejectedFilm,
         getCensorshipStatus: getCensorshipStatus,
-        calculateReputationImpact: calculateReputationImpact,
         selectRating: selectRating,
         getAvailableRatings: getAvailableRatings,
         CONTENT_VIOLATIONS: CONTENT_VIOLATIONS,

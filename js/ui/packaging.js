@@ -3,7 +3,7 @@ window.Packaging = (function () {
     'use strict';
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const money = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US');
     const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
     const unit = n => n === 1 ? 'week' : 'weeks';
@@ -38,7 +38,8 @@ window.Packaging = (function () {
     function roleCard(label, role) {
         return '<div class="pkg-role"><div class="pkg-caption"><label for="pkg-' + role + '">' +
             label + '</label><b data-fee></b></div><select id="pkg-' + role + '" data-role="' + role +
-            '"></select><div class="pkg-picks"></div><div class="pkg-stats"></div><p></p><div class="pkg-credit" hidden></div></div>';
+            '"></select><div class="pkg-card"><div data-face-of></div><div><p></p><div class="pkg-stats"></div>' +
+            '<div class="pkg-credit" hidden></div></div></div><div class="pkg-picks"></div></div>';
     }
 
     function renderRole(dialog, type, people, artist) {
@@ -64,7 +65,12 @@ window.Packaging = (function () {
         card.querySelector('.pkg-picks').innerHTML = recommendations(people).map(([key, p]) =>
             '<button type="button" data-key="' + type + 'Id" data-id="' + esc(p.id) +
             '" aria-pressed="' + (p.id === artist.id) + '" title="' + esc(p.name + ' · ' + money(p.totalCost)) +
-            '">' + key + '</button>').join('');
+            '">' + window.Faces.html(p) + '<span>' + key + '</span></button>').join('');
+        const portrait = card.querySelector('[data-face-of]');
+        if (portrait.dataset.faceOf !== artist.id) {
+            portrait.dataset.faceOf = artist.id;
+            portrait.innerHTML = window.Faces.html(artist);
+        }
         card.querySelector('.pkg-stats').textContent = (artist.genreMatch ? 'Genre match' : 'Against type') +
             '  ·  ' + (type === 'actor' ? 'Chemistry ' : 'Direction ') + artist.ability +
             (artist.gain ? '  ·  Trained +' + artist.gain : '') +
@@ -101,6 +107,8 @@ window.Packaging = (function () {
               <button type="button" aria-label="Close production order" data-cancel>×</button>
             </header>
             <div class="pkg-main">
+              <figure class="pkg-sheet"><div data-sheet></div><figcaption>Art department, first proof</figcaption></figure>
+              <div class="pkg-order">
               <p class="pkg-logline">${esc(script.description || script.synopsis)}</p>
               ${script.letter ? `<div class="pkg-detail"><b>Personal project · ${esc(script.letter.from)}</b>
                 <p>“${esc(script.letter.pitch)}”</p>After <i>${esc(script.letter.previous)}</i>, you have first refusal. Greenlight with this director and promise their ending for +4 quality. The studio cut can open up to two weeks sooner. Break the promise and lose 7 reputation and this director for 52 weeks.</div>` : ''}
@@ -122,6 +130,7 @@ window.Packaging = (function () {
                 <div data-reserve></div><div data-craft></div>
                 <div>Each house player earns two points for a finished film rated 75 or higher, up to twelve. The lead’s draw affects theatrical grosses. Both artists stay booked until wrap.</div>
               </details>
+              </div>
             </div>
             <footer class="pkg-terms">
                 <div class="pkg-totals" aria-live="polite"></div>
@@ -156,6 +165,7 @@ window.Packaging = (function () {
                 el('#pkg-director').parentElement.querySelector('.pkg-picks').hidden = true;
             }
             renderRole(dialog, 'actor', q.actors, q.actor);
+            el('[data-sheet]').innerHTML = window.OneSheet.sheet(script, { star: q.actor.name, director: q.director.name });
             if (focusTarget) Array.from(dialog.querySelectorAll('.pkg-picks button')).find(b =>
                 b.dataset.key === focusTarget[0] && b.dataset.id === focusTarget[1])?.focus({ preventScroll: true });
             if (q.code.issues.length) {

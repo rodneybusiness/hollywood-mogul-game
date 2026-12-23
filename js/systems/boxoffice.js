@@ -631,13 +631,6 @@ window.BoxOfficeSystem = (function() {
         }
     }
 
-    function getCurrentBoxOfficeData() {
-        const state = window.HollywoodMogul.getGameState();
-        return getAllFilms(state).filter(f => f.distribution).map(film => ({
-            id: film.id, title: film.title, phase: film.phase, distribution: film.distribution, actualBudget: costOf(film)
-        }));
-    }
-
     // ANCILLARY REVENUE — Home video, TV syndication, international, streaming
     // Revenue streams that unlock as the game progresses through eras.
     // Calculated as % of domestic theatrical gross, paid as lump sum
@@ -762,7 +755,7 @@ window.BoxOfficeSystem = (function() {
             window.HollywoodMogul.addAlert({
                 type: 'financial',
                 icon: '&#x1F4C0;',
-                message: '"' + film.title + '" ancillary revenue: $' + result.total.toLocaleString() +
+                message: '“' + film.title + '” brings in another $' + result.total.toLocaleString() +
                     ' (' + breakdownParts.join(', ') + ')',
                 priority: 'medium'
             });
@@ -791,7 +784,6 @@ window.BoxOfficeSystem = (function() {
         init, termsFor, isReady, getSettlement, getBookingCalendar, expansionOffer, expandRun,
         releaseFilm: releaseFilm,
         getDistributionStrategies: getDistributionStrategies,
-        getCurrentBoxOfficeData: getCurrentBoxOfficeData,
         calculateBaseBoxOffice: calculateBaseBoxOffice,
         simulateWeeklyBoxOffice: simulateWeeklyBoxOffice,
         processWeeklyBoxOffice: processWeeklyBoxOffice,

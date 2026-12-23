@@ -62,6 +62,13 @@ window.TimeSystem = (function() {
         return null;
     }
     
+    /** The business did not wait for January. The Code, the war and the peace each changed the name of the era on the day. */
+    const TURNS = [[1934, 6, 1, 'GOLDEN_AGE'], [1941, 11, 7, 'WAR_YEARS'], [1945, 7, 14, 'POST_WAR']];
+    function getPeriodOn(date) {
+        const turn = TURNS.find(([year, month, day]) => year === date.getFullYear() && date >= new Date(year, month, day));
+        return turn ? { key: turn[3], ...HISTORICAL_PERIODS[turn[3]] } : getCurrentPeriod(date.getFullYear());
+    }
+
     /**
      * Get current season
      */
@@ -239,57 +246,10 @@ window.TimeSystem = (function() {
     }
     
     
-    /**
-     * Get time period description for UI
-     */
-    function getTimePeriodDescription(date) {
-        const period = getCurrentPeriod(date.getFullYear());
-        const season = getCurrentSeason(date.getMonth());
-        const holiday = getCurrentHoliday(date);
-        
-        let description = period ? period.name : 'Unknown Era';
-        
-        if (holiday) {
-            description += ` (${holiday.name})`;
-        } else {
-            description += ` - ${season.name}`;
-        }
-        
-        return description;
-    }
     
-    /**
-     * Calculate days between two dates
-     */
-    function daysBetween(date1, date2) {
-        const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
-        return Math.round(Math.abs((date1 - date2) / oneDay));
-    }
     
-    /**
-     * Add days to a date
-     */
-    function addDays(date, days) {
-        const result = new Date(date);
-        result.setDate(result.getDate() + days);
-        return result;
-    }
     
-    /**
-     * Add weeks to a date
-     */
-    function addWeeks(date, weeks) {
-        return addDays(date, weeks * 7);
-    }
     
-    /**
-     * Add months to a date
-     */
-    function addMonths(date, months) {
-        const result = new Date(date);
-        result.setMonth(result.getMonth() + months);
-        return result;
-    }
     
     /**
      * Format date for display
@@ -316,28 +276,8 @@ window.TimeSystem = (function() {
         }
     }
     
-    /**
-     * Get week of year
-     */
-    function getWeekOfYear(date) {
-        const startOfYear = new Date(date.getFullYear(), 0, 1);
-        const daysDiff = daysBetween(date, startOfYear);
-        return Math.ceil((daysDiff + startOfYear.getDay()) / 7);
-    }
     
-    /**
-     * Check if year is leap year
-     */
-    function isLeapYear(year) {
-        return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
-    }
     
-    /**
-     * Get days in month
-     */
-    function getDaysInMonth(year, month) {
-        return new Date(year, month + 1, 0).getDate();
-    }
     
     // ================================================================
     // LIVE-GAME BRIDGE
@@ -387,10 +327,6 @@ window.TimeSystem = (function() {
         if (window.HollywoodMogul) window.HollywoodMogul.advanceTime('week');
     }
 
-    function advanceMonth() {
-        if (window.HollywoodMogul) window.HollywoodMogul.advanceTime('month');
-    }
-
     /**
      * Public API
      */
@@ -400,13 +336,12 @@ window.TimeSystem = (function() {
         addWeeklyCallback,
         runWeeklyCallbacks,
         advanceWeek,
-        advanceMonth,
 
         // Period functions
         getCurrentPeriod,
+        getPeriodOn,
         getCurrentSeason,
         getCurrentHoliday,
-        getTimePeriodDescription,
         
         // Modifier functions
         getTimeBasedBoxOfficeModifier,
@@ -414,13 +349,6 @@ window.TimeSystem = (function() {
         
         // Date utility functions
         formatDate,
-        daysBetween,
-        addDays,
-        addWeeks,
-        addMonths,
-        getWeekOfYear,
-        isLeapYear,
-        getDaysInMonth,
         
         // Constants
         PERIODS: HISTORICAL_PERIODS,

@@ -56,3 +56,17 @@
   font-display: swap;
   src: url('../assets/fonts/cinzel-600-normal.woff2') format('woff2');
 }
+
+/* Lettering for the lot, the one-sheets and the trailers. One face per kind of picture. */
+@font-face { font-family: 'Limelight'; font-display: swap; src: url('../assets/fonts/limelight-400.woff2') format('woff2'); }
+@font-face { font-family: 'League Gothic'; font-display: swap; src: url('../assets/fonts/league-gothic-400.woff2') format('woff2'); }
+@font-face { font-family: 'Rye'; font-display: swap; src: url('../assets/fonts/rye-400.woff2') format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-display: swap; src: url('../assets/fonts/special-elite-400.woff2') format('woff2'); }
+@font-face { font-family: 'Yellowtail'; font-display: swap; src: url('../assets/fonts/yellowtail-400.woff2') format('woff2'); }
+@font-face { font-family: 'Trade Winds'; font-display: swap; src: url('../assets/fonts/trade-winds-400.woff2') format('woff2'); }
+@font-face { font-family: 'Leckerli One'; font-display: swap; src: url('../assets/fonts/leckerli-one-400.woff2') format('woff2'); }
+@font-face { font-family: 'Stardos Stencil'; font-weight: 700; font-display: swap; src: url('../assets/fonts/stardos-stencil-700.woff2') format('woff2'); }
+@font-face { font-family: 'New Rocker'; font-display: swap; src: url('../assets/fonts/new-rocker-400.woff2') format('woff2'); }
+@font-face { font-family: 'Federant'; font-display: swap; src: url('../assets/fonts/federant-400.woff2') format('woff2'); }
+@font-face { font-family: 'Abril Fatface'; font-display: swap; src: url('../assets/fonts/abril-fatface-400.woff2') format('woff2'); }
+@font-face { font-family: 'Libre Caslon Text'; font-display: swap; src: url('../assets/fonts/libre-caslon-text-400.woff2') format('woff2'); }

@@ -79,8 +79,6 @@ window.HollywoodMogul = (function() {
         MAX_REPUTATION: 100
     };
 
-    // DOM event listener tracking for cleanup
-    var domListeners = {};
     var interactiveSession = false;
     var advancing = false;
     var stopReason = null;
@@ -152,15 +150,12 @@ window.HollywoodMogul = (function() {
             if (e.target.id === 'modal-overlay') dismissModal();
         });
 
-        addDOMListener('btn-new-script', 'click', function() { showScriptLibrary(); });
-        addDOMListener('btn-save-game', 'click', saveGame);
-        addDOMListener('btn-load-game', 'click', showLoadDialog);
         addDOMListener('btn-replay', 'click', function() {
-            hideGameOverScreen();
+            window.LastScreen?.hide();
             window.MainMenu.replay(gameState);
         });
         addDOMListener('btn-restart', 'click', function() {
-            hideGameOverScreen();
+            window.LastScreen?.hide();
             if (window.MainMenu) window.MainMenu.show();
             else startNewGame();
         });
@@ -173,7 +168,7 @@ window.HollywoodMogul = (function() {
     }
 
     function containDialogFocus(event) {
-        var panel = document.querySelector('#delete-confirm-modal:not(.hidden)') ||
+        var panel = document.querySelector('#save-question:not(.hidden)') ||
             document.querySelector('#save-load-modal:not(.hidden)') ||
             document.querySelector('#modal-overlay:not(.hidden)');
         if (!panel) return;
@@ -194,18 +189,12 @@ window.HollywoodMogul = (function() {
         var element = document.getElementById(elementId);
         if (element) {
             element.addEventListener(event, handler);
-            if (!domListeners[elementId]) domListeners[elementId] = [];
-            domListeners[elementId].push({ event: event, handler: handler });
         }
     }
 
     function initializeUI() {
         updateFinancialDisplay();
         updateDateDisplay();
-        updateActiveProductions();
-        updateTheaterFilms();
-        updateAlerts();
-        updateStudioStatus();
     }
 
     // ================================================================
@@ -223,8 +212,7 @@ window.HollywoodMogul = (function() {
     function startNewGameWithScenario(scenarioId, seed) {
         scenarioId = scenarioId || 'classic_start';
         resetModalState();
-        hideGameOverScreen();
-        if (window.HistoricalEvents) window.HistoricalEvents.reset?.();
+        window.LastScreen?.hide();
         if (interactiveSession && window.SaveLoadSystem?.isIronmanMode()) window.SaveLoadSystem.disableIronmanMode();
 
         // NOTE: do NOT EventBus.clear() here. All current subscriptions are
@@ -321,7 +309,7 @@ window.HollywoodMogul = (function() {
 
     function restoreSession() {
         resetModalState();
-        hideGameOverScreen();
+        window.LastScreen?.hide();
         window.MainMenu?.hide?.();
         window.SaveLoadUI?.closeSaveModal?.();
         // Older saves predate the screening room, debt ledger and rivals.
@@ -335,7 +323,7 @@ window.HollywoodMogul = (function() {
         emitEvent('game:loaded', gameState);
         window.DashboardUI?.updateDashboard?.();
         emitEvent('state:changed', gameState);
-        if (gameState.gameEnded) showGameOverScreen(gameState.endingType);
+        if (gameState.gameEnded) window.LastScreen?.show(gameState, gameState.endingType);
         else if (gameState.interactiveCuts) {
             window.ProductionSystem?.restorePendingEvents?.(gameState);
             if (gameState.pendingCrisis) window.CrisisSystem?.resume?.(gameState);
@@ -386,7 +374,6 @@ window.HollywoodMogul = (function() {
 
         updateDateDisplay();
         updateFinancialDisplay();
-        updateStudioStatus();
         var summary = {
             period: period,
             date: gameState.currentDate,
@@ -437,9 +424,7 @@ window.HollywoodMogul = (function() {
             processMonthlyEvents();
         }
 
-        // Era transition detection (folded from the never-invoked
-        // GameController — audit CODE-006; integration.js shows the
-        // era-transition modal on this event).
+        // integration.js puts the new era's prices on the wire.
         if (gameState.gameYear !== oldYear) {
             checkEraTransition(oldYear, gameState.gameYear);
         }
@@ -471,7 +456,7 @@ window.HollywoodMogul = (function() {
         var schedule = gameState.debtPaymentSchedule;
         if (!schedule || !(gameState.debt > 0) || !(schedule.frequency > 0)) return;
         var elapsed = gameState.gameWeek - 1;
-        // Pre-edition saves never collected these instalments. Resume on
+        // Pre-edition saves never collected these installments. Resume on
         // the next due date instead of billing years of missed payments.
         if (schedule.nextPayment < elapsed) {
             schedule.nextPayment = Math.ceil(elapsed / schedule.frequency) * schedule.frequency;
@@ -481,14 +466,14 @@ window.HollywoodMogul = (function() {
         schedule.nextPayment += schedule.frequency;
         gameState.cash -= amount;
         gameState.debt -= amount;
-        window.FinancialSystem?.addTransaction?.(-amount, 'Estate instalment');
+        window.FinancialSystem?.addTransaction?.(-amount, 'Estate installment');
         addAlert({
             type: 'financial', priority: 'high',
-            message: 'Estate instalment paid. $' + amount.toLocaleString() +
+            message: 'Estate installment paid. $' + amount.toLocaleString() +
                 ' to the bank, $' + gameState.debt.toLocaleString() + ' outstanding.'
         });
         emitEvent('financial:updated', { cash: gameState.cash, change: -amount });
-        interrupt('instalment');
+        interrupt('installment');
     }
 
     // ================================================================
@@ -653,8 +638,8 @@ window.HollywoodMogul = (function() {
                 addAlert({
                     type: 'warning',
                     icon: '🏦',
-                    message: 'Receivership: ' + gameState.receivership.weeksRemaining +
-                        ' week(s) to reach positive cash.',
+                    message: 'Receivership: ' + weeks(gameState.receivership.weeksRemaining) +
+                        ' to reach positive cash.',
                     priority: 'high'
                 });
             }
@@ -709,9 +694,9 @@ window.HollywoodMogul = (function() {
             gameState.legacy = computeLegacyScore();
         }
         if (gameState.interactiveCuts && modalOptions) {
-            modalQueue.push(function() { showGameOverScreen(endingType); });
+            modalQueue.push(function() { window.LastScreen?.show(gameState, endingType); });
         } else {
-            showGameOverScreen(endingType);
+            window.LastScreen?.show(gameState, endingType);
         }
         emitEvent('game:ended', {
             type: endingType,
@@ -728,17 +713,21 @@ window.HollywoodMogul = (function() {
             addAlert({
                 type: 'danger',
                 icon: '\u26A0\uFE0F',
-                message: 'CRITICAL: Only ' + runway + ' weeks of cash remaining!',
+                message: 'CRITICAL: Only ' + weeks(runway) + ' of cash remaining!',
                 priority: 'critical'
             });
         } else if (runway <= GAME_CONSTANTS.RUNWAY_WARNING_WEEKS) {
             addAlert({
                 type: 'warning',
                 icon: '\uD83D\uDCB8',
-                message: 'Cash running low: ' + runway + ' weeks remaining',
+                message: 'Cash running low: ' + weeks(runway) + ' remaining',
                 priority: 'high'
             });
         }
+    }
+
+    function weeks(n) {
+        return n + (n === 1 ? ' week' : ' weeks');
     }
 
     function calculateRunwayWeeks() {
@@ -755,8 +744,10 @@ window.HollywoodMogul = (function() {
     // Both now go through the same pipeline and emit bus events.
     // ================================================================
 
+    // Numbered here, away from the dice. A headline must not change what the studio is offered.
+    let serial = Date.now();
     function addAlert(alert) {
-        alert.id = Date.now() + Math.random();
+        alert.id = ++serial;
         alert.timestamp = new Date(gameState.currentDate);
 
         gameState.currentEvents.push(alert);
@@ -765,14 +756,13 @@ window.HollywoodMogul = (function() {
             gameState.currentEvents = gameState.currentEvents.slice(-10);
         }
 
-        updateAlerts();
         emitEvent('alert:added', alert);
     }
 
     function addEvent(event) {
         if (!gameState.events) gameState.events = [];
         event.date = new Date(gameState.currentDate);
-        event.id = Date.now() + Math.random();
+        event.id = ++serial;
         gameState.events.push(event);
 
         if (gameState.events.length > 20) {
@@ -883,7 +873,7 @@ window.HollywoodMogul = (function() {
             if (runway > 100) {
                 runwayElement.textContent = '\u221E';
             } else {
-                runwayElement.textContent = runway + ' weeks';
+                runwayElement.textContent = weeks(runway);
             }
 
             if (runwayStatusElement) {
@@ -899,152 +889,6 @@ window.HollywoodMogul = (function() {
                 }
             }
         }
-    }
-
-    function updateActiveProductions() {
-        var productionsElement = document.getElementById('active-productions');
-        if (!productionsElement) return;
-
-        productionsElement.innerHTML = '';
-
-        if (gameState.activeFilms.length === 0) {
-            var noProductions = document.createElement('div');
-            noProductions.className = 'no-productions';
-
-            var p = document.createElement('p');
-            p.textContent = 'No films currently in production';
-            noProductions.appendChild(p);
-
-            var btn = document.createElement('button');
-            btn.id = 'btn-new-script';
-            btn.className = 'action-btn primary';
-            btn.textContent = 'REVIEW SCRIPTS';
-            btn.addEventListener('click', function() { showScriptLibrary(); });
-            noProductions.appendChild(btn);
-
-            productionsElement.appendChild(noProductions);
-        } else {
-            gameState.activeFilms.forEach(function(film) {
-                var item = document.createElement('div');
-                item.className = 'production-item';
-
-                var title = document.createElement('h3');
-                title.textContent = film.title;
-                item.appendChild(title);
-
-                var status = document.createElement('p');
-                status.textContent = 'Status: ' + film.status;
-                item.appendChild(status);
-
-                var budget = document.createElement('p');
-                budget.textContent = 'Budget: $' + (film.budget || 0).toLocaleString();
-                item.appendChild(budget);
-
-                productionsElement.appendChild(item);
-            });
-        }
-    }
-
-    function updateTheaterFilms() {
-        var theaterElement = document.getElementById('theater-films');
-        if (!theaterElement) return;
-
-        theaterElement.innerHTML = '';
-
-        var theaterFilms = gameState.completedFilms.filter(function(film) { return film.inTheaters; });
-
-        if (theaterFilms.length === 0) {
-            var noFilms = document.createElement('div');
-            noFilms.className = 'no-films';
-
-            var p = document.createElement('p');
-            p.textContent = 'No films currently in theaters';
-            noFilms.appendChild(p);
-
-            theaterElement.appendChild(noFilms);
-        } else {
-            theaterFilms.forEach(function(film) {
-                var item = document.createElement('div');
-                item.className = 'theater-item';
-
-                var title = document.createElement('h3');
-                title.textContent = film.title;
-                item.appendChild(title);
-
-                var week = document.createElement('p');
-                week.textContent = 'Week ' + (film.theaterWeek || 1) + ' in theaters';
-                item.appendChild(week);
-
-                var revenue = document.createElement('p');
-                revenue.textContent = 'This week: $' + (film.weeklyRevenue || 0).toLocaleString();
-                item.appendChild(revenue);
-
-                theaterElement.appendChild(item);
-            });
-        }
-    }
-
-    function updateAlerts() {
-        var alertsElement = document.getElementById('game-alerts');
-        if (!alertsElement) return;
-
-        alertsElement.innerHTML = '';
-
-        if (gameState.currentEvents.length === 0) {
-            var item = document.createElement('div');
-            item.className = 'alert-item';
-
-            var icon = document.createElement('div');
-            icon.className = 'alert-icon';
-            icon.textContent = '\u2705';
-            item.appendChild(icon);
-
-            var text = document.createElement('div');
-            text.className = 'alert-text';
-            text.textContent = 'No urgent matters require attention.';
-            item.appendChild(text);
-
-            alertsElement.appendChild(item);
-        } else {
-            var sortedAlerts = gameState.currentEvents
-                .sort(function(a, b) { return getPriorityValue(b.priority) - getPriorityValue(a.priority); })
-                .slice(0, 5);
-
-            sortedAlerts.forEach(function(alert) {
-                var item = document.createElement('div');
-                item.className = 'alert-item ' + (alert.type || '');
-
-                var icon = document.createElement('div');
-                icon.className = 'alert-icon';
-                icon.textContent = alert.icon || '!';
-                item.appendChild(icon);
-
-                var text = document.createElement('div');
-                text.className = 'alert-text';
-                text.textContent = alert.message || '';
-                item.appendChild(text);
-
-                alertsElement.appendChild(item);
-            });
-        }
-    }
-
-    function updateStudioStatus() {
-        var repEl = document.getElementById('reputation-display');
-        var filmsEl = document.getElementById('films-produced-display');
-        var boxOfficeEl = document.getElementById('total-box-office-display');
-
-        if (repEl) repEl.textContent = gameState.reputation ?? 50;
-        if (filmsEl) filmsEl.textContent = (gameState.completedFilms || []).length;
-        if (boxOfficeEl) {
-            var total = gameState.stats ? (gameState.stats.boxOfficeTotal || 0) : 0;
-            boxOfficeEl.textContent = '$' + total.toLocaleString();
-        }
-    }
-
-    function getPriorityValue(priority) {
-        var priorities = { critical: 4, high: 3, medium: 2, low: 1 };
-        return priorities[priority] || 1;
     }
 
     // ================================================================
@@ -1069,131 +913,6 @@ window.HollywoodMogul = (function() {
         if (loadingScreen) {
             setTimeout(function() { loadingScreen.style.display = 'none'; }, 500);
         }
-    }
-
-    /**
-     * Epilogue reels (ROADMAP P6.2): one per ending flavor, colored by how
-     * the studio behaved - the HUAC stance, the money, the filmography.
-     */
-    function buildEpilogue(endingType) {
-        var lte = gameState.longTermEffects || [];
-        var informer = lte.indexOf('cooperative_witness') !== -1;
-        var defiant = lte.indexOf('blacklisted') !== -1;
-        var films = gameState.stats.filmsProduced;
-        var oscars = gameState.stats.oscarsWon;
-
-        if (endingType === 'bankruptcy') {
-            if (gameState.gameYear <= 1935) {
-                return 'The trades gave the studio two paragraphs. The Depression gave it none. ' +
-                    'The stages were sold to a poverty-row outfit before the paint dried on the gate.';
-            }
-            if (informer) {
-                return 'The creditors took the lot; the town took its revenge. At the auction, ' +
-                    'nobody from the old crowd bid, and nobody from the new crowd came.';
-            }
-            return 'The banks foreclosed in the end, as banks do. But for ' +
-                gameState.stats.yearsSurvived.toFixed(0) + ' years the marquee stayed lit, and ' +
-                films + ' pictures carry the studio\'s name into the archives.';
-        }
-
-        // survived - flavor by legacy tier + conduct
-        var tier = gameState.legacy ? gameState.legacy.tier : 'A Working Studio';
-        var lines = {
-            'A Hollywood Legend': 'Film historians will write that the golden age had five majors and one upstart that outlasted the century. ' +
-                (oscars > 0 ? 'The ' + oscars + ' Academy Awards sit in the lobby; the library is priceless.' : 'The library alone is priceless.'),
-            'A Major Studio': 'The studio enters the television age with its gates intact, its stars under contract, and its library coveted by every network in New York.',
-            'A Respected Independent': 'Never the biggest lot in town - but the pictures were good, the books balanced, and the name above the gate still means something.',
-            'A Working Studio': 'The studio survived what broke half the town: the Code, the war, the strikes, the Decree. Survival, in this business, is a genre of victory.',
-            'A Footnote in the Trades': 'The studio limps into 1950 - alive, technically. The trades list it under "miscellaneous." There is nowhere to go but up.'
-        };
-        var base = lines[tier] || lines['A Working Studio'];
-        if (informer) base += ' The blacklist years left a stain the publicity department never quite washed out.';
-        if (defiant) base += ' And when the committee came, the studio said no - the town remembers that too.';
-        return base;
-    }
-
-    function showGameOverScreen(endingType) {
-        var gameOverScreen = document.getElementById('game-over-screen');
-        var titleElement = document.getElementById('game-over-title');
-        var messageElement = document.getElementById('game-over-message');
-        var statsElement = document.getElementById('final-stats');
-
-        if (!gameOverScreen) return;
-
-        var title, message;
-        switch (endingType) {
-            case 'bankruptcy':
-                title = 'BANKRUPTCY';
-                message = 'Your studio has run out of money. The bank has foreclosed on your assets.';
-                break;
-            case 'survived':
-                title = (gameState.legacy && gameState.legacy.tier) ?
-                    gameState.legacy.tier.toUpperCase() : 'VICTORY';
-                message = 'January 1950. The lots are selling off their theaters. Television sets are going into living rooms. ' +
-                    'The lights are still on at ' + gameState.studioName + '.';
-                break;
-            default:
-                title = 'THE END';
-                message = 'Your Hollywood journey has come to an end.';
-        }
-
-        if (titleElement) titleElement.textContent = title;
-        if (messageElement) messageElement.textContent = message;
-
-        if (statsElement) {
-            statsElement.innerHTML = '';
-
-            // Epilogue reel (ROADMAP P6.2): what history says about the studio
-            var epilogue = buildEpilogue(endingType);
-            if (epilogue) {
-                var reel = document.createElement('p');
-                reel.className = 'epilogue-reel';
-                reel.style.cssText = 'font-style:italic;color:#b8ab8c;margin:10px 0 18px;line-height:1.6;';
-                reel.textContent = epilogue;
-                statsElement.appendChild(reel);
-            }
-
-            var header = document.createElement('h3');
-            header.textContent = 'The Studio Record';
-            statsElement.appendChild(header);
-
-            var films = gameState.completedFilms || [];
-            var topFilm = films.reduce(function (best, f) {
-                var rev = window.BoxOfficeSystem?.getSettlement?.(f)?.gross ?? f.totalGross ?? 0;
-                return (!best || rev > best.rev) ? { title: f.title, rev: rev } : best;
-            }, null);
-
-            var statsList = [
-                { label: 'Studio', value: gameState.studioName },
-                { label: 'Years Survived', value: gameState.stats.yearsSurvived.toFixed(1) },
-                { label: 'Films Produced', value: gameState.stats.filmsProduced },
-                { label: 'Total Box Office', value: '$' + gameState.stats.boxOfficeTotal.toLocaleString() },
-                { label: 'Academy Awards', value: gameState.stats.oscarsWon },
-                { label: 'Final Cash', value: '$' + gameState.cash.toLocaleString() }
-            ];
-            if (topFilm && topFilm.rev > 0) {
-                statsList.splice(4, 0, { label: 'Biggest Picture', value: '"' + topFilm.title + '" ($' + topFilm.rev.toLocaleString() + ')' });
-            }
-            if (gameState.runSeed != null) statsList.push({label:'Replay number', value:String(gameState.runSeed)});
-            if (gameState.scenario) statsList.push({ label: gameState.scenario.name, value: gameState.scenarioVictoryAchieved ? 'Assignment complete' : 'Assignment unfinished' });
-            if (gameState.equityLoss) statsList.push({ label: 'Silent partner', value: gameState.equityLoss + '% of legacy' });
-            if (gameState.legacy) {
-                statsList.push({ label: 'Legacy Score', value: gameState.legacy.score.toLocaleString() + ' — ' + gameState.legacy.tier });
-            }
-
-            statsList.forEach(function(stat) {
-                var p = document.createElement('p');
-                p.textContent = stat.label + ': ' + stat.value;
-                statsElement.appendChild(p);
-            });
-        }
-
-        gameOverScreen.classList.remove('hidden');
-    }
-
-    function hideGameOverScreen() {
-        var gameOverScreen = document.getElementById('game-over-screen');
-        if (gameOverScreen) gameOverScreen.classList.add('hidden');
     }
 
     // A single week can finish a film, trigger a crisis and cross an era
@@ -1281,126 +1000,8 @@ window.HollywoodMogul = (function() {
             targetSection.style.display = 'block';
         }
 
-        if (window.DashboardUI?.showSection) window.DashboardUI.showSection(section);
-        else if (section === 'scripts') populateScriptsSection();
+        window.DashboardUI?.showSection?.(section);
 
         emitEvent('section:changed', { section: section });
     }
-
-    function populateScriptsSection() {
-        var scriptsGrid = document.getElementById('available-scripts');
-        if (!scriptsGrid) return;
-
-        scriptsGrid.innerHTML = '';
-
-        if (!gameState.availableScripts || gameState.availableScripts.length === 0) {
-            var noContent = document.createElement('div');
-            noContent.className = 'no-content';
-            noContent.textContent = 'No scripts currently available. New scripts arrive monthly.';
-            scriptsGrid.appendChild(noContent);
-            return;
-        }
-
-        gameState.availableScripts.forEach(function(script, index) {
-            var card = document.createElement('div');
-            card.className = 'script-card';
-
-            var riskClass = (script.censorRisk || 50) > 80 ? 'high-risk' :
-                            (script.censorRisk || 50) > 50 ? 'medium-risk' : 'low-risk';
-
-            card.innerHTML =
-                '<div class="script-header">' +
-                    '<h3 class="script-title">' + escapeHtml(script.title) + '</h3>' +
-                    '<span class="script-genre">' + escapeHtml(script.genre || 'Drama') + '</span>' +
-                '</div>' +
-                '<p class="script-description">' + escapeHtml(script.description || '') + '</p>' +
-                '<div class="script-stats">' +
-                    '<div class="stat"><span class="stat-label">Budget:</span> $' + (script.budget || 0).toLocaleString() + '</div>' +
-                    '<div class="stat"><span class="stat-label">Quality:</span> ' + (script.quality || '?') + '/100</div>' +
-                    '<div class="stat"><span class="stat-label">Shooting Days:</span> ' + (script.shootingDays || '?') + '</div>' +
-                    '<div class="stat ' + riskClass + '"><span class="stat-label">Censor Risk:</span> ' + (script.censorRisk || '?') + '%</div>' +
-                '</div>' +
-                (script.historicalNotes ? '<p class="script-notes">' + escapeHtml(script.historicalNotes) + '</p>' : '') +
-                '<button class="action-btn primary greenlight-btn" data-script-index="' + index + '">GREENLIGHT</button>';
-
-            var btn = card.querySelector('.greenlight-btn');
-            btn.addEventListener('click', function() {
-                if (window.Packaging?.open) {
-                    window.Packaging.open(script.id);
-                } else if (window.ScriptLibrary && window.ScriptLibrary.greenlightScript) {
-                    window.ScriptLibrary.greenlightScript(script.id);
-                    populateScriptsSection();
-                    updateFinancialDisplay();
-                    updateActiveProductions();
-                } else {
-                    showScriptLibrary();
-                }
-            });
-
-            scriptsGrid.appendChild(card);
-        });
-    }
-
-    function escapeHtml(str) {
-        if (!str) return '';
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                  .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-    }
-
-    function showScriptLibrary() {
-        if (window.DashboardUI?.showSection) {
-            switchSection('scripts');
-        } else if (window.ScriptLibrary && window.ScriptLibrary.showScriptSelection) {
-            window.ScriptLibrary.showScriptSelection(gameState);
-        } else {
-            showModalSafe('Script Library', 'Script library not available.');
-        }
-    }
-
-    function showLoadDialog() {
-        if (window.SaveLoadUI && window.SaveLoadUI.showLoadModal) {
-            window.SaveLoadUI.showLoadModal();
-        } else {
-            showModalSafe('Load Game', 'Save/Load system loading...');
-        }
-    }
-
-    function showModalSafe(title, message) {
-        var modalOverlay = document.getElementById('modal-overlay');
-        var modalContent = document.getElementById('modal-content');
-
-        if (modalOverlay && modalContent) {
-            modalContent.innerHTML = '';
-
-            var h2 = document.createElement('h2');
-            h2.textContent = title;
-            modalContent.appendChild(h2);
-
-            var p = document.createElement('p');
-            p.textContent = message;
-            modalContent.appendChild(p);
-
-            var btn = document.createElement('button');
-            btn.className = 'action-btn primary';
-            btn.textContent = 'Close';
-            btn.addEventListener('click', closeModal);
-            modalContent.appendChild(btn);
-
-            modalOverlay.classList.remove('hidden');
-        }
-    }
-
-    function saveGame() {
-        if (window.SaveLoadUI && window.SaveLoadUI.showSaveModal) {
-            window.SaveLoadUI.showSaveModal();
-        } else {
-            addAlert({
-                type: 'info',
-                icon: '\uD83D\uDCBE',
-                message: 'Save system loading...',
-                priority: 'low'
-            });
-        }
-    }
-
 })();

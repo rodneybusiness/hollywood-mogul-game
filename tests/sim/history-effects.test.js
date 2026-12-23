@@ -53,6 +53,56 @@ describe('historical effects interpreter (P4.1)', () => {
     });
 });
 
+describe('the wire', () => {
+    const { window: w } = createGame({ seed: 30 });
+    const events = w.HistoricalEvents.HISTORICAL_EVENTS;
+    const byId = id => w.HistoricalEvents.getEventById(id);
+
+    test('every dispatch is dated, in order, and short enough to be set in type', () => {
+        const when = events.map(e => e.year * 12 + e.month);
+        expect(when).toEqual([...when].sort((a, b) => a - b));
+        expect(new Set(events.map(e => e.id)).size).toBe(events.length);
+        const wrong = events.filter(e => e.year < 1933 || e.year > 1949 || !e.place || !e.text || e.text.length > 104 || !e.title || e.title.length > 34);
+        expect(wrong.map(e => e.id)).toEqual([]);
+        // The solemn ones are given a second card, and nobody else is.
+        expect(events.filter(e => !!e.then !== !!e.grave || e.then?.text.length > 104).map(e => e.id)).toEqual([]);
+    });
+
+    test('every dispatch has footage in the vault', () => {
+        const fs = require('fs'), path = require('path'), vault = path.join(__dirname, '../../assets/art'), held = {};
+        const holds = (pack, key) => {
+            held[pack] ??= fs.existsSync(path.join(vault, pack + '.js')) ? fs.readFileSync(path.join(vault, pack + '.js'), 'utf8') : '';
+            return held[pack].includes('"' + key + '"');
+        };
+        const wanted = events.flatMap(e => [e.shot, e.then?.shot].filter(Boolean).map(shot => [e.id, shot]));
+        const lost = wanted.filter(([, shot]) => !holds('newsreel', shot) && !holds(w.FOOTAGE.pack(shot), shot));
+        expect(lost).toEqual([]);
+    });
+
+    test('what a dispatch says it does is what it does', () => {
+        expect(w.HistoricalEvents.consequences(byId('astaire_rogers_partnership'))).toEqual(['Musicals +20%']);
+        expect(w.HistoricalEvents.consequences(byId('nra_studios'))).toEqual(['Production costs +5%']);
+        expect(w.HistoricalEvents.consequences(byId('hays_code_enforced'))).toEqual(['Every script needs the seal']);
+        for (const event of events.filter(e => e.effects)) expect([event.id, w.HistoricalEvents.consequences(event).join()]).not.toContain('');
+    });
+
+    test('television takes ticket sales away', () => {
+        const game = createGame({ seed: 38 });
+        const before = game.state.eventMods?.boxOffice ?? 1;
+        game.window.HistoricalEvents.applyEventEffects(byId('television_threat'), game.state);
+        expect(game.state.eventMods.boxOffice).toBeCloseTo(before * .85, 5);
+    });
+
+    test('a headline on the wire does not move the dice', () => {
+        const draw = busy => {
+            const game = createGame({ seed: 39 });
+            if (busy) for (let i = 0; i < 5; i++) game.window.HollywoodMogul.addAlert({ type: 'info', message: 'Rain expected' });
+            return game.window.Math.random();
+        };
+        expect(draw(true)).toBe(draw(false));
+    });
+});
+
 describe('pre-Code window (P4.4 / HIST-008)', () => {
     test('no Hays review before July 1, 1934; full review after', () => {
         const game = createGame({ seed: 34 });

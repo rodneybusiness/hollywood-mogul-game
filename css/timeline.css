@@ -1,5 +1,4 @@
 /* Interactive yearbook. The ribbon is a set of real buttons on every device. */
-#timeline-section > .section-header { display:none; }
 #timeline-visualization {
     --yr-ink:#132821;
     --yr-paper:#f6efda;
@@ -89,7 +88,8 @@
     margin-bottom:10px;
 }
 .yr-label b { font:900 clamp(32px, 4vw, 52px)/1 var(--yr-type); }
-#timeline-visualization .yr-label button { margin-left:auto; font-size:14px; color:var(--yr-red); text-decoration:underline; }
+#timeline-visualization .yr-label button { min-height:44px; font-size:14px; color:var(--yr-red); text-decoration:underline; }
+.yr-label span { margin-right:auto; }
 .yr-totals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:8px 0; }
 .yr-totals b {
     display:block;
@@ -145,6 +145,7 @@
 .yr-history summary::after { content:"+"; font-size:18px; text-align:center; }
 .yr-history details[open] summary::after { content:"−"; }
 #timeline-visualization .yr-history p { padding:0 14px 12px 41px; margin:0; }
+.yr-history p b { display:block; margin-top:4px; font-size:13px; color:#7c3627; }
 #timeline-visualization .yr-catalog button:hover, .yr-history summary:hover { background:#eadcbc; }
 .yr-loss, .yr-earned summary { color:var(--yr-red); }
 .yr-climate { display:flex; flex-wrap:wrap; gap:6px 18px; border-top:2px solid var(--yr-ink); padding:15px 0 0; margin-top:24px; font-size:14px; }
@@ -161,6 +162,8 @@
     .yr-bar { height:15px; }
     .yr-totals { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .yr-totals b { font-size:clamp(16px, 4.5vw, 23px); }
-    .yr-label span { flex:1; }
+    .yr-label { justify-content:space-between; }
+    .yr-label span { flex:1; margin:0; }
+    .yr-label span:not(:last-child) { flex-basis:60%; }
     #timeline-visualization .yr-catalog button { gap:4px; font-size:14px; }
 }

@@ -93,7 +93,7 @@ window.TalentManagement = (function () {
                 isHouse: !!t.isHouse, isLegendary: !!t.isLegendary, isContractPlayer: !!contract,
                 totalCost, upfrontCost: totalCost, actualRate: rate, weeklyRate: rate,
                 loyalty, power, starPower: power, ability, chemistry: ability, skill: ability,
-                style: t.style || t.typeCast || (t.specialties || []).slice(0, 2).join(', '),
+                style: t.style || '',
                 credits: t.credits || 0, gain: t.gain || 0
             };
         }).sort((a, b) =>
@@ -189,30 +189,9 @@ window.TalentManagement = (function () {
         }
     }
 
-    function getTalentStats(state) {
-        const contracts = state.contractPlayers;
-        const weeklyContractCosts = contracts.reduce((sum, c) => sum + (c.weeklyRate || 0), 0);
-        return {
-            totalActors: Object.keys(window.TalentRoster.ACTORS).length,
-            totalDirectors: Object.keys(window.TalentRoster.DIRECTORS).length,
-            availableActors: available('actor', state).length, availableDirectors: available('director', state).length,
-            contractActors: contracts.filter(c => c.talentType === 'actor').length,
-            contractDirectors: contracts.filter(c => c.talentType === 'director' || c.isLegendary).length,
-            totalContracts: contracts.length, weeklyContractCosts, annualContractCosts: weeklyContractCosts * 48
-        };
-    }
-
-    // Older callers are routed through the same atomic greenlight transaction.
-    function greenlightScriptWithTalent(scriptId, directorId, actorIds, state) {
-        if (state !== window.HollywoodMogul.getGameState() || (actorIds || []).length > 1) {
-            return { success: false, message: 'Choose one principal actor for this production.' };
-        }
-        return window.ProductionSystem.greenlightScript(scriptId, { directorId, actorId: actorIds?.[0] });
-    }
-
     return {
         signContract, releaseFromContract, getAvailableTalentForHiring,
-        processMonthlyContracts, getTalentStats, greenlightScriptWithTalent, recordCredits,
+        processMonthlyContracts, recordCredits,
         buyout, salaryFor, busyOn, available, companyTalent,
         calculateCompatibility: (talent, film) => specialtyMatch(talent, film.genre) ? 80 : 50
     };

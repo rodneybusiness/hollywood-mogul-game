@@ -9,7 +9,7 @@ window.TimelineUI = (function () {
     const last = window.GameConstants.TIME.GAME_END_YEAR - 1;
     const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
     const esc = value => String(value ?? '').replace(/[&<>"']/g,
-        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const dollars = n => Math.round(n).toLocaleString('en-US', {
         style: 'currency', currency: 'USD', maximumFractionDigits: 0
     });
@@ -109,28 +109,20 @@ window.TimelineUI = (function () {
     }
 
     function history(state, year, archiveOnly) {
+        const H = window.HistoricalEvents;
         const records = archiveOnly
-            ? window.HistoricalEvents.getEventsForYear(year).filter(e => e.importance === 'major' || e.modal?.title)
+            ? H.getEventsForYear(year).filter(e => e.big || e.effects)
             : (state.historicalEvents || []).filter(e => e.year === year);
         const items = records.map(e => {
-            const source = window.HistoricalEvents.getEventById(e.id);
-            const title = e.title || source?.title || source?.modal?.title;
-            let detail = source?.description || source?.newspaperHeadline;
-            if (!detail && source?.modal?.content) {
-                // A number of the authored dispatches exist only as modals.
-                // Recover plain text for the press file, including older saves.
-                const template = document.createElement('template');
-                template.innerHTML = source.modal.content;
-                detail = template.content.textContent.trim();
-            }
-            return { month: e.month, title: title || 'Studio news', detail };
+            // Older saves carry headlines the wire has since dropped.
+            const story = H.getEventById(e.id) || e;
+            return { month: e.month, title: story.title || 'Studio news', detail: story.text, effect: H.consequences(story).join(' · ') };
         });
         if (!archiveOnly) {
             for (const crisis of state.crises || []) {
                 if (crisis.year !== year) continue;
-                const choice = crisis.choice ? String(crisis.choice).replace(/_/g, ' ') : null;
-                items.push({ month: crisis.month, title: 'Studio crisis · ' + crisis.title + (crisis.subject ? ' · ' + crisis.subject : ''),
-                    detail: choice ? 'Your call · ' + choice : crisis.resolved ? 'Settled' : 'Pending' });
+                items.push({ month: crisis.month, title: crisis.title + (crisis.subject ? ' · ' + crisis.subject : ''),
+                    detail: crisis.say ? 'You said, “' + crisis.say + '” ' + crisis.outcome : crisis.resolved ? 'Settled' : 'Still on your desk' });
             }
             for (const milestone of state.achievementsUnlocked || []) {
                 if (milestone.gameYear !== year) continue;
@@ -143,7 +135,7 @@ window.TimelineUI = (function () {
             <details class="${e.milestone ? 'yr-earned' : ''}">
                 <summary><small>${months[e.month - 1] || '—'}</small>
                     <span>${e.milestone ? '★ ' : ''}${esc(e.title)}</span></summary>
-                ${e.detail ? '<p>' + esc(e.detail) + '</p>' : ''}
+                ${e.detail ? '<p>' + esc(e.detail) + (e.effect ? '<b>' + esc(e.effect) + '</b>' : '') + '</p>' : ''}
             </details>`).join('') || '<p class="yr-note">The press file is empty.</p>';
     }
 
@@ -174,6 +166,7 @@ window.TimelineUI = (function () {
         root.innerHTML = ribbon(seasons, current, founding, year) + `
             <div class="yr-ledger">
                 <div class="yr-label"><b>${year}</b><span>${esc(period?.name)} · ${label}</span>
+                    ${year < state.gameYear && window.Newsreel.can() ? `<button type="button" data-newsreel="${year}">Run the newsreel for ${year}</button>` : ''}
                     ${year !== current ? `<button type="button" data-season="${current}">Return to ${current}</button>` : ''}</div>
                 ${archiveOnly ? '' : results(item, previous)}
                 <div class="yr-columns">
@@ -194,6 +187,8 @@ window.TimelineUI = (function () {
                 root.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
             } else if (data.report) {
                 window.ReleaseDesk.open(data.report);
+            } else if (data.newsreel) {
+                window.Newsreel.run(window.Newsreel.year(state, Number(data.newsreel)));
             } else if (data.ceremony) {
                 window.Honors.showCeremony(window.AwardsSystem.ceremonies(state)
                     .find(c => String(c.year) === data.ceremony), true);

@@ -9,7 +9,7 @@ window.Honors = (function () {
     const awards = window.AchievementSystem;
     const cash = amount => '$' + Math.round(amount).toLocaleString('en-US');
     const escape = value => String(value ?? '').replace(/[&<>"']/g,
-        char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+        char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[char]);
     const count = (n, noun, plural = noun + 's') => escape(n) + ' ' + (n === 1 ? noun : plural);
     let filter = 'all';
     let picked = null;
@@ -42,7 +42,9 @@ window.Honors = (function () {
         const contenders = entries.filter(cat => ceremony.nominations?.[cat.id]?.some(f => !f.isRival));
         const historical = academy.HISTORICAL_WINNERS[ceremony.honoringYear];
         const screening = window.HollywoodMogul.getGameState().awardCampaigns?.[ceremony.honoringYear];
-        let position = replay || !contenders.length ? contenders.length : -1;
+        // A live ceremony is held on the stage. The count waits on the desk behind it.
+        const staged = !replay && !container && window.HollywoodMogul.getGameState().interactiveCuts && window.AcademyNight;
+        let position = replay || staged || !contenders.length ? contenders.length : -1;
 
         function draw() {
             const done = position >= contenders.length;
@@ -117,7 +119,10 @@ window.Honors = (function () {
             card.querySelector('.honor-actions').remove();
             container.appendChild(card);
         } else {
-            window.HollywoodMogul.showModal(card);
+            window.HollywoodMogul.showModal(card, staged && { onShow: () => {
+                window.AcademyNight.attend(ceremony, { done: () => card.querySelector('[data-honor="next"]')?.focus({ preventScroll: true }) })
+                    .catch(() => window.Stage.open?.close());
+            } });
         }
     }
 
@@ -294,9 +299,10 @@ window.Honors = (function () {
             return `<div class="retro-title">
                 <small>Studio retrospective · ${count(films.length, 'picture')}</small>
                 <h2>${escape(state.studioName)}</h2><p>${story}</p>
+                ${films.length && window.Newsreel.can() ? '<button type="button" data-career-reel>Run the newsreel’s story of the studio</button>' : ''}
                 </div>
                 <div class="retro-grid">${[...picks.entries()].slice(0,3).map(([i, [label, note]]) => `
-                    <button type="button" data-reel="${i}">${window.DashboardUI?.art?.(films[i]) || ''}
+                    <button type="button" data-reel="${i}">${window.OneSheet.sheet(films[i], { snipe: window.OneSheet.snipe(films[i]) })}
                     <span><small>${label}</small><b>${escape(films[i].title)}</b>
                     ${escape(year(films[i]))}${note ? ' · ' + note : ''}</span></button>`).join('')}</div>
                 ${last ? `<button class="retro-last" type="button" data-panel="ballot">
@@ -314,7 +320,7 @@ window.Honors = (function () {
                 ...(f.supportingCast || []).map(a => a.name)].filter(Boolean))];
             const ballot = seasons.findIndex(c => c.honoringYear === year(f));
             return `<div class="retro-focus">
-                <div class="retro-print">${window.DashboardUI?.art?.(f) || ''}
+                <div class="retro-print">${window.OneSheet.sheet(f, { snipe: window.OneSheet.snipe(f) })}
                     <div><small>${escape(year(f))} · ${escape(f.genre)}</small>
                     <h2>${escape(f.title)}</h2>
                     ${direct(f) ? '<p>Directed by <b>' + escape(direct(f)) + '</b></p>' : ''}
@@ -326,6 +332,8 @@ window.Honors = (function () {
                     ${cut?.choice ? `<small>From the cutting room · ${escape(cut.artist || cut.role)}</small>
                         <blockquote>“${escape(cut.choice)}”</blockquote>
                         <p>${escape(cut.response)}</p>` : `<p>${escape(f.description || f.status)}</p>`}
+                    ${(f.productionEvents || []).filter(e => e.text && e.type !== f.eventChoice?.title).map(e => `<p><b>${escape(e.type)}</b> · “${escape(e.text)}”</p>`).join('')}
+                    ${f.eventChoice ? `<p><b>${escape(f.eventChoice.title)}</b> · You said, “${escape(f.eventChoice.choice)}” ${escape(f.eventChoice.outcome)}</p>` : ''}
                     ${f.letter?.reply ? `<p><b>${f.letter.kept?'Promise kept':'Studio recut'} · ${escape(f.letter.from)}</b> “${escape(f.letter.reply)}”</p>` : ''}
                     ${prior >= 0 ? '<p>You first backed ' + escape(cut.artist) + ' in the cutting room on ' +
                         link(prior, films[prior].title) + '.</p>' : together >= 0 ?
@@ -387,8 +395,10 @@ window.Honors = (function () {
     }
 
     document.addEventListener('click', e => {
-        const button = e.target.closest?.('[data-retrospective]');
-        if (button) openRetrospective(button.dataset.retrospective);
+        const button = e.target.closest?.('[data-retrospective], [data-career-reel]');
+        if (!button) return;
+        if (button.dataset.careerReel == null) openRetrospective(button.dataset.retrospective);
+        else window.Newsreel.run(window.Newsreel.career(window.HollywoodMogul.getGameState()));
     });
 
     function clear() {

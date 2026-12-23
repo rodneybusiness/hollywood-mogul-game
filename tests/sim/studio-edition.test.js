@@ -20,7 +20,7 @@ describe('Studio Edition integration', () => {
     test('all eight departments render live data, including from a loaded game', () => {
         expect(w.SaveLoadSystem.saveGame(1,s).success).toBe(true);
         const views = {dashboard:'Your first picture',scripts:'Story department',talent:'casting office',
-            archive:'picture library',finances:'The books',studio:'Production',timeline:'studio yearbook',achievements:'TROPHY CASE'};
+            archive:'picture library',finances:'The books',studio:'Production',timeline:'studio yearbook',achievements:'The trophy case'};
         expect(d.querySelectorAll('.nav-button')).toHaveLength(8);
         for (const [key,label] of Object.entries(views)) {
             w.DashboardUI.showSection(key);

@@ -133,7 +133,7 @@ window.ScenarioSystem = (function() {
             },
 
             specialRules: [
-                'The estate pays $50,000 every 26 weeks for five years.',
+                'The studio pays the bank $50,000 of the estate debt every 26 weeks, for five years.',
                 'New loans are separate from the inherited debt.'
             ],
 

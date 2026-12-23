@@ -11,7 +11,6 @@ window.ScriptLibrary = (function() {
     const stamp = state => state.currentDate.getFullYear() * 12 + state.currentDate.getMonth();
     let batch = new Set();
 
-
     // Master script database with historical authenticity
     const SCRIPT_DATABASE = {
         // PRE-CODE ERA (1933-1934) - Risqué content, fewer restrictions
@@ -571,7 +570,7 @@ window.ScriptLibrary = (function() {
                 year: 1937,
                 budget: 135000,
                 quality: 82,
-                description: "A ballet dancer and a tap dancer fall in love despite pretending not to be married.",
+                description: "A ballet dancer and a tap dancer fall in love while the papers insist they are already married.",
                 censorRisk: 12,
                 shootingDays: 34,
                 themes: ["dance", "fame", "romance"],
@@ -606,7 +605,7 @@ window.ScriptLibrary = (function() {
                 themes: ["youth", "showbusiness", "perseverance"],
                 castRequirements: { male_lead: 1, female_lead: 1, supporting: 20 },
                 locationNeeds: ["theater", "barn", "small_town"],
-                historicalNotes: "Mickey Rooney and Selma Harrington's first pairing"
+                historicalNotes: "First of the backyard musicals with Mickey Rooney and Selma Harrington"
             },
             {
                 title: "Broadway Rhapsody of 1940",
@@ -723,7 +722,7 @@ window.ScriptLibrary = (function() {
                 themes: ["passion", "revenge", "class"],
                 castRequirements: { male_lead: 1, female_lead: 1, supporting: 8 },
                 locationNeeds: ["manor_house", "moors", "farmhouse"],
-                historicalNotes: "Gothic romance, Laurence Olivier's Hollywood debut"
+                historicalNotes: "Gothic romance that made Laurence Olivier a Hollywood star"
             },
             {
                 title: "Mr. Sutton Goes to Washington",
@@ -793,7 +792,7 @@ window.ScriptLibrary = (function() {
                 themes: ["death", "love", "redemption"],
                 castRequirements: { male_lead: 2, female_lead: 1, supporting: 6 },
                 locationNeeds: ["mansion", "hospital", "countryside"],
-                historicalNotes: "Vivian Barrington' iconic tearjerker performance"
+                historicalNotes: "Vivian Barrington's iconic tearjerker performance"
             },
             {
                 title: "Delilah of the Delta",
@@ -893,7 +892,7 @@ window.ScriptLibrary = (function() {
                 themes: ["politics", "romance", "transformation"],
                 castRequirements: { male_lead: 1, female_lead: 1, supporting: 6 },
                 locationNeeds: ["paris_hotel", "cafe", "nightclub"],
-                historicalNotes: "Garbo laughs! Sophisticated Cold War era romance"
+                historicalNotes: "Garbo laughs! A sophisticated romance with a Soviet envoy"
             },
 
             // ADVENTURE
@@ -1703,7 +1702,7 @@ window.ScriptLibrary = (function() {
                 year: 1949,
                 budget: 158000,
                 quality: 89,
-                description: "A idealistic politician becomes corrupted by power in this Southern political drama.",
+                description: "An idealistic politician becomes corrupted by power in this Southern political drama.",
                 censorRisk: 40,
                 shootingDays: 32,
                 themes: ["corruption", "power", "politics"],
@@ -2145,7 +2144,7 @@ window.ScriptLibrary = (function() {
 
             // PSYCHOLOGICAL THRILLERS
             { title: "Cape of Dread", genre: "thriller", year: 1962, budget: 1500000, quality: 81, description: "A convicted rapist terrorizes the family of the lawyer who put him away, turning a houseboat vacation into a nightmare.", censorRisk: 55, shootingDays: 25, themes: ["revenge", "fear", "protection"], castRequirements: { male_lead: 2, female_lead: 1, supporting: 3 }, locationNeeds: ["houseboat", "southern_town", "swamp"], historicalNotes: "Pushing sexual menace boundaries accelerated the Hays Code's collapse" },
-            { title: "Whatever Happened to Baby Judith?", genre: "thriller", year: 1962, budget: 1000000, quality: 82, description: "Two aging sisters -- one a former child star, the other a crippled ex-actress -- descend into madness in their decaying Hollywood mansion.", censorRisk: 40, shootingDays: 22, themes: ["jealousy", "madness", "aging"], castRequirements: { male_lead: 0, female_lead: 2, supporting: 4 }, locationNeeds: ["decaying_mansion", "beach_house", "bedroom"], historicalNotes: "Hagsploitation films gave aging female stars powerful comeback roles" },
+            { title: "Whatever Happened to Baby Judith?", genre: "thriller", year: 1962, budget: 1000000, quality: 82, description: "Two aging sisters -- one a former child star, the other a paralyzed ex-actress -- descend into madness in their decaying Hollywood mansion.", censorRisk: 40, shootingDays: 22, themes: ["jealousy", "madness", "aging"], castRequirements: { male_lead: 0, female_lead: 2, supporting: 4 }, locationNeeds: ["decaying_mansion", "beach_house", "bedroom"], historicalNotes: "Hagsploitation films gave aging female stars powerful comeback roles" },
 
             // SOCIAL DRAMAS
             { title: "Freedom March", genre: "drama", year: 1963, budget: 800000, quality: 83, description: "A Black minister leads his community in nonviolent protest against segregation in a small Southern town, facing brutal opposition.", censorRisk: 50, shootingDays: 22, themes: ["civil_rights", "nonviolence", "justice"], castRequirements: { male_lead: 1, female_lead: 1, supporting: 10 }, locationNeeds: ["church", "courthouse", "southern_town"], historicalNotes: "Civil rights dramas emerged as Hollywood slowly engaged with the movement" },
@@ -2800,124 +2799,6 @@ window.ScriptLibrary = (function() {
     }
 
     /**
-     * Show script selection interface
-     */
-    function showScriptSelection(gameState) {
-        const availableScripts = gameState.availableScripts.filter(script =>
-            script.available && !script.optioned
-        );
-
-        if (availableScripts.length === 0) {
-            if (window.HollywoodMogul) {
-                window.HollywoodMogul.showModal(`
-                    <h2>No Scripts Available</h2>
-                    <p>No new scripts are available this month. Try advancing time to get new submissions.</p>
-                    <button onclick="HollywoodMogul.closeModal()" class="action-btn primary">Close</button>
-                `);
-            }
-            return;
-        }
-
-        let modalContent = `
-            <div class="script-library">
-                <h2>Available Scripts - ${window.TimeSystem ? window.TimeSystem.formatDate(gameState.currentDate) : gameState.gameYear}</h2>
-                <p class="library-subtitle">Select a script to greenlight for production</p>
-
-                <div class="scripts-grid">
-                    ${availableScripts.slice(0, 6).map(script => createScriptCard(script, gameState)).join('')}
-                </div>
-
-                <div class="library-footer">
-                    <button onclick="HollywoodMogul.closeModal()" class="action-btn secondary">Cancel</button>
-                </div>
-            </div>
-        `;
-
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.showModal(modalContent);
-        }
-    }
-
-    /**
-     * Create script card HTML
-     */
-    function createScriptCard(script, gameState) {
-        const canAfford = gameState.cash >= script.recommendedBudget;
-        const riskColor = {
-            'LOW': 'success',
-            'MEDIUM': 'warning',
-            'HIGH': 'danger',
-            'EXTREME': 'danger'
-        };
-
-        return `
-            <div class="script-card ${canAfford ? '' : 'unaffordable'}">
-                <div class="script-header">
-                    <h3 class="script-title">${script.title}</h3>
-                    <div class="script-genre">${script.genre.toUpperCase()}</div>
-                </div>
-
-                <div class="script-details">
-                    <p class="script-description">${script.description}</p>
-
-                    <div class="script-stats">
-                        <div class="stat-row">
-                            <span class="stat-label">Budget:</span>
-                            <span class="stat-value">$${script.recommendedBudget.toLocaleString()}</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Quality:</span>
-                            <span class="stat-value">${script.quality}/100</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Shooting Days:</span>
-                            <span class="stat-value">${script.shootingDays} days</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Censor Risk:</span>
-                            <span class="stat-value risk-${script.censorRisk > 70 ? 'high' : script.censorRisk > 40 ? 'medium' : 'low'}">
-                                ${script.censorRisk}%
-                            </span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Risk Level:</span>
-                            <span class="stat-value text-${riskColor[script.riskAssessment]}">${script.riskAssessment}</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Market Appeal:</span>
-                            <span class="stat-value">${script.marketAppeal}</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Projected Revenue:</span>
-                            <span class="stat-value">$${script.profitProjection.toLocaleString()}</span>
-                        </div>
-                    </div>
-
-                    ${script.riskWarning ? `
-                        <div class="risk-warning">
-                            ⚠️ ${script.riskWarning}
-                        </div>
-                    ` : ''}
-
-                    ${script.historicalNotes ? `
-                        <div class="historical-notes">
-                            📚 ${script.historicalNotes}
-                        </div>
-                    ` : ''}
-                </div>
-
-                <div class="script-actions">
-                    <button onclick="ScriptLibrary.greenlightScript('${script.id}')"
-                            class="action-btn ${canAfford ? 'primary' : 'disabled'}"
-                            ${canAfford ? '' : 'disabled'}>
-                        ${canAfford ? 'GREENLIGHT' : 'INSUFFICIENT FUNDS'}
-                    </button>
-                </div>
-            </div>
-        `;
-    }
-
-    /**
      * Greenlight a script for production
      */
     function greenlightScript(scriptId) {
@@ -2984,40 +2865,6 @@ window.ScriptLibrary = (function() {
         return used;
     }
 
-    /** Random pick among matching candidates, avoiding titles in play. */
-    function pickScript(candidates) {
-        if (!candidates.length) return null;
-        const used = usedTitles();
-        const fresh = candidates.filter(c => !used.has(c.title));
-        const pool = fresh.length ? fresh : candidates;
-        return pool[Math.floor(roll() * pool.length)];
-    }
-
-    function selectScriptByType(category, type) {
-        const scripts = SCRIPT_DATABASE[category] || [];
-
-        if (type === 'low_budget') {
-            return pickScript(scripts.filter(s => s.budget < 75000)) || scripts[0];
-        }
-        if (type === 'medium_budget') {
-            return pickScript(scripts.filter(s => s.budget >= 75000 && s.budget < 150000)) || scripts[0];
-        }
-        if (type === 'high_budget') {
-            return pickScript(scripts.filter(s => s.budget >= 150000)) || scripts[0];
-        }
-        if (type === 'high_risk') {
-            return scripts.find(s => s.censorRisk > 70) || scripts[0];
-        }
-        if (type === 'safe_bet') {
-            return scripts.find(s => s.censorRisk < 30) || scripts[0];
-        }
-        if (type === 'b_movie') {
-            return scripts[Math.floor(roll() * scripts.length)];
-        }
-
-        return scripts[0];
-    }
-
     function getGenreHeat(genre, year) {
         if (window.TimeSystem) {
             const modifiers = window.TimeSystem.getEraGenreModifiers(year);
@@ -3066,7 +2913,6 @@ window.ScriptLibrary = (function() {
     return {
         generateInitialScripts,
         generateMonthlyScripts,
-        showScriptSelection,
         greenlightScript,
         getScriptById,
         removeScript,

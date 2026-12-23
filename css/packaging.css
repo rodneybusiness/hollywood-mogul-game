@@ -5,7 +5,7 @@
     color:var(--book-ink); background:var(--book-stock); font: 15px/1.38 Lato, Arial, sans-serif;
     text-align:left; letter-spacing:normal; text-shadow:none; text-transform:none;
 }
-#package-sheet { border:0; margin:auto; padding:0; position:fixed; inset:0; width:min(760px,96vw); max-width:96vw;
+#package-sheet { border:0; margin:auto; padding:0; position:fixed; inset:0; width:min(1060px,96vw); max-width:96vw;
     max-height:94vh; max-height:94dvh; box-shadow:0 24px 140px #0009; overflow:hidden; border-radius:4px }
 #package-sheet[open] { display:flex; flex-direction:column }
 #package-sheet::backdrop {background:#071612cb}
@@ -48,8 +48,14 @@ body:has(#package-sheet[open]) {overflow:hidden}
 #package-sheet .pkg-caption b {letter-spacing:normal; font-size:14px; text-transform:none}
 #package-sheet select {display:block; width:100%; padding:10px 8px; height:auto; color:var(--book-ink); background:#fffaec;
     font-size:15px; font-weight:700; appearance:auto; text-overflow:ellipsis}
-#package-sheet .pkg-picks {margin:6px 0 9px}
-#package-sheet .pkg-picks button {font-size:13px; padding:7px 3px}
+#package-sheet .pkg-picks {margin:12px 0 0}
+#package-sheet .pkg-picks button {display:flex; align-items:center; gap:9px; font-size:13px; padding:4px; text-align:left}
+#package-sheet .pkg-picks .face {width:34px; flex:none; box-shadow:none}
+#package-sheet .pkg-card {display:grid; grid-template-columns:96px minmax(0,1fr); gap:18px; align-items:start; margin:14px 0 0 5px}
+#package-sheet .pkg-main {display:grid; grid-template-columns:minmax(0,290px) minmax(0,1fr); gap:30px; align-items:start}
+#package-sheet .pkg-sheet {position:sticky; top:20px; margin:20px 0 0}
+#package-sheet .pkg-sheet .one-sheet {box-shadow:0 1px 2px #1a120a55,0 18px 24px -16px #1a120acc}
+#package-sheet figcaption {font:italic 14px/1.4 Georgia,serif; color:#5d6350; margin-top:9px; text-align:center}
 #package-sheet .pkg-role p {font:italic 15px/1.32 Georgia,serif; margin:4px 0 0; color:#3b4a3f}
 #package-sheet .pkg-stats {font-size:13px; font-weight:700}
 #package-sheet .pkg-detail {font-size:13px; padding:6px 0 0; color:#354739}
@@ -76,7 +82,10 @@ body:has(#package-sheet[open]) {overflow:hidden}
 @media(max-width:670px) {
     #package-sheet .pkg-top {padding:12px 14px}
     #package-sheet .pkg-kicker {font-size:10px; letter-spacing:.07em}
-    #package-sheet .pkg-main {padding:0 14px 14px}
+    #package-sheet .pkg-main {padding:0 14px 14px; display:block}
+    #package-sheet .pkg-sheet {position:static; float:right; width:34%; margin:12px 0 8px 14px}
+    #package-sheet figcaption {display:none}
+    #package-sheet .pkg-plans {clear:both}
     #package-sheet .pkg-logline {font-size:15px; margin:10px 0}
     #package-sheet .pkg-team {grid-template-columns:minmax(0,1fr); gap:15px; padding-top:10px}
     #package-sheet .pkg-plans span {display:block; font-size:12px}
@@ -96,10 +105,11 @@ body:has(#package-sheet[open]) {overflow:hidden}
     #package-sheet[open] {display:block; overflow:auto}
     #package-sheet .pkg-main {overflow:visible}
 }
-#talent-section .talent-grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); gap:12px; max-height:none; overflow:visible; padding:0}
+#talent-section .talent-grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:12px; max-height:none; overflow:visible; padding:0}
 #talent-section .pkg-player {display:flex; flex-direction:column; padding:17px; min-width:0; border-radius:4px; border:1px solid #b4a98b}
 #talent-section .pkg-player h4 {font-size:21px; overflow-wrap:anywhere}
 #talent-section .pkg-player p {font:italic 15px/1.4 Georgia,serif; color:#2c443a; margin:6px 0}
+#talent-section .pkg-head {display:grid; grid-template-columns:92px minmax(0,1fr); gap:17px; align-items:start; margin-bottom:12px}
 #talent-section .pkg-genres {font-size:13px; color:#4d5e52; text-transform:capitalize; margin:2px 0 10px}
 #talent-section .pkg-deal {margin-top:auto; font-size:14px; font-weight:700; border-top:1px solid var(--book-line); padding:9px 0}
 #talent-section .pkg-choices {display:grid; grid-template-columns:1fr 1fr; gap:6px}
@@ -128,9 +138,24 @@ body:has(#package-sheet[open]) {overflow:hidden}
 #talent-section .pkg-house {background:#fffaea; padding:10px 14px; margin:8px 0 13px; border:1px solid var(--faint)}
 #talent-section .pkg-house summary {font-weight:700; cursor:pointer; color:#943224}
 #talent-section .pkg-house p {margin:10px 0; color:#3d4a40; font-size:14px}
-#talent-section .pkg-lineup {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); gap:8px 20px; line-height:1.45}
-#talent-section .pkg-lineup div {padding:6px 0; border-top:1px solid var(--faint); font-size:14px}
-#talent-section .pkg-lineup strong {display:block; font-size:16px}
+#talent-section .pkg-lineup {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:22px 20px; line-height:1.45; padding:8px 5px}
+#talent-section .pkg-lineup > div {font-size:13px; color:#565948}
+#talent-section .pkg-lineup span {text-transform:capitalize}
+#talent-section .pkg-lineup strong {display:block; font:700 18px/1.2 var(--deskfont); color:var(--ink); margin-top:14px}
+#talent-section .pkg-lineup i {display:block; font:italic 14px/1.35 Georgia,serif; color:#2c443a; text-transform:none; margin:4px 0 6px}
+@media(max-width:1030px) {
+    #talent-section .pkg-lineup {grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+/* On a phone the whole card fits beside the portrait. */
+@media(max-width:600px) {
+    #talent-section .pkg-player {display:grid; grid-template-columns:88px minmax(0,1fr); grid-template-rows:auto auto 1fr; column-gap:16px; padding:14px}
+    #talent-section .pkg-head {display:contents}
+    #talent-section .pkg-player .face {grid-row:1 / span 3}
+    #talent-section .pkg-player > :not(.pkg-head) {grid-column:2; margin-bottom:0}
+    #talent-section .pkg-player > .pkg-genres {margin-top:4px}
+    #talent-section .pkg-player > :is(.pkg-deal,.pkg-choices,button) {grid-column:1 / -1}
+    #talent-section .pkg-player > .pkg-deal {margin-top:12px}
+}
 @media(max-width:400px) {
     #talent-section .talent-filters button {padding:8px 7px; font-size:12px; letter-spacing:0; min-height:37px}
 }
