@@ -23,8 +23,8 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'adventure', 'comedy'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1944 (Air Force)
-            oscarWinner: true, // It Happened One Night (1934)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 12,
             chemistry: 85
@@ -38,8 +38,8 @@ window.TalentRoster = (function() {
             weeklyRate: 4500,
             genres: ['drama', 'melodrama', 'thriller', 'noir'],
             availableFrom: 1933,
-            availableTo: 1962, // Career extended through Baby Jane era
-            oscarWinner: true, // Dangerous (1935), Jezebel (1938)
+            availableTo: 1962,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 18,
             chemistry: 78
@@ -53,7 +53,7 @@ window.TalentRoster = (function() {
             weeklyRate: 4800,
             genres: ['noir', 'crime', 'drama', 'war', 'thriller'],
             availableFrom: 1936,
-            availableTo: 1957, // Died January 1957
+            availableTo: 1957,
             oscarPotential: 22,
             scandalRisk: 10,
             chemistry: 90
@@ -67,8 +67,8 @@ window.TalentRoster = (function() {
             weeklyRate: 4500,
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1933,
-            availableTo: 1981, // On Golden Pond (1981) was final great role
-            oscarWinner: true, // Morning Glory (1933)
+            availableTo: 1981,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 20,
             chemistry: 82
@@ -96,9 +96,9 @@ window.TalentRoster = (function() {
             weeklyRate: 4000,
             genres: ['drama', 'western', 'comedy', 'thriller'],
             availableFrom: 1935,
-            availableTo: 1968, // Last major films in late 1960s
-            draftRisk: true, // Served 1941-1945 (bomber pilot)
-            oscarWinner: true, // The Philadelphia Story (1940)
+            availableTo: 1968,
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 2,
             chemistry: 88
@@ -127,7 +127,7 @@ window.TalentRoster = (function() {
             genres: ['western', 'drama', 'war', 'adventure'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Sergeant York (1941)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 14,
             chemistry: 82
@@ -142,7 +142,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'melodrama', 'noir', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Mildred Pierce (1945)
+            oscarWinner: true,
             oscarPotential: 26,
             scandalRisk: 15,
             chemistry: 80
@@ -157,7 +157,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'biography', 'adventure'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Captains Courageous (1937), Boys Town (1938)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 16,
             chemistry: 88
@@ -186,9 +186,9 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'western', 'swashbuckler', 'war'],
             availableFrom: 1935,
             availableTo: 1949,
-            draftRisk: false, // 4F due to health issues
+            draftRisk: false,
             oscarPotential: 8,
-            scandalRisk: 35, // Highest scandal risk!
+            scandalRisk: 35,
             chemistry: 88
         },
 
@@ -201,7 +201,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'adventure', 'historical'],
             availableFrom: 1935,
             availableTo: 1949,
-            oscarWinner: true, // To Each His Own (1946), The Heiress (1949)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 5,
             chemistry: 86
@@ -216,7 +216,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'historical'],
             availableFrom: 1939,
             availableTo: 1949,
-            oscarWinner: true, // Gone with the Wind (1939)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 18,
             chemistry: 84
@@ -263,7 +263,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'romance', 'gothic'],
             availableFrom: 1937,
             availableTo: 1949,
-            oscarWinner: true, // Suspicion (1941)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 10,
             chemistry: 82
@@ -278,7 +278,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'western', 'war', 'biography'],
             availableFrom: 1935,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1945 (Navy)
+            draftRisk: true,
             oscarPotential: 22,
             scandalRisk: 8,
             chemistry: 83
@@ -293,7 +293,7 @@ window.TalentRoster = (function() {
             genres: ['musical', 'comedy', 'drama', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Kitty Foyle (1940)
+            oscarWinner: true,
             oscarPotential: 20,
             scandalRisk: 7,
             chemistry: 94
@@ -322,9 +322,9 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'thriller', 'noir'],
             availableFrom: 1939,
             availableTo: 1949,
-            oscarWinner: true, // Gaslight (1944)
+            oscarWinner: true,
             oscarPotential: 32,
-            scandalRisk: 10, // Scandal comes in 1950
+            scandalRisk: 10,
             chemistry: 90
         },
 
@@ -379,7 +379,7 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'romance', 'swashbuckler', 'drama'],
             availableFrom: 1936,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1945 (Marine pilot)
+            draftRisk: true,
             oscarPotential: 10,
             scandalRisk: 12,
             chemistry: 87
@@ -421,8 +421,8 @@ window.TalentRoster = (function() {
             weeklyRate: 2500,
             genres: ['western', 'war', 'adventure', 'drama'],
             availableFrom: 1933,
-            availableTo: 1976, // True Grit (1969), The Shootist (1976)
-            draftRisk: false, // 4F, didn't serve (later controversial)
+            availableTo: 1976,
+            draftRisk: false,
             oscarPotential: 12,
             scandalRisk: 10,
             chemistry: 78
@@ -438,7 +438,7 @@ window.TalentRoster = (function() {
             availableFrom: 1943,
             availableTo: 1949,
             oscarPotential: 14,
-            scandalRisk: 32, // Marijuana arrest 1948!
+            scandalRisk: 32,
             chemistry: 80
         },
 
@@ -535,7 +535,7 @@ window.TalentRoster = (function() {
             genres: ['noir', 'western', 'drama', 'war'],
             availableFrom: 1939,
             availableTo: 1949,
-            draftRisk: true, // Served 1942-1945 (Marine)
+            draftRisk: true,
             oscarPotential: 10,
             scandalRisk: 8,
             chemistry: 79
@@ -680,7 +680,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'noir', 'drama', 'thriller'],
             availableFrom: 1933,
             availableTo: 1949,
-            huacRisk: true, // Targeted but cleared
+            huacRisk: true,
             oscarPotential: 12,
             scandalRisk: 8,
             chemistry: 75
@@ -695,7 +695,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'musical', 'drama', 'comedy'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Yankee Doodle Dandy (1942)
+            oscarWinner: true,
             oscarPotential: 20,
             scandalRisk: 10,
             chemistry: 77
@@ -710,7 +710,7 @@ window.TalentRoster = (function() {
             genres: ['western', 'drama', 'comedy', 'adventure'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // First three-time winner!
+            oscarWinner: true,
             oscarPotential: 18,
             scandalRisk: 3,
             chemistry: 70
@@ -725,7 +725,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'western', 'adventure', 'comedy'],
             availableFrom: 1936,
             availableTo: 1949,
-            oscarWinner: true, // Stagecoach (1939)
+            oscarWinner: true,
             oscarPotential: 14,
             scandalRisk: 5,
             chemistry: 72
@@ -810,7 +810,7 @@ window.TalentRoster = (function() {
             genres: ['western', 'drama', 'noir', 'war'],
             availableFrom: 1937,
             availableTo: 1949,
-            oscarWinner: true, // Johnny Eager (1942)
+            oscarWinner: true,
             oscarPotential: 12,
             scandalRisk: 6,
             chemistry: 71
@@ -825,7 +825,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1936,
             availableTo: 1949,
-            oscarWinner: true, // Going My Way (1944)
+            oscarWinner: true,
             oscarPotential: 14,
             scandalRisk: 3,
             chemistry: 72
@@ -1109,7 +1109,7 @@ window.TalentRoster = (function() {
             weeklyRate: 4100,
             genres: ['comedy', 'screwball', 'drama', 'romance'],
             availableFrom: 1933,
-            availableTo: 1942, // Died in plane crash 1942
+            availableTo: 1942,
             oscarPotential: 22,
             scandalRisk: 14,
             chemistry: 90
@@ -1123,7 +1123,7 @@ window.TalentRoster = (function() {
             weeklyRate: 4600,
             genres: ['comedy', 'drama', 'romance', 'melodrama'],
             availableFrom: 1933,
-            availableTo: 1937, // Died at 26 in 1937
+            availableTo: 1937,
             oscarPotential: 14,
             scandalRisk: 25,
             chemistry: 88
@@ -1165,7 +1165,7 @@ window.TalentRoster = (function() {
             weeklyRate: 3500,
             genres: ['musical', 'drama', 'comedy', 'romance'],
             availableFrom: 1935,
-            availableTo: 1969, // Died 1969, A Star Is Born (1954)
+            availableTo: 1969,
             oscarPotential: 20,
             scandalRisk: 22,
             chemistry: 85
@@ -1184,7 +1184,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'crime', 'war', 'romance'],
             availableFrom: 1950,
             availableTo: 1980,
-            oscarWinner: true, // On the Waterfront (1954), The Godfather (1972)
+            oscarWinner: true,
             oscarPotential: 40,
             scandalRisk: 25,
             chemistry: 80
@@ -1198,7 +1198,7 @@ window.TalentRoster = (function() {
             weeklyRate: 6000,
             genres: ['drama', 'romance'],
             availableFrom: 1955,
-            availableTo: 1955, // Died September 1955
+            availableTo: 1955,
             oscarPotential: 30,
             scandalRisk: 18,
             chemistry: 82
@@ -1212,7 +1212,7 @@ window.TalentRoster = (function() {
             weeklyRate: 7500,
             genres: ['comedy', 'romance', 'musical', 'drama'],
             availableFrom: 1950,
-            availableTo: 1962, // Died 1962
+            availableTo: 1962,
             oscarPotential: 15,
             scandalRisk: 30,
             chemistry: 92
@@ -1226,8 +1226,8 @@ window.TalentRoster = (function() {
             weeklyRate: 7000,
             genres: ['drama', 'thriller', 'romance', 'comedy'],
             availableFrom: 1951,
-            availableTo: 1956, // Retired to become Princess of Monaco
-            oscarWinner: true, // The Country Girl (1954)
+            availableTo: 1956,
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 8,
             chemistry: 88
@@ -1242,7 +1242,7 @@ window.TalentRoster = (function() {
             genres: ['romance', 'comedy', 'drama', 'musical'],
             availableFrom: 1953,
             availableTo: 1976,
-            oscarWinner: true, // Roman Holiday (1953)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 3,
             chemistry: 90
@@ -1257,7 +1257,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'melodrama'],
             availableFrom: 1950,
             availableTo: 1980,
-            oscarWinner: true, // BUtterfield 8 (1960), Who's Afraid of Virginia Woolf? (1966)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 35,
             chemistry: 88
@@ -1304,7 +1304,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'western', 'crime', 'comedy'],
             availableFrom: 1956,
             availableTo: 2002,
-            oscarWinner: true, // The Color of Money (1986)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 6,
             chemistry: 90
@@ -1318,7 +1318,7 @@ window.TalentRoster = (function() {
             weeklyRate: 14000,
             genres: ['action', 'thriller', 'western', 'drama', 'war'],
             availableFrom: 1960,
-            availableTo: 1980, // Died 1980
+            availableTo: 1980,
             oscarPotential: 15,
             scandalRisk: 18,
             chemistry: 78
@@ -1333,7 +1333,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime'],
             availableFrom: 1955,
             availableTo: 1977,
-            oscarWinner: true, // Lilies of the Field (1963)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 5,
             chemistry: 82
@@ -1348,7 +1348,7 @@ window.TalentRoster = (function() {
             genres: ['action', 'thriller', 'adventure', 'drama'],
             availableFrom: 1962,
             availableTo: 2003,
-            oscarWinner: true, // The Untouchables (1987)
+            oscarWinner: true,
             oscarPotential: 18,
             scandalRisk: 12,
             chemistry: 85
@@ -1363,7 +1363,7 @@ window.TalentRoster = (function() {
             genres: ['musical', 'comedy', 'drama', 'romance'],
             availableFrom: 1964,
             availableTo: 1982,
-            oscarWinner: true, // Mary Poppins (1964)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 3,
             chemistry: 85
@@ -1378,7 +1378,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'romance'],
             availableFrom: 1957,
             availableTo: 1980,
-            oscarWinner: true, // Two Women (1961) - first for non-English performance
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 12,
             chemistry: 88
@@ -1397,7 +1397,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'thriller', 'comedy'],
             availableFrom: 1973,
             availableTo: 2010,
-            oscarWinner: true, // The Godfather Part II (1974), Raging Bull (1980)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 8,
             chemistry: 85
@@ -1412,7 +1412,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'thriller'],
             availableFrom: 1972,
             availableTo: 2010,
-            oscarWinner: true, // Scent of a Woman (1992)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 10,
             chemistry: 82
@@ -1427,7 +1427,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'comedy', 'horror', 'crime'],
             availableFrom: 1969,
             availableTo: 2006,
-            oscarWinner: true, // One Flew Over the Cuckoo's Nest (1975), Terms of Endearment (1983), As Good as It Gets (1997)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 22,
             chemistry: 88
@@ -1442,7 +1442,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'thriller'],
             availableFrom: 1967,
             availableTo: 2008,
-            oscarWinner: true, // Kramer vs. Kramer (1979), Rain Man (1988)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 12,
             chemistry: 84
@@ -1457,7 +1457,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'crime', 'thriller', 'noir'],
             availableFrom: 1967,
             availableTo: 1987,
-            oscarWinner: true, // Network (1976)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 16,
             chemistry: 82
@@ -1472,7 +1472,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1972,
             availableTo: 2003,
-            oscarWinner: true, // Annie Hall (1977)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 5,
             chemistry: 86
@@ -1505,7 +1505,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'romance', 'thriller'],
             availableFrom: 1978,
             availableTo: 2010,
-            oscarWinner: true, // Kramer vs. Kramer (1979), Sophie's Choice (1982)
+            oscarWinner: true,
             oscarPotential: 40,
             scandalRisk: 2,
             chemistry: 88
@@ -1520,7 +1520,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'comedy', 'war', 'romance', 'thriller'],
             availableFrom: 1984,
             availableTo: 2010,
-            oscarWinner: true, // Philadelphia (1993), Forrest Gump (1994)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 1,
             chemistry: 90
@@ -1563,7 +1563,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime', 'romance'],
             availableFrom: 1979,
             availableTo: 2010,
-            oscarWinner: true, // Wall Street (1987)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 15,
             chemistry: 83
@@ -1582,7 +1582,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime', 'action', 'war'],
             availableFrom: 1989,
             availableTo: 2010,
-            oscarWinner: true, // Glory (1989), Training Day (2001)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 3,
             chemistry: 88
@@ -1597,7 +1597,7 @@ window.TalentRoster = (function() {
             genres: ['romance', 'comedy', 'drama', 'thriller'],
             availableFrom: 1988,
             availableTo: 2010,
-            oscarWinner: true, // Erin Brockovich (2000)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 14,
             chemistry: 92
@@ -1640,7 +1640,7 @@ window.TalentRoster = (function() {
             genres: ['thriller', 'drama', 'crime'],
             availableFrom: 1988,
             availableTo: 2010,
-            oscarWinner: true, // The Accused (1988), Silence of the Lambs (1991)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 5,
             chemistry: 80
@@ -1687,7 +1687,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'thriller', 'crime', 'comedy'],
             availableFrom: 1996,
             availableTo: 2010,
-            oscarWinner: true, // Syriana (2005)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 8,
             chemistry: 90
@@ -1702,7 +1702,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'fantasy', 'thriller', 'romance'],
             availableFrom: 1998,
             availableTo: 2010,
-            oscarWinner: true, // The Aviator (2004)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 3,
             chemistry: 85
@@ -1717,7 +1717,7 @@ window.TalentRoster = (function() {
             genres: ['action', 'drama', 'thriller', 'adventure'],
             availableFrom: 1999,
             availableTo: 2010,
-            oscarWinner: true, // Girl, Interrupted (1999)
+            oscarWinner: true,
             oscarPotential: 22,
             scandalRisk: 20,
             chemistry: 85
@@ -1752,8 +1752,8 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // Made war documentaries 1942-1945
-            oscarWinner: true, // It Happened One Night (1934), Mr. Deeds (1936), You Can't Take It With You (1938)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 5
         },
@@ -1765,9 +1765,9 @@ window.TalentRoster = (function() {
             weeklyRate: 5500,
             genres: ['western', 'drama', 'war'],
             availableFrom: 1933,
-            availableTo: 1966, // 7 Women (1966) was final film
-            draftRisk: true, // Made war documentaries 1941-1945
-            oscarWinner: true, // The Informer (1935), Grapes of Wrath (1940), How Green Was My Valley (1941)
+            availableTo: 1966,
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 8
         },
@@ -1779,7 +1779,7 @@ window.TalentRoster = (function() {
             weeklyRate: 4800,
             genres: ['comedy', 'western', 'noir', 'adventure', 'crime'],
             availableFrom: 1933,
-            availableTo: 1970, // Rio Lobo (1970) was final film
+            availableTo: 1970,
             oscarPotential: 18,
             scandalRisk: 6
         },
@@ -1790,9 +1790,9 @@ window.TalentRoster = (function() {
             talent: 99,
             weeklyRate: 6500,
             genres: ['thriller', 'noir', 'suspense', 'crime'],
-            availableFrom: 1940, // Came to Hollywood in 1939
-            availableTo: 1976, // Family Plot (1976) was final film
-            oscarPotential: 25, // Never won competitive Oscar!
+            availableFrom: 1940,
+            availableTo: 1976,
+            oscarPotential: 25,
             scandalRisk: 8,
             budgetRisk: false
         },
@@ -1803,9 +1803,9 @@ window.TalentRoster = (function() {
             talent: 96,
             weeklyRate: 5200,
             genres: ['noir', 'comedy', 'drama', 'satire'],
-            availableFrom: 1942, // Directorial debut
-            availableTo: 1978, // Fedora (1978) was last notable film
-            oscarWinner: true, // The Lost Weekend (1945)
+            availableFrom: 1942,
+            availableTo: 1978,
+            oscarWinner: true,
             oscarPotential: 36,
             scandalRisk: 10
         },
@@ -1818,8 +1818,8 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance', 'war', 'western'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // Made war documentaries 1942-1945
-            oscarWinner: true, // Mrs. Miniver (1942), The Best Years of Our Lives (1946)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 6
         },
@@ -1844,7 +1844,7 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'drama', 'romance', 'epic'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Gone with the Wind (1939)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 10
         },
@@ -1856,15 +1856,15 @@ window.TalentRoster = (function() {
         vincent_halloway: {
             id: 'vincent_halloway',
             name: 'Vincent Halloway',
-            talent: 98, // Genius but difficult
+            talent: 98,
             weeklyRate: 6000,
             genres: ['drama', 'noir', 'thriller'],
-            availableFrom: 1941, // Citizen Kane
+            availableFrom: 1941,
             availableTo: 1949,
-            oscarWinner: true, // Citizen Kane screenplay (1941)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 20,
-            budgetRisk: true, // Often over budget and over schedule
+            budgetRisk: true,
         },
 
         harold_ives: {
@@ -1875,7 +1875,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'satire', 'screwball'],
             availableFrom: 1940,
             availableTo: 1949,
-            oscarWinner: true, // The Great McGinty screenplay (1940)
+            oscarWinner: true,
             oscarPotential: 24,
             scandalRisk: 14
         },
@@ -1888,8 +1888,8 @@ window.TalentRoster = (function() {
             genres: ['noir', 'drama', 'adventure', 'war'],
             availableFrom: 1941,
             availableTo: 1949,
-            draftRisk: true, // Made war documentaries 1942-1945
-            oscarWinner: true, // The Treasure of the Sierra Madre (1948)
+            draftRisk: true,
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 18
         },
@@ -1902,7 +1902,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'adventure', 'war', 'musical', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // Casablanca (1943)
+            oscarWinner: true,
             oscarPotential: 26,
             scandalRisk: 8
         },
@@ -1914,7 +1914,7 @@ window.TalentRoster = (function() {
             weeklyRate: 4800,
             genres: ['comedy', 'romance', 'musical'],
             availableFrom: 1933,
-            availableTo: 1947, // Died 1947
+            availableTo: 1947,
             oscarPotential: 22,
             scandalRisk: 6
         },
@@ -1939,7 +1939,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1933,
             availableTo: 1949,
-            oscarWinner: true, // The Awful Truth (1937), Going My Way (1944)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 8
         },
@@ -1988,7 +1988,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance', 'western'],
             availableFrom: 1933,
             availableTo: 1949,
-            draftRisk: true, // War photographer 1943-1945
+            draftRisk: true,
             oscarPotential: 26,
             scandalRisk: 6
         },
@@ -2029,7 +2029,7 @@ window.TalentRoster = (function() {
             genres: ['noir', 'drama', 'thriller', 'war'],
             availableFrom: 1939,
             availableTo: 1949,
-            huacRisk: true, // One of the Hollywood Ten - blacklisted!
+            huacRisk: true,
             oscarPotential: 14,
             scandalRisk: 16
         },
@@ -2078,7 +2078,7 @@ window.TalentRoster = (function() {
             genres: ['noir', 'crime', 'drama', 'thriller'],
             availableFrom: 1942,
             availableTo: 1949,
-            huacRisk: true, // Would be blacklisted in 1950
+            huacRisk: true,
             oscarPotential: 16,
             scandalRisk: 14
         },
@@ -2154,7 +2154,7 @@ window.TalentRoster = (function() {
             weeklyRate: 1900,
             genres: ['mystery', 'horror', 'thriller', 'crime'],
             availableFrom: 1933,
-            availableTo: 1946, // Died 1946
+            availableTo: 1946,
             oscarPotential: 6,
             scandalRisk: 5
         },
@@ -2232,7 +2232,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'war', 'adventure', 'romance'],
             availableFrom: 1946,
             availableTo: 1984,
-            oscarWinner: true, // Bridge on the River Kwai (1957), Lawrence of Arabia (1962)
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 5
         },
@@ -2245,7 +2245,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'romance'],
             availableFrom: 1947,
             availableTo: 1969,
-            oscarWinner: true, // Gentleman's Agreement (1947), On the Waterfront (1954)
+            oscarWinner: true,
             oscarPotential: 35,
             scandalRisk: 20
         },
@@ -2262,7 +2262,7 @@ window.TalentRoster = (function() {
             genres: ['sci_fi', 'war', 'horror', 'drama', 'thriller', 'crime'],
             availableFrom: 1956,
             availableTo: 1999,
-            oscarPotential: 28, // Criminally under-awarded
+            oscarPotential: 28,
             scandalRisk: 8
         },
 
@@ -2274,7 +2274,7 @@ window.TalentRoster = (function() {
             genres: ['thriller', 'horror', 'noir', 'drama', 'crime'],
             availableFrom: 1962,
             availableTo: 2002,
-            oscarWinner: true, // The Pianist (2002)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 35
         },
@@ -2303,7 +2303,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'war', 'thriller'],
             availableFrom: 1969,
             availableTo: 1997,
-            oscarWinner: true, // The Godfather (1972), The Godfather Part II (1974), Apocalypse Now (1979)
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 15
         },
@@ -2316,7 +2316,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'drama', 'thriller', 'comedy'],
             availableFrom: 1973,
             availableTo: 2010,
-            oscarWinner: true, // The Departed (2006)
+            oscarWinner: true,
             oscarPotential: 36,
             scandalRisk: 6
         },
@@ -2353,7 +2353,7 @@ window.TalentRoster = (function() {
             genres: ['comedy', 'drama', 'romance'],
             availableFrom: 1969,
             availableTo: 2010,
-            oscarWinner: true, // Annie Hall (1977), Hannah and Her Sisters (1986)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 25
         },
@@ -2370,7 +2370,7 @@ window.TalentRoster = (function() {
             genres: ['adventure', 'sci_fi', 'war', 'drama', 'thriller', 'action'],
             availableFrom: 1975,
             availableTo: 2010,
-            oscarWinner: true, // Schindler's List (1993), Saving Private Ryan (1998)
+            oscarWinner: true,
             oscarPotential: 38,
             scandalRisk: 2
         },
@@ -2383,7 +2383,7 @@ window.TalentRoster = (function() {
             genres: ['sci_fi', 'action', 'thriller', 'adventure'],
             availableFrom: 1984,
             availableTo: 2010,
-            oscarWinner: true, // Titanic (1997)
+            oscarWinner: true,
             oscarPotential: 25,
             scandalRisk: 10
         },
@@ -2412,7 +2412,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'thriller', 'western', 'drama', 'action'],
             availableFrom: 1992,
             availableTo: 2010,
-            oscarWinner: true, // Screenplay Oscars
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 15
         },
@@ -2437,7 +2437,7 @@ window.TalentRoster = (function() {
             genres: ['crime', 'comedy', 'thriller', 'drama', 'western', 'noir'],
             availableFrom: 1984,
             availableTo: 2010,
-            oscarWinner: true, // Fargo (1996), No Country for Old Men (2007)
+            oscarWinner: true,
             oscarPotential: 32,
             scandalRisk: 3
         },
@@ -2466,7 +2466,7 @@ window.TalentRoster = (function() {
             genres: ['fantasy', 'adventure', 'drama', 'horror'],
             availableFrom: 1994,
             availableTo: 2010,
-            oscarWinner: true, // The Lord of the Rings: The Return of the King (2003)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 3
         },
@@ -2479,7 +2479,7 @@ window.TalentRoster = (function() {
             genres: ['action', 'war', 'thriller', 'drama'],
             availableFrom: 1987,
             availableTo: 2010,
-            oscarWinner: true, // The Hurt Locker (2009)
+            oscarWinner: true,
             oscarPotential: 28,
             scandalRisk: 3
         },
@@ -2492,7 +2492,7 @@ window.TalentRoster = (function() {
             genres: ['drama', 'action', 'romance', 'western'],
             availableFrom: 1993,
             availableTo: 2010,
-            oscarWinner: true, // Brokeback Mountain (2005)
+            oscarWinner: true,
             oscarPotential: 30,
             scandalRisk: 2
         }

@@ -287,7 +287,7 @@ window.ScenarioSystem = (function() {
 
             // Special: Include legendary director in starting state
             legendaryDirector: {
-                name: 'Orson Wexler', // Fictional Orson Welles-inspired
+                name: 'Orson Wexler',
                 type: 'director',
                 quality: 90,
                 salary: 15000,

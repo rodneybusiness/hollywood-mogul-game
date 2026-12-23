@@ -9,8 +9,10 @@ const { join } = require('path');
 const { createGame } = require('./harness');
 
 const root = join(__dirname, '../..');
-const [people, titles] = readFileSync(join(root, 'docs/FICTIONALIZATION-MAP.md'), 'utf8').split('## Title renames')
-    .map(part => [...part.matchAll(/^\| *([^|]+?) *\|/gm)].map(m => m[1]).slice(2));
+const text = path => readFileSync(join(root, path), 'utf8');
+const tables = text('docs/FICTIONALIZATION-MAP.md').split('## Title renames')
+    .map(part => [...part.matchAll(/^\| *([^|]+?) *\| *([^|]+?) *\|/gm)].slice(2));
+const [people, titles] = tables.map(rows => rows.map(m => m[1]));
 const key = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const { window: w } = createGame();
 
@@ -23,6 +25,13 @@ test('nobody on the roster is filed under a real name', () => {
             expect([id, key(person.name)].filter(x => real.has(x))).toEqual([]);
         }
     }
+});
+
+test('everybody on the roster is in the map, and the map is the only place that says who they were drawn from', () => {
+    const personas = new Set(tables[0].map(m => m[2]));
+    const hired = [w.TalentRoster.ACTORS, w.TalentRoster.DIRECTORS].flatMap(Object.values).map(p => p.name);
+    expect(hired.filter(name => !personas.has(name))).toEqual([]);
+    expect(text('js/data/talent-roster.js').split('\n').filter(line => /^\s+\w+: .*\/\//.test(line))).toEqual([]);
 });
 
 test('no script a player can buy borrows a real title, a real person, King Kong or Zorro', () => {
@@ -46,6 +55,6 @@ test('no script a player can buy borrows a real title, a real person, King Kong 
 test('every painted one-sheet is where its ink says it is, and small enough for a billboard as well', () => {
     const inked = Object.keys(w.SHEET_INKS);
     expect(inked.filter(x => !existsSync(join(root, 'assets/images/posters', x + '.webp')))).toEqual([]);
-    const boards = readFileSync(join(root, 'assets/art/boards.js'), 'utf8').match(/^"[^"]+"(?=:")/gm).map(x => JSON.parse(x));
+    const boards = text('assets/art/boards.js').match(/^"[^"]+"(?=:")/gm).map(x => JSON.parse(x));
     expect(boards.sort()).toEqual(inked.sort());
 });

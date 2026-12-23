@@ -31,7 +31,7 @@ window.HistoricalEvents = (function () {
           text: 'The Recovery Act puts hours and wages in writing. Every carpenter on the lot has read it.',
           effects: { production_costs: 1.05 } },
         { id: 'production_code_written', year: 1933, month: 8, place: 'Hollywood', shot: 'stage',
-          title: 'The Purity Code Turns Three',
+          title: 'The Purity Code Is Three Years Old',
           text: 'Every studio signed it in 1930. It is consulted about as often as the fire stairs.' },
         { id: 'prohibition_ends', year: 1933, month: 12, big: true, place: 'Salt Lake City', shot: 'repeal',
           title: 'Prohibition Ends After 13 Years',
@@ -245,7 +245,7 @@ window.HistoricalEvents = (function () {
           text: 'The men who draw him have walked out. Labor has never had such good-looking signs.' },
         { id: 'sergeant_york', year: 1941, month: 7, place: 'New York', shot: 'war0',
           title: 'Sergeant York Comes to Broadway',
-          text: 'The real one came up from Tennessee for the opening, with an honor guard.',
+          text: 'The real one came up from Tennessee for the opening, and some of Tennessee came with him.',
           effects: { genre_boost: { war: .15 } } },
         { id: 'propaganda_hearings', year: 1941, month: 9, place: 'Washington', shot: 'hearing2',
           title: 'Senators Investigate the Movies',
@@ -344,7 +344,7 @@ window.HistoricalEvents = (function () {
         // ---- 1945 ----
         { id: 'csu_strike_begins', year: 1945, month: 3, place: 'Hollywood', shot: 'picketgate',
           title: 'The Set Decorators Walk Out',
-          text: 'The quarrel is over seventy-seven of them. Ten thousand others are out too.',
+          text: 'The quarrel is over fewer than eighty of them. Ten thousand others are out too.',
           effects: { production_costs: 1.1, budget_risk_modifier: .2 } },
         { id: 'roosevelt_dies', year: 1945, month: 4, big: true, grave: true, place: 'Warm Springs, Georgia', shot: 'funeral',
           title: 'President Roosevelt Is Dead',
@@ -371,7 +371,7 @@ window.HistoricalEvents = (function () {
           effects: { production_costs: .93 } },
         { id: 'lost_weekend', year: 1945, month: 12, place: 'New York', shot: 'noir3',
           title: 'Nobody Sings in “The Lost Weekend”',
-          text: 'A man drinks for three days and the public lines up to watch. The bars are nervous.',
+          text: 'A man drinks for four days and the public lines up to watch. The bars are nervous.',
           effects: { genre_boost: { drama: .08 } } },
 
         // ---- 1946 ----
