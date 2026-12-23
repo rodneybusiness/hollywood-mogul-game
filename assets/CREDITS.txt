@@ -1,0 +1,35 @@
+HOLLYWOOD MOGUL: PICTURES, SOUND AND TYPE
+
+PICTURES
+The posters, portraits, press photographs, trailer and newsreel frames and scene
+paintings were made with an image generator, Z-Image Turbo by Tongyi-MAI
+(Apache License 2.0, https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), then
+chosen, cropped, toned and lettered for this game. The front of the Palace is a
+generated painting from the first Studio Edition. Every person in the pictures is
+invented, and no prompt names an actor, an artist or a film. The prompts are in
+docs/art-prompts.jsonl in the source repository.
+
+Depth for the camera moves was estimated with MiDaS (MIT License, Copyright (c)
+2019 Intel ISL, Intel Intelligent Systems Lab). The studio lot is modeled in code
+and drawn as you play.
+
+SOUND
+All the music was written for this game. It was performed by FluidSynth with the
+MuseScore General sound library, then recorded to disc. The library is under the
+MIT License, with some samples in the public domain or under CC0:
+
+  MuseScore General: Copyright (c) 2018-2021 S. Christian Collins
+  Fluid (R3) Mono GM: Copyright (c) 2014-2017 Michael Cowgill
+  Fluid (R3) GM: Copyright (c) 2000-2002, 2008 Frank Wen
+  Temple Blocks instrument: Copyright (c) 2002 Ethan Winer
+  Drumline Cymbals: Copyright (c) 2016 Michael Schorsch
+  MuseScore Drumline samples: S. Christian Collins and Amir Oosman (CC0)
+  Ensemble strings: Versilian Studios, by Sam Gossner, Simon Dalzell and
+    Elan Hickler (CC0)
+  Marching cymbals: Versilian Community Sample Library, by Sam Gossner (CC0)
+
+The sound effects were synthesized for this game.
+
+TYPE
+Fifteen typefaces under the SIL Open Font License 1.1 and the Apache License 2.0.
+See assets/fonts/LICENSES.txt.

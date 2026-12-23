@@ -1,12 +1,13 @@
 HOLLYWOOD MOGUL  /  STUDIO EDITION
 
-Open index.html in a browser. If you have the standalone file, open Mogul.html.
+Open index.html in a browser. If you have the one-file version, open Mogul.html.
+Turn the sound on.
 
-Choose Start in the cutting room to make an immediate creative decision.
+Choose Start in the cutting room to make a creative decision right away.
 Choose New studio to found a company. Classic Start is the easiest introduction.
 
-Open a script, choose a director and a star, then check the amount you will
-have left after bills. Greenlight, advance to the next decision, choose a
-cut and book theaters. Use Save > Manage to export a backup.
+Open a script, choose a director and a star, then check what you will have left
+after bills. Greenlight, advance to the next decision, choose a cut and book
+theaters. Use Save > Manage to export a backup.
 
-See HOW-TO-PLAY.md for the controls and docs/STUDIO-EDITION.md for the review.
+HOW-TO-PLAY.md covers the rest.
