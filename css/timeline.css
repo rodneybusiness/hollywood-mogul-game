@@ -145,6 +145,7 @@
 .yr-history summary::after { content:"+"; font-size:18px; text-align:center; }
 .yr-history details[open] summary::after { content:"−"; }
 #timeline-visualization .yr-history p { padding:0 14px 12px 41px; margin:0; }
+.yr-history p b { display:block; margin-top:4px; font-size:13px; color:#7c3627; }
 #timeline-visualization .yr-catalog button:hover, .yr-history summary:hover { background:#eadcbc; }
 .yr-loss, .yr-earned summary { color:var(--yr-red); }
 .yr-climate { display:flex; flex-wrap:wrap; gap:6px 18px; border-top:2px solid var(--yr-ink); padding:15px 0 0; margin-top:24px; font-size:14px; }

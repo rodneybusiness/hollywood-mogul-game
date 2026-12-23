@@ -2559,7 +2559,6 @@ window.PreviewSave = {
       "march_bank_holiday",
       "nra_studios"
     ],
-    "worldFlags": {},
     "eventMods": {
       "genre": {},
       "boxOffice": 0.97,
@@ -2573,13 +2572,13 @@ window.PreviewSave = {
         "id": "march_bank_holiday",
         "year": 1933,
         "month": 3,
-        "title": "Bank Holiday - 1933"
+        "title": "Bank Holiday Closes Every Till"
       },
       {
         "id": "nra_studios",
         "year": 1933,
         "month": 6,
-        "title": "National Recovery Act Affects Studios"
+        "title": "Washington Sets the Working Week"
       }
     ],
     "crises": [

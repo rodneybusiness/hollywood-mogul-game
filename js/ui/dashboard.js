@@ -156,7 +156,7 @@ window.DashboardUI = (() => {
         const alert = s.receivership && s.cash<=0 ? 'Receivership · '+weeks(s.receivership.weeksRemaining)+' left to get back above zero.' :
             cashTight ? 'Less than three months of overhead left. Protect enough cash for distribution.' : '';
         const note = batch?.elapsed ? 'Advanced '+weeks(batch.elapsed)+(batch.reason?' · '+pretty(batch.reason):'') : '';
-        const memo = a => `<li><small>${a.timestamp?day(a.timestamp):'This week'}</small>${esc(a.message)}</li>`;
+        const memo = a => `<li><small>${a.timestamp?day(a.timestamp):'This week'}</small>${esc(a.message)}${a.detail?`<b>${esc(a.detail)}</b>`:''}</li>`;
         by('front-office').innerHTML=`
             ${alert ? `<div class="o-urgent">${alert} ${link('go','Open the books →','finances')}</div>`:''}
             <div class="o-hero"><div class="o-kicker">${note || 'From the front office'}</div>

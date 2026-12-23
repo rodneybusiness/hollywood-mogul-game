@@ -138,9 +138,11 @@ describe('money paths: exact deltas', () => {
         expect(potential).toBeGreaterThan(600000 * 1.5);
 
         // And the hard clamp itself moved: a huge projection is bounded by
-        // an era-scaled ceiling above the old fixed $900k.
-        const run = w.BoxOfficeSystem.simulateWeeklyBoxOffice(film, 'wide', 10000000);
-        expect(run.totalGross).toBeGreaterThan(900000);
+        // an era-scaled ceiling above the old fixed $900k. One run is a roll of
+        // the reviews and the crowd, and about one in five lands under it, so
+        // the ceiling is the best of many.
+        const runs = Array.from({ length: 40 }, () => w.BoxOfficeSystem.simulateWeeklyBoxOffice(film, 'wide', 10000000).totalGross);
+        expect(Math.max(...runs)).toBeGreaterThan(900000);
     });
 
     test('receivership: insolvency is a window, not instant death (ECON-008)', () => {

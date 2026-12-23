@@ -120,7 +120,7 @@ window.NewspaperSystem = (() => {
         const history = (s.historicalEvents || []).filter(e => e.year < s.gameYear ||
             (e.year === s.gameYear && e.month <= s.currentDate.getMonth() + 1)).map(e => {
                 const source = window.HistoricalEvents?.getEventById(e.id);
-                return { date:new Date(e.year,e.month - 1,1), title:e.title || source?.title || source?.modal?.title };
+                return { date:new Date(e.year,e.month - 1,1), title:source?.title || e.title };
             }).filter(e => e.title).sort((a,b) => b.date - a.date).slice(0,3);
         const news = (s.competitionData?.industryNews || []).filter(e => e.message && when(e.timestamp) <= now &&
             now - when(e.timestamp) < 28 * 86400000).slice(-3).reverse();

@@ -109,21 +109,14 @@ window.TimelineUI = (function () {
     }
 
     function history(state, year, archiveOnly) {
+        const H = window.HistoricalEvents;
         const records = archiveOnly
-            ? window.HistoricalEvents.getEventsForYear(year).filter(e => e.importance === 'major' || e.modal?.title)
+            ? H.getEventsForYear(year).filter(e => e.big || e.effects)
             : (state.historicalEvents || []).filter(e => e.year === year);
         const items = records.map(e => {
-            const source = window.HistoricalEvents.getEventById(e.id);
-            const title = e.title || source?.title || source?.modal?.title;
-            let detail = source?.description || source?.newspaperHeadline;
-            if (!detail && source?.modal?.content) {
-                // A number of the authored dispatches exist only as modals.
-                // Recover plain text for the press file, including older saves.
-                const template = document.createElement('template');
-                template.innerHTML = source.modal.content;
-                detail = template.content.textContent.trim();
-            }
-            return { month: e.month, title: title || 'Studio news', detail };
+            // Older saves carry headlines the wire has since dropped.
+            const story = H.getEventById(e.id) || e;
+            return { month: e.month, title: story.title || 'Studio news', detail: story.text, effect: H.consequences(story).join(' · ') };
         });
         if (!archiveOnly) {
             for (const crisis of state.crises || []) {
@@ -143,7 +136,7 @@ window.TimelineUI = (function () {
             <details class="${e.milestone ? 'yr-earned' : ''}">
                 <summary><small>${months[e.month - 1] || '—'}</small>
                     <span>${e.milestone ? '★ ' : ''}${esc(e.title)}</span></summary>
-                ${e.detail ? '<p>' + esc(e.detail) + '</p>' : ''}
+                ${e.detail ? '<p>' + esc(e.detail) + (e.effect ? '<b>' + esc(e.effect) + '</b>' : '') + '</p>' : ''}
             </details>`).join('') || '<p class="yr-note">The press file is empty.</p>';
     }
 

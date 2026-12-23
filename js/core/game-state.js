@@ -224,7 +224,6 @@ window.HollywoodMogul = (function() {
         scenarioId = scenarioId || 'classic_start';
         resetModalState();
         hideGameOverScreen();
-        if (window.HistoricalEvents) window.HistoricalEvents.reset?.();
         if (interactiveSession && window.SaveLoadSystem?.isIronmanMode()) window.SaveLoadSystem.disableIronmanMode();
 
         // NOTE: do NOT EventBus.clear() here. All current subscriptions are
@@ -755,8 +754,10 @@ window.HollywoodMogul = (function() {
     // Both now go through the same pipeline and emit bus events.
     // ================================================================
 
+    // Numbered here, away from the dice. A headline must not change what the studio is offered.
+    let serial = Date.now();
     function addAlert(alert) {
-        alert.id = Date.now() + Math.random();
+        alert.id = ++serial;
         alert.timestamp = new Date(gameState.currentDate);
 
         gameState.currentEvents.push(alert);
@@ -772,7 +773,7 @@ window.HollywoodMogul = (function() {
     function addEvent(event) {
         if (!gameState.events) gameState.events = [];
         event.date = new Date(gameState.currentDate);
-        event.id = Date.now() + Math.random();
+        event.id = ++serial;
         gameState.events.push(event);
 
         if (gameState.events.length > 20) {
