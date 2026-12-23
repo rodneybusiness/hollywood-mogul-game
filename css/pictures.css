@@ -62,3 +62,28 @@
     .o-desk .o-script { grid-template-columns: minmax(0, 37%) minmax(0, 1fr); padding: 10px; }
     .o-desk .o-script-body { padding: 0 0 0 10px; }
 }
+
+/* The Palace */
+.palace { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #040606; --light: 0; }
+.palace::backdrop { background: #040606; }
+.palace-house { position: absolute; left: 0; top: 0; width: 1536px; height: 864px; transform-origin: 0 0; transform: var(--at); }
+.palace.seated .palace-house { transition: transform 2.6s cubic-bezier(.45, 0, .15, 1); }
+.palace-house > * { position: absolute; inset: 0; }
+.palace-house > img { width: 100%; height: 100%; }
+.palace-night { background: #020507; opacity: 0; transition: opacity 1.4s; }
+.palace.dark .palace-night { opacity: .93; }
+.palace-spill { opacity: 0; mask-image: radial-gradient(ellipse 62% 74% at 50% 52%, #000 30%, #0009 52%, #0000 96%); }
+.palace.dark .palace-spill { opacity: calc(var(--light) * 1.15 + .03); }
+.palace .palace-mask { inset: 235px auto auto 444px; width: 647px; height: 374px; border-radius: 3px; background: #040505; opacity: 0; transition: opacity .9s .3s; }
+.palace.dark .palace-mask { opacity: 1; }
+.palace canvas { inset: 248.5px auto auto 531.1px; width: 472.8px; height: 345px; opacity: 0; box-shadow: 0 0 calc(var(--light) * 60px) calc(var(--light) * 14px) rgb(255 246 222 / calc(var(--light) * .4)); }
+.palace.dark canvas { opacity: 1; transition: opacity .3s 1.1s; }
+.palace-hats { position: absolute; inset: auto 0 0; height: 23vh; background: bottom center / max(100vw, 860px) auto no-repeat; filter: brightness(calc(.1 + var(--light) * .75)) saturate(.6); mask-image: linear-gradient(#0000 6%, #000 62%); opacity: 0; transform: translateY(30%); }
+.palace.dark .palace-hats { opacity: 1; transform: none; transition: opacity 1.2s 1.2s, transform 2.2s .5s cubic-bezier(.2, .7, .3, 1); }
+@media (max-aspect-ratio: 1) { .palace-hats { display: none; } }
+.palace-says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.palace-bar { position: absolute; inset: auto 0 calc(18px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; }
+.palace-bar button { min-height: 44px; padding: 11px 20px; border: 1px solid #d9b56a99; background: #0a1614d9; color: #f7e9c8; font: 700 14px/1.2 Lato, Arial, sans-serif; cursor: pointer; opacity: .55; transition: opacity .2s; }
+.palace-bar button:hover, .palace-bar button:focus-visible, .palace:not(.dark) .palace-bar button { opacity: 1; }
+.palace-bar button:focus-visible { outline: 3px solid #d48331; outline-offset: 2px; }
+.palace-bar [data-again] { background: #f5c777; color: #132821; }

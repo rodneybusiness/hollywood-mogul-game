@@ -537,6 +537,8 @@ window.LotView = (() => {
             shift: [0.04, -0.03],
             tall: { eye: [20, 5, 112], at: [9, 20, 0], fov: 20, span: 29, shift: [0, -0.7] }
         },
+        // What the studio's pictures open on.
+        emblem: { eye: [9, 2.6, 68], at: [13, 27, 0], fov: 38, span: 48 },
         premiere: { eye: [80, 5.4, 74], at: [92, 12.6, 20], fov: 34, span: 42 },
         // Letterboxed views for the department pages. The header hangs over the top third.
         writers: { eye: [67, 5.4, 78], at: [54, 8.1, 20], fov: 14.5, span: 40 },
@@ -709,9 +711,10 @@ window.LotView = (() => {
         const FMT = hdr
             ? { internal: gl.RGBA16F, format: gl.RGBA, type: gl.HALF_FLOAT }
             : { internal: gl.RGBA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE };
+        let plate = null;
         function size() {
-            const box = host.getBoundingClientRect(),
-                dpr = Math.min(window.devicePixelRatio || 1, [1, 1, 1.5, 2][level]),
+            const box = plate || host.getBoundingClientRect(),
+                dpr = plate ? 1 : Math.min(window.devicePixelRatio || 1, [1, 1, 1.5, 2][level]),
                 w = Math.max(2, Math.round(box.width * dpr)),
                 h = Math.max(2, Math.round(box.height * dpr));
             if (T && w === W && h === H && T.level === level) return;
@@ -1263,6 +1266,28 @@ window.LotView = (() => {
             options.onFrame?.(api);
         }
 
+        /** One still of the lot, on a canvas of its own. The view on the page is left as it was. */
+        function photograph(id, width, height, at) {
+            if (gl.isContextLost()) return null;
+            const kept = [cam, hour, fade, aim],
+                still = document.createElement('canvas');
+            still.width = width;
+            still.height = height;
+            plate = { width, height };
+            cam = pose(typeof id === 'string' ? SHOTS[id] : id);
+            hour = at ?? hour;
+            fade = 1;
+            aim = [0, 0];
+            shadowDirty = true;
+            draw();
+            still.getContext('2d').drawImage(canvas, 0, 0, width, height);
+            plate = null;
+            [cam, hour, fade, aim] = kept;
+            shadowDirty = dirty = true;
+            draw();
+            return still;
+        }
+
         /* The loop. Runs only while the lot is on screen, and lowers its sights on a slow machine. */
         function tick(ms) {
             live = false;
@@ -1519,6 +1544,7 @@ window.LotView = (() => {
                 fade = 1;
                 draw();
             },
+            photograph,
             hot: () => hot
         };
         return api;

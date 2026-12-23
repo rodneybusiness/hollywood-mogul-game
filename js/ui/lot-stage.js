@@ -272,8 +272,18 @@ window.LotStage = (() => {
         visit(id, 4200);
     }
 
+    /** A print of the lot as it stands, or null where there is no lot to photograph. */
+    function photograph(shot, width, height, hour) {
+        try {
+            return lot && lot.photograph(shot, width, height, hour);
+        } catch (_) {
+            return null;
+        }
+    }
+
     return {
         init,
+        photograph,
         show,
         gate,
         name,
