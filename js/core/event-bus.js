@@ -88,29 +88,11 @@ window.EventBus = (function() {
         }
     }
 
-    /**
-     * Get count of listeners for an event (useful for debugging).
-     * @param {string} event - Event name (optional, returns all counts if omitted)
-     * @returns {number|Object}
-     */
-    function listenerCount(event) {
-        if (event) {
-            return listeners[event] ? listeners[event].length : 0;
-        }
-        var counts = {};
-        var keys = Object.keys(listeners);
-        for (var i = 0; i < keys.length; i++) {
-            counts[keys[i]] = listeners[keys[i]].length;
-        }
-        return counts;
-    }
-
     return {
         on: on,
         once: once,
         off: off,
         emit: emit,
-        clear: clear,
-        listenerCount: listenerCount
+        clear: clear
     };
 })();

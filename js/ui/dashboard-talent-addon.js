@@ -44,20 +44,16 @@ window.TalentDesk = (function () {
         const free = by('available-talent');
         if (!container || !free) return;
         const section = by('talent-section');
-        section.querySelector('h2').textContent = 'The casting office';
-        const titles = section.querySelectorAll('.panel-title');
-        titles[0].textContent = 'Under contract';
-        titles[1].textContent = 'The agency list';
         companyBook(s);
         const contracts = s.contractPlayers || [];
         const payroll = contracts.reduce((n, c) => n + (c.weeklyRate || 0) * 4, 0);
         const people = ['actor','director'].flatMap(type => service().available(type, s)
             .map(person => ({ ...person, type, power: person.talent || person.starPower })))
             .filter(p => !contracts.some(c => c.talentId === p.id));
-        const intro = document.querySelector('#talent-section .section-description');
+        const intro = section.querySelector('.section-description');
         const away = [...s.activeFilms,...s.completedFilms].filter(f=>f.letter?.awayUntil>s.gameWeek)
             .map(f=>f.letter.from + ' won’t work with you for ' + (f.letter.awayUntil-s.gameWeek) + ' more weeks after the recut of “' + f.title + '”.');
-        if (intro) intro.textContent = 'A contract waives freelance fees and adds two points to skill or chemistry. Salaries continue between pictures. Base payroll now ' + money(payroll) + ' a month. ' + away.join(' ');
+        intro.textContent = 'A contract waives freelance fees and adds two points to skill or chemistry. Salaries continue between pictures. Base payroll now ' + money(payroll) + ' a month. ' + away.join(' ');
         container.innerHTML = contracts.length ? contracts.map(c => {
             const id = c.talentId || c.id;
             const busy = service().busyOn(id, s);
@@ -72,9 +68,7 @@ window.TalentDesk = (function () {
             </article>`;
         }).join('') : '<p class="pkg-empty">The house company is included in every budget. Sign a regular here or hire a freelancer when you cast a film.</p>';
 
-        const filters = document.querySelectorAll('#talent-section .talent-filters button');
-        for (const b of filters) {
-            b.textContent = {all:'All', actor:'Actors', director:'Directors', 'a-list':'A-list'}[b.dataset.filter];
+        for (const b of section.querySelectorAll('.talent-filters button')) {
             b.classList.toggle('active', b.dataset.filter === filter);
             b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
             b.onclick = () => { filter = b.dataset.filter; updateTalentSection(); };

@@ -721,10 +721,6 @@ window.AwardsSystem = (function() {
         return triggerOscarCeremony(state, true);
     }
 
-    function getFilmOscarCount(film) {
-        return { nominations: film.oscarNominations || 0, wins: film.oscarWins || 0 };
-    }
-
     function getStudioOscarStats(state) {
         return { totalNominations: state.stats?.oscarNominations || 0,
             totalWins: state.stats?.oscarsWon || 0, ceremonies: ceremonies(state).length };
@@ -732,7 +728,7 @@ window.AwardsSystem = (function() {
 
     return {
         determineWinners, shouldTriggerOscars, triggerOscarCeremony, closeFinalSeason,
-        getFilmOscarCount, getStudioOscarStats, ceremonies, releaseYear, getEligibleFilms,
+        getStudioOscarStats, ceremonies, releaseYear, getEligibleFilms,
         campaign, CAMPAIGN_FEE, CAMPAIGN_BOOST, CATEGORIES, HISTORICAL_WINNERS
     };
 })();

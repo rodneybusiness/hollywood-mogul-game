@@ -231,13 +231,6 @@ h1, h2, h3 {
     letter-spacing: 0.05em;
 }
 
-.no-productions, .no-films, .no-content {
-    text-align: center;
-    color: rgba(255, 255, 240, 0.7);
-    padding: var(--spacing-xl);
-    font-style: italic;
-}
-
 /* ===== BUTTONS ===== */
 
 .action-btn {
@@ -399,58 +392,6 @@ h1, h2, h3 {
 .time-btn:hover {
     background: rgba(218, 165, 32, 0.3);
     transform: translateY(-1px);
-}
-
-/* ===== ALERTS ===== */
-
-.alert-item {
-    display: flex;
-    align-items: center;
-    padding: var(--spacing-md);
-    background: rgba(218, 165, 32, 0.1);
-    border: 1px solid var(--secondary-gold);
-    border-radius: var(--border-radius);
-    margin-bottom: var(--spacing-md);
-    animation: slideInLeft 0.5s ease-out backwards;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-.alert-item:nth-child(1) { animation-delay: 0.1s; }
-.alert-item:nth-child(2) { animation-delay: 0.2s; }
-.alert-item:nth-child(3) { animation-delay: 0.3s; }
-.alert-item:nth-child(4) { animation-delay: 0.4s; }
-
-.alert-item:hover {
-    transform: translateX(5px);
-    box-shadow: -3px 0 8px rgba(184, 134, 11, 0.3);
-}
-
-.alert-item:last-child {
-    margin-bottom: 0;
-}
-
-.alert-icon {
-    font-size: 1.5rem;
-    margin-right: var(--spacing-md);
-    animation: iconBounce 0.5s ease-out;
-}
-
-.alert-text {
-    flex-grow: 1;
-}
-
-.alert-item.warning {
-    background: rgba(255, 140, 0, 0.1);
-    border-color: var(--warning-amber);
-    animation: slideInLeft 0.5s ease-out backwards, warningPulse 2s ease-in-out infinite 1s;
-}
-
-.alert-item.danger {
-    background: rgba(220, 53, 69, 0.1);
-    border-color: var(--danger-red);
-    animation: slideInLeft 0.5s ease-out backwards, failureFlash 1s ease-out 0.5s;
 }
 
 /* ===== MODALS ===== */
@@ -697,20 +638,8 @@ h1, h2, h3 {
     display: none !important;
 }
 
-.text-center {
-    text-align: center;
-}
-
-.text-gold {
-    color: var(--primary-gold);
-}
-
 .text-danger {
     color: var(--danger-red);
-}
-
-.text-success {
-    color: var(--success-green);
 }
 
 /* ===== GAME SECTIONS & TRANSITIONS ===== */
@@ -767,33 +696,6 @@ h1, h2, h3 {
     pointer-events: none;
 }
 
-/* ===== SCRIPTS & CARDS GRID ===== */
-
-.scripts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: var(--spacing-lg);
-    animation: fadeIn 0.6s ease-out;
-}
-
-.script-card {
-    animation: slideInBottom 0.6s ease-out backwards;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: translateZ(0);
-}
-
-.script-card:nth-child(1) { animation-delay: 0.1s; }
-.script-card:nth-child(2) { animation-delay: 0.15s; }
-.script-card:nth-child(3) { animation-delay: 0.2s; }
-.script-card:nth-child(4) { animation-delay: 0.25s; }
-.script-card:nth-child(5) { animation-delay: 0.3s; }
-.script-card:nth-child(6) { animation-delay: 0.35s; }
-
-.script-card:hover {
-    transform: translateY(-5px) translateZ(0);
-    box-shadow: 0 8px 24px rgba(184, 134, 11, 0.4);
-}
-
 /* ===== ACHIEVEMENTS & CELEBRATIONS ===== */
 
 .achievement-notification {
@@ -826,8 +728,7 @@ h1, h2, h3 {
 
     /* Keep essential transitions but make them instant */
     .nav-button,
-    .action-btn,
-    .script-card {
+    .action-btn {
         transition-duration: 0.01ms !important;
     }
 

@@ -177,11 +177,6 @@ a:focus-visible,
     backdrop-filter: blur(var(--blur-sm));
 }
 
-.alert-icon {
-    flex-shrink: 0;
-    font-size: var(--text-xl);
-}
-
 /* ===== PANEL ===== */
 
 .panel {
@@ -339,18 +334,7 @@ a:focus-visible,
 
 /* Grid */
 .grid { display: grid; }
-
-/* Text */
-.text-center { text-align: center; }
-.text-right { text-align: right; }
-.text-gold { color: var(--color-gold-400); }
-.text-success { color: var(--color-success); }
 .text-danger { color: var(--color-danger); }
-.text-warning { color: var(--color-warning); }
-.text-muted { color: var(--color-text-muted); }
-.text-sm { font-size: var(--text-sm); }
-.text-lg { font-size: var(--text-lg); }
-.text-xl { font-size: var(--text-xl); }
 
 /* Visibility */
 .hidden { display: none !important; }

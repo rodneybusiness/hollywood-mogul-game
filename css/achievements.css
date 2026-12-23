@@ -10,7 +10,6 @@
     color: var(--hon-ink);
     overflow-wrap: anywhere;
 }
-#achievements-section > .section-header { display:none }
 #achievements-progress { display:block; margin:0; }
 .honor-ledger {
     display:grid;
@@ -117,7 +116,7 @@
     padding:16px 20px;
     margin:24px 0 0;
 }
-#achievement-categories { background:var(--hon-page); border-radius:0; margin:0; gap:4px; padding:12px; }
+#achievement-categories { display:flex; flex-wrap:wrap; background:var(--hon-page); border-radius:0; margin:0; gap:4px; padding:12px; }
 #achievement-categories .category-btn {
     font:700 11px/1.3 Lato,sans-serif;
     letter-spacing:.05em;

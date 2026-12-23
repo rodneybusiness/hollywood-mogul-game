@@ -79,8 +79,6 @@ window.HollywoodMogul = (function() {
         MAX_REPUTATION: 100
     };
 
-    // DOM event listener tracking for cleanup
-    var domListeners = {};
     var interactiveSession = false;
     var advancing = false;
     var stopReason = null;
@@ -152,9 +150,6 @@ window.HollywoodMogul = (function() {
             if (e.target.id === 'modal-overlay') dismissModal();
         });
 
-        addDOMListener('btn-new-script', 'click', function() { showScriptLibrary(); });
-        addDOMListener('btn-save-game', 'click', saveGame);
-        addDOMListener('btn-load-game', 'click', showLoadDialog);
         addDOMListener('btn-replay', 'click', function() {
             window.LastScreen?.hide();
             window.MainMenu.replay(gameState);
@@ -194,18 +189,12 @@ window.HollywoodMogul = (function() {
         var element = document.getElementById(elementId);
         if (element) {
             element.addEventListener(event, handler);
-            if (!domListeners[elementId]) domListeners[elementId] = [];
-            domListeners[elementId].push({ event: event, handler: handler });
         }
     }
 
     function initializeUI() {
         updateFinancialDisplay();
         updateDateDisplay();
-        updateActiveProductions();
-        updateTheaterFilms();
-        updateAlerts();
-        updateStudioStatus();
     }
 
     // ================================================================
@@ -385,7 +374,6 @@ window.HollywoodMogul = (function() {
 
         updateDateDisplay();
         updateFinancialDisplay();
-        updateStudioStatus();
         var summary = {
             period: period,
             date: gameState.currentDate,
@@ -764,7 +752,6 @@ window.HollywoodMogul = (function() {
             gameState.currentEvents = gameState.currentEvents.slice(-10);
         }
 
-        updateAlerts();
         emitEvent('alert:added', alert);
     }
 
@@ -900,152 +887,6 @@ window.HollywoodMogul = (function() {
         }
     }
 
-    function updateActiveProductions() {
-        var productionsElement = document.getElementById('active-productions');
-        if (!productionsElement) return;
-
-        productionsElement.innerHTML = '';
-
-        if (gameState.activeFilms.length === 0) {
-            var noProductions = document.createElement('div');
-            noProductions.className = 'no-productions';
-
-            var p = document.createElement('p');
-            p.textContent = 'No films currently in production';
-            noProductions.appendChild(p);
-
-            var btn = document.createElement('button');
-            btn.id = 'btn-new-script';
-            btn.className = 'action-btn primary';
-            btn.textContent = 'REVIEW SCRIPTS';
-            btn.addEventListener('click', function() { showScriptLibrary(); });
-            noProductions.appendChild(btn);
-
-            productionsElement.appendChild(noProductions);
-        } else {
-            gameState.activeFilms.forEach(function(film) {
-                var item = document.createElement('div');
-                item.className = 'production-item';
-
-                var title = document.createElement('h3');
-                title.textContent = film.title;
-                item.appendChild(title);
-
-                var status = document.createElement('p');
-                status.textContent = 'Status: ' + film.status;
-                item.appendChild(status);
-
-                var budget = document.createElement('p');
-                budget.textContent = 'Budget: $' + (film.budget || 0).toLocaleString();
-                item.appendChild(budget);
-
-                productionsElement.appendChild(item);
-            });
-        }
-    }
-
-    function updateTheaterFilms() {
-        var theaterElement = document.getElementById('theater-films');
-        if (!theaterElement) return;
-
-        theaterElement.innerHTML = '';
-
-        var theaterFilms = gameState.completedFilms.filter(function(film) { return film.inTheaters; });
-
-        if (theaterFilms.length === 0) {
-            var noFilms = document.createElement('div');
-            noFilms.className = 'no-films';
-
-            var p = document.createElement('p');
-            p.textContent = 'No films currently in theaters';
-            noFilms.appendChild(p);
-
-            theaterElement.appendChild(noFilms);
-        } else {
-            theaterFilms.forEach(function(film) {
-                var item = document.createElement('div');
-                item.className = 'theater-item';
-
-                var title = document.createElement('h3');
-                title.textContent = film.title;
-                item.appendChild(title);
-
-                var week = document.createElement('p');
-                week.textContent = 'Week ' + (film.theaterWeek || 1) + ' in theaters';
-                item.appendChild(week);
-
-                var revenue = document.createElement('p');
-                revenue.textContent = 'This week: $' + (film.weeklyRevenue || 0).toLocaleString();
-                item.appendChild(revenue);
-
-                theaterElement.appendChild(item);
-            });
-        }
-    }
-
-    function updateAlerts() {
-        var alertsElement = document.getElementById('game-alerts');
-        if (!alertsElement) return;
-
-        alertsElement.innerHTML = '';
-
-        if (gameState.currentEvents.length === 0) {
-            var item = document.createElement('div');
-            item.className = 'alert-item';
-
-            var icon = document.createElement('div');
-            icon.className = 'alert-icon';
-            icon.textContent = '\u2705';
-            item.appendChild(icon);
-
-            var text = document.createElement('div');
-            text.className = 'alert-text';
-            text.textContent = 'No urgent matters require attention.';
-            item.appendChild(text);
-
-            alertsElement.appendChild(item);
-        } else {
-            var sortedAlerts = gameState.currentEvents
-                .sort(function(a, b) { return getPriorityValue(b.priority) - getPriorityValue(a.priority); })
-                .slice(0, 5);
-
-            sortedAlerts.forEach(function(alert) {
-                var item = document.createElement('div');
-                item.className = 'alert-item ' + (alert.type || '');
-
-                var icon = document.createElement('div');
-                icon.className = 'alert-icon';
-                icon.textContent = alert.icon || '!';
-                item.appendChild(icon);
-
-                var text = document.createElement('div');
-                text.className = 'alert-text';
-                text.textContent = alert.message || '';
-                item.appendChild(text);
-
-                alertsElement.appendChild(item);
-            });
-        }
-    }
-
-    function updateStudioStatus() {
-        var repEl = document.getElementById('reputation-display');
-        var filmsEl = document.getElementById('films-produced-display');
-        var boxOfficeEl = document.getElementById('total-box-office-display');
-
-        if (repEl) repEl.textContent = gameState.reputation ?? 50;
-        if (filmsEl) filmsEl.textContent = (gameState.completedFilms || []).length;
-        if (boxOfficeEl) {
-            var total = gameState.stats ? (gameState.stats.boxOfficeTotal || 0) : 0;
-            boxOfficeEl.textContent = '$' + total.toLocaleString();
-        }
-    }
-
-    function getPriorityValue(priority) {
-        var priorities = { critical: 4, high: 3, medium: 2, low: 1 };
-        return priorities[priority] || 1;
-    }
-
     // ================================================================
     // UI HELPERS
     // ================================================================
@@ -1155,126 +996,8 @@ window.HollywoodMogul = (function() {
             targetSection.style.display = 'block';
         }
 
-        if (window.DashboardUI?.showSection) window.DashboardUI.showSection(section);
-        else if (section === 'scripts') populateScriptsSection();
+        window.DashboardUI?.showSection?.(section);
 
         emitEvent('section:changed', { section: section });
     }
-
-    function populateScriptsSection() {
-        var scriptsGrid = document.getElementById('available-scripts');
-        if (!scriptsGrid) return;
-
-        scriptsGrid.innerHTML = '';
-
-        if (!gameState.availableScripts || gameState.availableScripts.length === 0) {
-            var noContent = document.createElement('div');
-            noContent.className = 'no-content';
-            noContent.textContent = 'No scripts currently available. New scripts arrive monthly.';
-            scriptsGrid.appendChild(noContent);
-            return;
-        }
-
-        gameState.availableScripts.forEach(function(script, index) {
-            var card = document.createElement('div');
-            card.className = 'script-card';
-
-            var riskClass = (script.censorRisk || 50) > 80 ? 'high-risk' :
-                            (script.censorRisk || 50) > 50 ? 'medium-risk' : 'low-risk';
-
-            card.innerHTML =
-                '<div class="script-header">' +
-                    '<h3 class="script-title">' + escapeHtml(script.title) + '</h3>' +
-                    '<span class="script-genre">' + escapeHtml(script.genre || 'Drama') + '</span>' +
-                '</div>' +
-                '<p class="script-description">' + escapeHtml(script.description || '') + '</p>' +
-                '<div class="script-stats">' +
-                    '<div class="stat"><span class="stat-label">Budget:</span> $' + (script.budget || 0).toLocaleString() + '</div>' +
-                    '<div class="stat"><span class="stat-label">Quality:</span> ' + (script.quality || '?') + '/100</div>' +
-                    '<div class="stat"><span class="stat-label">Shooting Days:</span> ' + (script.shootingDays || '?') + '</div>' +
-                    '<div class="stat ' + riskClass + '"><span class="stat-label">Censor Risk:</span> ' + (script.censorRisk || '?') + '%</div>' +
-                '</div>' +
-                (script.historicalNotes ? '<p class="script-notes">' + escapeHtml(script.historicalNotes) + '</p>' : '') +
-                '<button class="action-btn primary greenlight-btn" data-script-index="' + index + '">GREENLIGHT</button>';
-
-            var btn = card.querySelector('.greenlight-btn');
-            btn.addEventListener('click', function() {
-                if (window.Packaging?.open) {
-                    window.Packaging.open(script.id);
-                } else if (window.ScriptLibrary && window.ScriptLibrary.greenlightScript) {
-                    window.ScriptLibrary.greenlightScript(script.id);
-                    populateScriptsSection();
-                    updateFinancialDisplay();
-                    updateActiveProductions();
-                } else {
-                    showScriptLibrary();
-                }
-            });
-
-            scriptsGrid.appendChild(card);
-        });
-    }
-
-    function escapeHtml(str) {
-        if (!str) return '';
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                  .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-    }
-
-    function showScriptLibrary() {
-        if (window.DashboardUI?.showSection) {
-            switchSection('scripts');
-        } else if (window.ScriptLibrary && window.ScriptLibrary.showScriptSelection) {
-            window.ScriptLibrary.showScriptSelection(gameState);
-        } else {
-            showModalSafe('Script Library', 'Script library not available.');
-        }
-    }
-
-    function showLoadDialog() {
-        if (window.SaveLoadUI && window.SaveLoadUI.showLoadModal) {
-            window.SaveLoadUI.showLoadModal();
-        } else {
-            showModalSafe('Load Game', 'Save/Load system loading...');
-        }
-    }
-
-    function showModalSafe(title, message) {
-        var modalOverlay = document.getElementById('modal-overlay');
-        var modalContent = document.getElementById('modal-content');
-
-        if (modalOverlay && modalContent) {
-            modalContent.innerHTML = '';
-
-            var h2 = document.createElement('h2');
-            h2.textContent = title;
-            modalContent.appendChild(h2);
-
-            var p = document.createElement('p');
-            p.textContent = message;
-            modalContent.appendChild(p);
-
-            var btn = document.createElement('button');
-            btn.className = 'action-btn primary';
-            btn.textContent = 'Close';
-            btn.addEventListener('click', closeModal);
-            modalContent.appendChild(btn);
-
-            modalOverlay.classList.remove('hidden');
-        }
-    }
-
-    function saveGame() {
-        if (window.SaveLoadUI && window.SaveLoadUI.showSaveModal) {
-            window.SaveLoadUI.showSaveModal();
-        } else {
-            addAlert({
-                type: 'info',
-                icon: '\uD83D\uDCBE',
-                message: 'Save system loading...',
-                priority: 'low'
-            });
-        }
-    }
-
 })();

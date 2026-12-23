@@ -525,71 +525,9 @@ window.CensorshipSystem = (function() {
     // FINAL REVIEW (before release)
     // ================================================================
 
-    function finalPCAReview(film, gameState) {
-        var regulation = getRegulationType(gameState);
-
-        // Pre-Code or MPAA: no final review needed
-        if (regulation === 'none' || regulation === 'mpaa') {
-            return {
-                passed: true,
-                seal: regulation === 'mpaa' ? false : true,
-                rated: film.mpaaRating || null,
-                message: regulation === 'mpaa'
-                    ? 'Film rated ' + (film.mpaaRatingName || film.mpaaRating || 'N/A') + '. Ready for release.'
-                    : 'Pre-Code era - no review required'
-            };
-        }
-
-        // Hays Code: if already censored, auto-pass
-        if (film.pcaCensored) {
-            return {
-                passed: true,
-                seal: true,
-                message: 'PCA seal granted. Film approved for exhibition.'
-            };
-        }
-
-        // Weak code: lower rejection chance
-        var rejectionChance = regulation === 'hays_code_weak' ? 0.05 : 0.10;
-        if (Math.random() < rejectionChance) {
-            return {
-                passed: false,
-                seal: false,
-                message: 'PCA seal DENIED. Last-minute content concerns. Film cannot be released.',
-                requiresReshoots: true,
-                reshootCost: 15000
-            };
-        }
-
-        return {
-            passed: true,
-            seal: true,
-            message: 'PCA seal granted. Film approved for exhibition.'
-        };
-    }
-
     // ================================================================
     // FILM REJECTION
     // ================================================================
-
-    function handleRejectedFilm(film, gameState) {
-        window.HollywoodMogul.addAlert({
-            type: 'warning',
-            icon: '&#x1F6AB;',
-            message: '"' + film.title + '" REJECTED by PCA. Cannot be released.',
-            priority: 'high'
-        });
-
-        film.unmarketable = true;
-        film.pcaRejected = true;
-        gameState.reputation = Math.max(0, gameState.reputation - 15);
-
-        var activeIndex = gameState.activeFilms.indexOf(film);
-        if (activeIndex >= 0) {
-            gameState.activeFilms.splice(activeIndex, 1);
-            gameState.completedFilms.push(film);
-        }
-    }
 
     // ================================================================
     // STATUS REPORTING
@@ -638,15 +576,6 @@ window.CensorshipSystem = (function() {
         };
     }
 
-    function calculateReputationImpact(gameState) {
-        var censoredFilms = (gameState.completedFilms || []).filter(function(f) { return f.pcaCensored; });
-        var rejectedFilms = (gameState.completedFilms || []).filter(function(f) { return f.pcaRejected; });
-        var impact = 0;
-        impact -= censoredFilms.length * 2;
-        impact -= rejectedFilms.length * 15;
-        return impact;
-    }
-
     // ================================================================
     // PUBLIC API
     // ================================================================
@@ -655,10 +584,7 @@ window.CensorshipSystem = (function() {
         showPCAEvaluationModal: showPCAEvaluationModal,
         applyPCAPenalties: applyPCAPenalties,
         applyMPAARating: applyMPAARating,
-        finalPCAReview: finalPCAReview,
-        handleRejectedFilm: handleRejectedFilm,
         getCensorshipStatus: getCensorshipStatus,
-        calculateReputationImpact: calculateReputationImpact,
         selectRating: selectRating,
         getAvailableRatings: getAvailableRatings,
         CONTENT_VIOLATIONS: CONTENT_VIOLATIONS,

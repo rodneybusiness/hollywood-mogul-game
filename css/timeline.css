@@ -1,5 +1,4 @@
 /* Interactive yearbook. The ribbon is a set of real buttons on every device. */
-#timeline-section > .section-header { display:none; }
 #timeline-visualization {
     --yr-ink:#132821;
     --yr-paper:#f6efda;

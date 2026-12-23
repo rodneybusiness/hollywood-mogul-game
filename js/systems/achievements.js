@@ -546,7 +546,6 @@ window.AchievementSystem = (function() {
         unlockedAchievements.add(achievementId);
         const achievement = ACHIEVEMENTS[achievementId];
 
-
         // Add to game state
         if (!gameState.achievementsUnlocked) {
             gameState.achievementsUnlocked = [];
@@ -619,25 +618,6 @@ window.AchievementSystem = (function() {
     }
 
     /**
-     * Get achievements by category
-     */
-    function getAchievementsByCategory(category) {
-        const achievements = [];
-
-        for (const id in ACHIEVEMENTS) {
-            const achievement = ACHIEVEMENTS[id];
-            if (achievement.category === category) {
-                achievements.push({
-                    ...achievement,
-                    unlocked: unlockedAchievements.has(id)
-                });
-            }
-        }
-
-        return achievements;
-    }
-
-    /**
      * Get total achievement points
      */
     function getTotalPoints() {
@@ -684,7 +664,6 @@ window.AchievementSystem = (function() {
         getAllAchievements,
         getUnlockedAchievements,
         getProgress,
-        getAchievementsByCategory,
         getTotalPoints,
         reset,
         loadFromGameState,

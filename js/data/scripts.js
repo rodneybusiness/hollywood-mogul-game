@@ -11,7 +11,6 @@ window.ScriptLibrary = (function() {
     const stamp = state => state.currentDate.getFullYear() * 12 + state.currentDate.getMonth();
     let batch = new Set();
 
-
     // Master script database with historical authenticity
     const SCRIPT_DATABASE = {
         // PRE-CODE ERA (1933-1934) - Risqué content, fewer restrictions
@@ -2800,124 +2799,6 @@ window.ScriptLibrary = (function() {
     }
 
     /**
-     * Show script selection interface
-     */
-    function showScriptSelection(gameState) {
-        const availableScripts = gameState.availableScripts.filter(script =>
-            script.available && !script.optioned
-        );
-
-        if (availableScripts.length === 0) {
-            if (window.HollywoodMogul) {
-                window.HollywoodMogul.showModal(`
-                    <h2>No Scripts Available</h2>
-                    <p>No new scripts are available this month. Try advancing time to get new submissions.</p>
-                    <button onclick="HollywoodMogul.closeModal()" class="action-btn primary">Close</button>
-                `);
-            }
-            return;
-        }
-
-        let modalContent = `
-            <div class="script-library">
-                <h2>Available Scripts - ${window.TimeSystem ? window.TimeSystem.formatDate(gameState.currentDate) : gameState.gameYear}</h2>
-                <p class="library-subtitle">Select a script to greenlight for production</p>
-
-                <div class="scripts-grid">
-                    ${availableScripts.slice(0, 6).map(script => createScriptCard(script, gameState)).join('')}
-                </div>
-
-                <div class="library-footer">
-                    <button onclick="HollywoodMogul.closeModal()" class="action-btn secondary">Cancel</button>
-                </div>
-            </div>
-        `;
-
-        if (window.HollywoodMogul) {
-            window.HollywoodMogul.showModal(modalContent);
-        }
-    }
-
-    /**
-     * Create script card HTML
-     */
-    function createScriptCard(script, gameState) {
-        const canAfford = gameState.cash >= script.recommendedBudget;
-        const riskColor = {
-            'LOW': 'success',
-            'MEDIUM': 'warning',
-            'HIGH': 'danger',
-            'EXTREME': 'danger'
-        };
-
-        return `
-            <div class="script-card ${canAfford ? '' : 'unaffordable'}">
-                <div class="script-header">
-                    <h3 class="script-title">${script.title}</h3>
-                    <div class="script-genre">${script.genre.toUpperCase()}</div>
-                </div>
-
-                <div class="script-details">
-                    <p class="script-description">${script.description}</p>
-
-                    <div class="script-stats">
-                        <div class="stat-row">
-                            <span class="stat-label">Budget:</span>
-                            <span class="stat-value">$${script.recommendedBudget.toLocaleString()}</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Quality:</span>
-                            <span class="stat-value">${script.quality}/100</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Shooting Days:</span>
-                            <span class="stat-value">${script.shootingDays} days</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Censor Risk:</span>
-                            <span class="stat-value risk-${script.censorRisk > 70 ? 'high' : script.censorRisk > 40 ? 'medium' : 'low'}">
-                                ${script.censorRisk}%
-                            </span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Risk Level:</span>
-                            <span class="stat-value text-${riskColor[script.riskAssessment]}">${script.riskAssessment}</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Market Appeal:</span>
-                            <span class="stat-value">${script.marketAppeal}</span>
-                        </div>
-                        <div class="stat-row">
-                            <span class="stat-label">Projected Revenue:</span>
-                            <span class="stat-value">$${script.profitProjection.toLocaleString()}</span>
-                        </div>
-                    </div>
-
-                    ${script.riskWarning ? `
-                        <div class="risk-warning">
-                            ⚠️ ${script.riskWarning}
-                        </div>
-                    ` : ''}
-
-                    ${script.historicalNotes ? `
-                        <div class="historical-notes">
-                            📚 ${script.historicalNotes}
-                        </div>
-                    ` : ''}
-                </div>
-
-                <div class="script-actions">
-                    <button onclick="ScriptLibrary.greenlightScript('${script.id}')"
-                            class="action-btn ${canAfford ? 'primary' : 'disabled'}"
-                            ${canAfford ? '' : 'disabled'}>
-                        ${canAfford ? 'GREENLIGHT' : 'INSUFFICIENT FUNDS'}
-                    </button>
-                </div>
-            </div>
-        `;
-    }
-
-    /**
      * Greenlight a script for production
      */
     function greenlightScript(scriptId) {
@@ -2984,40 +2865,6 @@ window.ScriptLibrary = (function() {
         return used;
     }
 
-    /** Random pick among matching candidates, avoiding titles in play. */
-    function pickScript(candidates) {
-        if (!candidates.length) return null;
-        const used = usedTitles();
-        const fresh = candidates.filter(c => !used.has(c.title));
-        const pool = fresh.length ? fresh : candidates;
-        return pool[Math.floor(roll() * pool.length)];
-    }
-
-    function selectScriptByType(category, type) {
-        const scripts = SCRIPT_DATABASE[category] || [];
-
-        if (type === 'low_budget') {
-            return pickScript(scripts.filter(s => s.budget < 75000)) || scripts[0];
-        }
-        if (type === 'medium_budget') {
-            return pickScript(scripts.filter(s => s.budget >= 75000 && s.budget < 150000)) || scripts[0];
-        }
-        if (type === 'high_budget') {
-            return pickScript(scripts.filter(s => s.budget >= 150000)) || scripts[0];
-        }
-        if (type === 'high_risk') {
-            return scripts.find(s => s.censorRisk > 70) || scripts[0];
-        }
-        if (type === 'safe_bet') {
-            return scripts.find(s => s.censorRisk < 30) || scripts[0];
-        }
-        if (type === 'b_movie') {
-            return scripts[Math.floor(roll() * scripts.length)];
-        }
-
-        return scripts[0];
-    }
-
     function getGenreHeat(genre, year) {
         if (window.TimeSystem) {
             const modifiers = window.TimeSystem.getEraGenreModifiers(year);
@@ -3066,7 +2913,6 @@ window.ScriptLibrary = (function() {
     return {
         generateInitialScripts,
         generateMonthlyScripts,
-        showScriptSelection,
         greenlightScript,
         getScriptById,
         removeScript,

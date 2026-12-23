@@ -130,17 +130,6 @@
 }
 
 /* Slide In from Left */
-@keyframes slideInLeft {
-    0% {
-        transform: translateX(-50px);
-        opacity: 0;
-    }
-    100% {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
 /* Slide In from Right */
 /* Scale In - Zoom entrance */
 @keyframes scaleIn {
@@ -158,18 +147,6 @@
 
 /* Lift and Glow - Card hover effect */
 /* Icon Bounce on Click */
-@keyframes iconBounce {
-    0%, 100% {
-        transform: scale(1);
-    }
-    25% {
-        transform: scale(0.9);
-    }
-    75% {
-        transform: scale(1.1);
-    }
-}
-
 /* Button Press */
 /* ===== SPOTLIGHT & GLOW EFFECTS ===== */
 
@@ -200,29 +177,7 @@
 
 /* Success Flash - Green glow */
 /* Failure Flash - Red glow */
-@keyframes failureFlash {
-    0%, 100% {
-        background-color: transparent;
-        box-shadow: none;
-    }
-    50% {
-        background-color: rgba(139, 0, 0, 0.2);
-        box-shadow: 0 0 20px rgba(139, 0, 0, 0.4);
-    }
-}
-
 /* Warning Pulse - Amber glow */
-@keyframes warningPulse {
-    0%, 100% {
-        background-color: rgba(255, 140, 0, 0.1);
-        box-shadow: 0 0 10px rgba(255, 140, 0, 0.2);
-    }
-    50% {
-        background-color: rgba(255, 140, 0, 0.2);
-        box-shadow: 0 0 20px rgba(255, 140, 0, 0.4);
-    }
-}
-
 /* ===== PROGRESS & LOADING ANIMATIONS ===== */
 
 /* Progress Bar Fill */
@@ -310,15 +265,3 @@
 
 /* Skeleton Loading Animation */
 /* Text Reveal Animation */
-@keyframes textReveal {
-    0% {
-        clip-path: inset(0 100% 0 0);
-    }
-    100% {
-        clip-path: inset(0 0 0 0);
-    }
-}
-
-.text-reveal {
-    animation: textReveal 0.8s var(--ease-out, ease-out) forwards;
-}

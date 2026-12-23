@@ -29,7 +29,6 @@ window.Integration = (function() {
             return;
         }
 
-
         initializeSystems();
         wireEventDelegation();
         subscribeToEvents();
@@ -301,51 +300,9 @@ window.Integration = (function() {
     // ORCHESTRATION: LOANS
     // ================================================================
 
-    function handleLoan(loanType, amount) {
-        if (window.FinancialSystem && window.FinancialSystem.takeLoan) {
-            var result = window.FinancialSystem.takeLoan(loanType, amount);
-
-            if (result && result.success) {
-                window.HollywoodMogul.addAlert({
-                    type: 'info',
-                    icon: '\uD83D\uDCB0',
-                    message: 'Loan approved: $' + amount.toLocaleString(),
-                    priority: 'medium'
-                });
-            } else {
-                window.HollywoodMogul.addAlert({
-                    type: 'warning',
-                    icon: '\u26A0\uFE0F',
-                    message: (result && result.message) || 'Loan application denied',
-                    priority: 'medium'
-                });
-            }
-        }
-    }
-
     // ================================================================
     // HELPERS
     // ================================================================
-
-    function formatProductionPhase(phase) {
-        if (!phase) return 'In Production';
-
-        var normalized = phase.toString().toLowerCase();
-        var mapping = {
-            'development': 'Development',
-            'pre_production': 'Pre-Production',
-            'preproduction': 'Pre-Production',
-            'principal_photography': 'Principal Photography',
-            'shooting': 'Principal Photography',
-            'post_production': 'Post-Production',
-            'distribution_prep': 'Distribution Prep',
-            'post_production_complete': 'Ready for Release',
-            'completed': 'Completed',
-            'in_theaters': 'In Theaters'
-        };
-
-        return mapping[normalized] || phase;
-    }
 
     // ================================================================
     // PUBLIC API
@@ -355,9 +312,7 @@ window.Integration = (function() {
         init: init,
         handleScriptGreenlight: handleScriptGreenlight,
         completeIntegrationGreenlight: completeIntegrationGreenlight,
-        handleLoan: handleLoan,
-        formatProductionPhase: formatProductionPhase
-    };
+   };
 })();
 
 // Auto-initialize when DOM is ready

@@ -172,7 +172,7 @@ body.mogul::before,body.mogul::after,.mogul #game-navigation::before,.mogul #gam
 .mogul #main-menu button.o-btn:hover{background:#ffe5af}
 .mogul #game-header,.mogul #game-main,.mogul #game-navigation{animation:none;opacity:1}
 .mogul #game-main{padding-bottom:1px}
-.mogul #studio-management.studio-grid{display:block;color:var(--ink);margin:0;padding:0}
+.mogul #studio-management{color:var(--ink)}
 .mogul .o-sheet .o-entry{font:400 15px Lato}
 .mogul .o-rule h2,.mogul .o-rule h3{overflow-wrap:anywhere}
 

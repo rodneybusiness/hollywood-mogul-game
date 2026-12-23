@@ -202,18 +202,6 @@ window.FranchiseSystem = (function() {
     }
 
     /**
-     * Get franchise-eligible completed films (for UI display).
-     */
-    function getFranchiseEligibleFilms(gameState) {
-        if (!gameState.completedFilms) return [];
-
-        return gameState.completedFilms.filter(function(film) {
-            // Only films not already in a franchise with sequels pending
-            return qualifiesForFranchise(film) && !hasSequelInProgress(film, gameState);
-        });
-    }
-
-    /**
      * Get all active franchises with stats.
      */
     function getActiveFranchises(gameState) {
@@ -308,19 +296,6 @@ window.FranchiseSystem = (function() {
         return true;
     }
 
-    function hasSequelInProgress(film, gameState) {
-        if (!film.franchiseId) return false;
-        // Check if there's already a sequel script available or in production
-        var franchiseId = film.franchiseId;
-        var hasScript = (gameState.availableScripts || []).some(function(s) {
-            return s.franchiseId === franchiseId;
-        });
-        var hasActive = (gameState.activeFilms || []).some(function(f) {
-            return f.franchiseId === franchiseId;
-        });
-        return hasScript || hasActive;
-    }
-
     // ================================================================
     // PUBLIC API
     // ================================================================
@@ -331,7 +306,6 @@ window.FranchiseSystem = (function() {
         createOrExtendFranchise: createOrExtendFranchise,
         generateSequelScript: generateSequelScript,
         getFranchiseBoxOfficeMultiplier: getFranchiseBoxOfficeMultiplier,
-        getFranchiseEligibleFilms: getFranchiseEligibleFilms,
         getActiveFranchises: getActiveFranchises,
         checkAndOfferSequel: checkAndOfferSequel,
         canMakeSequel: canMakeSequel,

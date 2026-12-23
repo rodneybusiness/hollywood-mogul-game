@@ -250,11 +250,24 @@
 /* Modal Actions */
 .modal-actions {
     display: flex;
-    gap: 15px;
     justify-content: center;
-    margin-top: 30px;
-    padding-top: 25px;
-    border-top: 1px solid #444;
+    gap: 15px;
+    margin-top: 20px;
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid rgba(184, 134, 11, 0.3);
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 12px 20px;
+    font-size: 1em;
+    font-weight: 700;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
 }
 
 /* Responsive */
@@ -758,21 +771,4 @@ input:checked + .toggle-slider:before {
 
 .save-load-modal::-webkit-scrollbar-thumb:hover {
     background: #fff;
-}
-
-.nominee {
-    padding: 12px 15px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid #333;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    transition: all 0.3s ease;
-}
-
-.nominee.winner {
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.1) 100%);
-    border: 2px solid #d4af37;
-    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
 }

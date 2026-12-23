@@ -14,13 +14,10 @@
     <link rel="stylesheet" href="css/animations.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/scenarios.css">
-    <link rel="stylesheet" href="css/tutorial.css">
-    <link rel="stylesheet" href="css/help.css">
     <link rel="stylesheet" href="css/achievements.css">
     <link rel="stylesheet" href="css/modals-extended.css">
     <link rel="stylesheet" href="css/talent.css">
     <link rel="stylesheet" href="css/timeline.css">
-    <link rel="stylesheet" href="css/studio-lot.css">
     <link rel="stylesheet" href="css/newspaper.css">
     <link rel="stylesheet" href="css/screens.css">
     
@@ -105,81 +102,43 @@
             <section id="archive-section" class="game-section">
                 <div id="film-library"></div>
             </section>
-            <!-- Talent Section -->
             <section id="talent-section" class="game-section">
                 <div class="section-header">
-                    <h2>TALENT ROSTER</h2>
-                    <p class="section-description">Manage actors and directors under contract</p>
+                    <h2>The casting office</h2>
+                    <p class="section-description"></p>
                 </div>
-
-                <!-- Contract Players -->
                 <div class="game-panel">
-                    <h3 class="panel-title">PLAYERS UNDER CONTRACT</h3>
-                    <div id="contract-players" class="talent-grid">
-                        <div class="no-content">No talent currently under contract</div>
-                    </div>
+                    <h3 class="panel-title">Under contract</h3>
+                    <div id="contract-players" class="talent-grid"></div>
                 </div>
-
-                <!-- Available Talent -->
                 <div class="game-panel">
-                    <h3 class="panel-title">AVAILABLE TALENT</h3>
+                    <h3 class="panel-title">The agency list</h3>
                     <div class="talent-filters">
-                        <button class="filter-btn active" data-filter="all">ALL</button>
-                        <button class="filter-btn" data-filter="actor">ACTORS</button>
-                        <button class="filter-btn" data-filter="director">DIRECTORS</button>
-                        <button class="filter-btn" data-filter="a-list">A-LIST ONLY</button>
+                        <button class="filter-btn" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="actor">Actors</button>
+                        <button class="filter-btn" data-filter="director">Directors</button>
+                        <button class="filter-btn" data-filter="a-list">A-list</button>
                     </div>
-                    <div id="available-talent" class="talent-grid">
-                        <!-- Talent cards will be dynamically generated -->
-                    </div>
+                    <div id="available-talent" class="talent-grid"></div>
                 </div>
             </section>
-
-            <!-- Finances Section -->
             <section id="finances-section" class="game-section">
-                <div id="financial-details" class="office-books">
-                    <!-- Financial details will be dynamically generated -->
-                </div>
+                <div id="financial-details" class="office-books"></div>
             </section>
-
-            <!-- Studio Section -->
             <section id="studio-section" class="game-section">
                 <div class="section-header">
                     <h2>The lot</h2>
                     <p class="section-description">Every empty plot has a price on it. Pick one above, or read the terms below.</p>
                 </div>
-                <div id="technology-panel"></div>
-                <div id="studio-management" class="studio-grid">
-                    <div class="no-content">Loading your facilities…</div>
-                </div>
+                <div id="studio-management"></div>
             </section>
-
-            <!-- Timeline Section -->
             <section id="timeline-section" class="game-section">
-                <div class="section-header">
-                    <h2>HOLLYWOOD HISTORY TIMELINE</h2>
-                    <p class="section-description">Track your journey through Hollywood history (1933–1949)</p>
-                </div>
-                <div id="timeline-visualization" class="timeline-container">
-                    <!-- Timeline will be dynamically generated -->
-                </div>
+                <div id="timeline-visualization"></div>
             </section>
-
-            <!-- Achievements Section -->
             <section id="achievements-section" class="game-section">
-                <div class="section-header">
-                    <h2>TROPHY CASE</h2>
-                    <p class="section-description">Track your achievements and milestones as a Hollywood mogul</p>
-                </div>
-
-                <!-- Achievement Progress Overview -->
-                <div id="achievements-progress" class="achievement-progress">
-                    <!-- Progress will be dynamically generated -->
-                </div>
-
-                <!-- Category Filters -->
-                <div id="achievement-categories" class="achievement-categories">
-                    <button class="category-btn active" data-category="all">ALL</button>
+                <div id="achievements-progress"></div>
+                <div id="achievement-categories">
+                    <button class="category-btn" data-category="all">ALL</button>
                     <button class="category-btn" data-category="production">PRODUCTION MASTER</button>
                     <button class="category-btn" data-category="financial">FINANCIAL MOGUL</button>
                     <button class="category-btn" data-category="oscars">OSCAR ROYALTY</button>
@@ -190,11 +149,7 @@
                     <button class="category-btn" data-category="secret">SECRET</button>
                     <button class="category-btn" data-category="historical">HISTORICAL</button>
                 </div>
-
-                <!-- Achievements Grid -->
-                <div id="achievements-grid" class="achievements-grid">
-                    <!-- Achievement cards will be dynamically generated -->
-                </div>
+                <div id="achievements-grid"></div>
             </section>
         </main>
 
@@ -241,9 +196,7 @@
                     </div>
                     <div class="option-section">
                         <h3>Save to Slot</h3>
-                        <div id="save-slots-container" class="slots-container">
-                            <!-- Save slots will be dynamically generated -->
-                        </div>
+                        <div id="save-slots-container" class="slots-container"></div>
                     </div>
                 </div>
             </div>
@@ -258,15 +211,11 @@
                     </div>
                     <div class="option-section">
                         <h3>Load from Slot</h3>
-                        <div id="load-slots-container" class="slots-container">
-                            <!-- Load slots will be dynamically generated -->
-                        </div>
+                        <div id="load-slots-container" class="slots-container"></div>
                     </div>
                     <div class="option-section">
                         <h3>Auto Save</h3>
-                        <div id="autosave-slot" class="save-slot">
-                            <!-- Auto save slot will be dynamically generated -->
-                        </div>
+                        <div id="autosave-slot" class="save-slot"></div>
                     </div>
                 </div>
             </div>
@@ -363,9 +312,7 @@
     </div>
 </div>
     <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
-        <div id="modal-content" class="modal-content">
-            <!-- Dynamic modal content will be inserted here -->
-        </div>
+        <div id="modal-content" class="modal-content"></div>
     </div>
 
     <!-- Game Over Screen -->

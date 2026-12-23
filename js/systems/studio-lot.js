@@ -477,16 +477,6 @@ window.StudioLotSystem = (function() {
     }
 
     /**
-     * Check if studio can handle another concurrent production
-     */
-    function canStartNewProduction(gameState) {
-        const activeCount = gameState.activeFilms ? gameState.activeFilms.length : 0;
-        const maxAllowed = getMaxConcurrentProductions(gameState);
-
-        return activeCount < maxAllowed;
-    }
-
-    /**
      * Get max concurrent productions allowed
      */
     function getMaxConcurrentProductions(gameState) {
@@ -501,18 +491,6 @@ window.StudioLotSystem = (function() {
         });
 
         return max;
-    }
-
-    /**
-     * Process monthly maintenance costs
-     */
-    function processMonthlyMaintenance(gameState) {
-        if (!gameState.studioLot) return 0;
-
-        const maintenanceCost = gameState.studioLot.totalMaintenanceCost || 0;
-        gameState.cash -= maintenanceCost;
-
-        return maintenanceCost;
     }
 
     /**
@@ -715,7 +693,6 @@ window.StudioLotSystem = (function() {
         // Query functions
         getAvailableFacilities,
         getOwnedFacilities,
-        canStartNewProduction,
         getMaxConcurrentProductions,
 
         // Production bonuses
@@ -725,7 +702,6 @@ window.StudioLotSystem = (function() {
         getProductionSpeedBonus,
 
         // Monthly processing
-        processMonthlyMaintenance,
 
         // Constants (for other systems to reference)
         SOUND_STAGES,
