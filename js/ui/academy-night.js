@@ -86,7 +86,9 @@ window.AcademyNight = (() => {
         const stage = await window.Stage.set({ label: 'The Academy Awards, ' + p.year, look: 'academy', shots: [wide, near] });
         if (!stage) return;
         const sound = (name, level) => window.AudioSystem?.playSFX?.(name, level);
-        stage.onclose = done;
+        const band = window.AudioSystem?.scene?.('banquet', { volume: 1.2, round: true }), room = sound('crowd', .8);
+        const hush = (on, secs = .4) => { band?.duck(on ? .16 : .8, secs); room?.level(on ? .1 : .8, secs); };
+        stage.onclose = () => { band?.stop(); room?.stop(1); done?.(); };
         stage.onescape = () => stage.close();
         const films = [...(state.completedFilms || []), ...(state.activeFilms || [])];
         const bar = stage.put('stage-bar', '<button type="button">All results</button>');
@@ -96,7 +98,6 @@ window.AcademyNight = (() => {
             <i>${esc(p.beats.length ? p.note : p.empty)}</i>
             ${p.beats.length ? `<p>Your studio has ${count(p.beats.reduce((n, b) => n + b.nominees.filter(f => f.mine).length, 0), 'nomination')}.</p>` : ''}
             <button type="button" class="an-go">${p.beats.length ? 'Take your seat' : 'Read the results'}</button>`);
-        sound('crowd');
         const go = card.querySelector('.an-go');
         go.focus({ preventScroll: true });
         await press(go);
@@ -105,7 +106,7 @@ window.AcademyNight = (() => {
 
         for (const [i, b] of p.beats.entries()) {
             stage.cut(i % 2 ? { ...near } : { ...near, move: { ...near.move, aimX: [.47, .53] } }, ['dissolve', .8]);
-            const room = stage.put('an-room', `
+            const sheet = stage.put('an-room', `
                 <section class="an-program"><small>${p.year} · ${i + 1} of ${p.beats.length}</small><h2>${esc(b.name)}</h2>
                     <ul>${b.nominees.map(f => `<li class="${f.mine ? 'mine' : ''}"><b>${esc(f.person || f.title)}</b><span>${esc(f.person ? f.title : '')}${f.person ? ' · ' : ''}${f.mine ? 'Your studio' : esc(f.studio)}</span></li>`).join('')}</ul></section>
                 <div class="an-hand"><button type="button" class="an-letter ${p.sealed ? 'sealed' : 'folded'}" aria-label="${p.sealed ? 'Open the envelope' : 'Read the name'}">
@@ -114,26 +115,28 @@ window.AcademyNight = (() => {
                         <em>${esc(b.winner.person ? b.winner.title : b.mine ? state.studioName : b.winner.studio)}</em></span>
                     <span class="an-front"></span><span class="an-flap">${p.sealed ? '<i></i>' : `<small>The Academy of Motion Picture Arts and Sciences</small><strong>${esc(b.name)}</strong>`}</span></button>
                     <p class="an-line" aria-live="polite"></p></div>`);
-            const letter = room.querySelector('.an-letter');
+            const letter = sheet.querySelector('.an-letter');
             letter.focus({ preventScroll: true });
             // The name stays out of reach of a screen reader until it has been read out.
-            room.querySelector('.an-name').setAttribute('aria-hidden', 'true');
+            sheet.querySelector('.an-name').setAttribute('aria-hidden', 'true');
             await press(letter);
             letter.disabled = true;
-            room.classList.add('opening');
+            sheet.classList.add('opening');
+            hush(true);
             sound('drumroll');
             await stage.wait(stage.calm ? .3 : 1.15);
-            room.classList.add('open', b.mine ? 'won' : 'lost');
+            sheet.classList.add('open', b.mine ? 'won' : 'lost');
             sound('envelope');
             await stage.wait(.75);
             sound(b.mine ? 'ovation' : 'claps');
+            hush(false, 2.4);
             if (b.mine) {
                 const film = films.find(f => String(f.id) === String(b.winner.id));
-                if (film) room.insertAdjacentHTML('beforeend', `<div class="an-sheet">${window.OneSheet.sheet(film, { snipe: 'ACADEMY AWARD' })}</div>`);
+                if (film) sheet.insertAdjacentHTML('beforeend', `<div class="an-sheet">${window.OneSheet.sheet(film, { snipe: 'ACADEMY AWARD' })}</div>`);
                 stage.pop(.34, .4, .9);
                 setTimeout(() => window.Stage.open === stage && stage.pop(.68, .52, .8), 380);
             }
-            const line = room.querySelector('.an-line');
+            const line = sheet.querySelector('.an-line');
             line.innerHTML = `<span class="an-said">${esc(b.winner.person || b.winner.title)} wins.</span> ${esc(b.line)}`;
             const next = document.createElement('button');
             next.type = 'button';
@@ -142,8 +145,8 @@ window.AcademyNight = (() => {
             line.after(next);
             next.focus({ preventScroll: true });
             await press(next);
-            room.classList.add('gone');
-            setTimeout(() => room.remove(), 700);
+            sheet.classList.add('gone');
+            setTimeout(() => sheet.remove(), 700);
         }
         stage.close();
     }

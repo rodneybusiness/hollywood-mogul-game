@@ -12,6 +12,9 @@ window.Trailers = (() => {
     const genreOf = f => String(f.genre || 'drama').toLowerCase();
     const studioName = () => window.HollywoodMogul?.getGameState?.()?.studioName || 'The Studio';
     const brand = name => String(name).replace(/\s+pictures?$/i, '');
+    // Every bed the band recorded is laid out alike, 84 to the minute, and the cutting follows it.
+    const BEAT = 60 / 84, LAID = { emblem: 0, line: 4, answer: 8, star: 12, card: 16, title: 28, end: 34 };
+    const BEDS = { romance: 'heart', drama: 'heart', biography: 'heart', comedy: 'laughs', musical: 'laughs', western: 'saddle', adventure: 'saddle', noir: 'shadow', gangster: 'shadow', crime: 'shadow', mystery: 'shadow', horror: 'cellar', thriller: 'cellar', war: 'colors' };
     const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
 
     /** What the last card says depends on where the picture is in its run. */
@@ -32,20 +35,20 @@ window.Trailers = (() => {
         const star = film.leadActors?.[0], note = star && (window.TalentRoster?.getActorById?.(star.talentId)?.style || star.style || houseNote(star.talentId));
         const said = film.screening?.response;
         const beats = [
-            { kind: 'leader', secs: .7 },
-            { kind: 'emblem', text: studioName(), secs: 3.2 },
-            { kind: 'line', shot: first, text: lines[0], secs: 2.9, enter: [early, .55] },
-            { kind: 'line', shot: second, text: lines[1], secs: 2.8, enter: [late, .5] }
+            { kind: 'leader', beats: 1 },
+            { kind: 'emblem', text: studioName(), beats: 4 },
+            { kind: 'line', shot: first, text: lines[0], beats: 4, enter: [early, .55] },
+            { kind: 'line', shot: second, text: lines[1], beats: 4, on: LAID.answer, enter: [late, .5] }
         ];
-        if (star?.name) beats.push({ kind: 'star', who: star, text: star.name, note: note || '', secs: 3.1, enter: ['iris', .55] });
-        if (said) beats.push({ kind: 'card', shot: third, text: said, secs: Math.min(4.8, Math.max(3.2, 2 + said.length * .026)), enter: ['dissolve', .5] });
+        if (star?.name) beats.push({ kind: 'star', who: star, text: star.name, note: note || '', beats: 4, enter: ['iris', .55] });
+        if (said) beats.push({ kind: 'card', shot: third, text: said, beats: said.length < 45 ? 4 : said.length < 100 ? 6 : 8, enter: ['dissolve', .5] });
         const montage = (rest.length > 2 ? rest : [...rest, third, second]).slice(0, 4);
-        montage.forEach((shot, i) => beats.push({ kind: 'flash', shot, text: shot.see, secs: .68, enter: i ? undefined : ['whip', .24] }));
-        beats.push({ kind: 'title', shot: said ? first : third, text: title, star: star?.name || '', director: film.director?.name || '', secs: 4.4, enter: ['flash', .3] });
-        beats.push({ kind: 'end', text: billing(film)[0], note: billing(film)[1], secs: 2.9, enter: ['curtain', .7] });
+        montage.forEach((shot, i) => beats.push({ kind: 'flash', shot, text: shot.see, beats: 1, on: LAID.title - montage.length + i, enter: i ? undefined : ['whip', .24] }));
+        beats.push({ kind: 'title', shot: said ? first : third, text: title, star: star?.name || '', director: film.director?.name || '', beats: 6, enter: ['flash', .3] });
+        beats.push({ kind: 'end', text: billing(film)[0], note: billing(film)[1], beats: 4, enter: ['curtain', .7] });
         let at = 0;
-        for (const b of beats) { b.at = at; at += b.secs; }
-        return { title, genre, color: !!film.isColor, beats, length: at };
+        for (const b of beats) { b.at = at; at += b.secs = b.beats * BEAT; b.on ??= LAID[b.kind]; }
+        return { title, genre, bed: 'trailer_' + (BEDS[genre] || 'heart'), color: !!film.isColor, beats, length: at };
     }
     const houseNote = id => window.TalentManagement?.companyTalent('actor', window.HollywoodMogul.getGameState()).find(p => p.id === id)?.style;
 
@@ -244,17 +247,15 @@ window.Trailers = (() => {
         const pale = color ? c.light : '#ffffff', script_ = 'Yellowtail';
         const packs = new Set(plan.beats.filter(b => b.shot).map(b => window.FOOTAGE.pack(b.shot.key)));
         await Promise.all([window.OneSheet.ready(), document.fonts?.load?.('40px "Special Elite"'), ...[...packs].map(window.ArtBank.need)]);
-        const shots = [], supers = [], cues = [];
+        const shots = [], supers = [], cues = plan.beats.map(b => ({ at: b.at, on: b.on, name: b.kind }));
         const shoot = (b, more) => shots.push({ at: b.at, enter: b.enter, seed: 1 + hash(plan.title + b.at) % 50, ...more });
         const still = b => ({ still: b.shot.key, move: b.shot.move, fx: calm ? { ...b.shot.fx, bolt: 0, flicker: 0 } : b.shot.fx });
         const over = (b, art, more) => supers.push({ at: b.at + .2, to: b.at + b.secs, art, ...more });
 
         for (const [i, b] of plan.beats.entries()) {
             if (b.kind === 'leader') {
-                cues.push({ at: 0, name: 'leader' });
                 [['PICTURE', 'START'], ['5'], ['3']].forEach((t, n) => shots.push({ at: b.at + n * .22, plate: leader(...t), move: { zoom: 1 } }));
             } else if (b.kind === 'emblem') {
-                cues.push({ at: b.at, name: 'fanfare' });
                 // The player's own front gate, at night, with its name in lights.
                 const gate = window.LotStage?.photograph?.('emblem', W, H, 20.4);
                 const [tail, k] = board(W, 230);
@@ -275,13 +276,11 @@ window.Trailers = (() => {
                 }
                 over(b, tail, { at: b.at + 1.2, enter: 'write', in: .7, spot: [.5, gate ? .75 : .32] });
             } else if (b.kind === 'line') {
-                cues.push({ at: b.at, name: i % 2 ? 'answer' : 'line' });
                 shoot(b, { ...still(b), dim: .9 });
                 const [art, g] = board(W, 330);
                 cast(g, b.text, style, [105, 25, 830, 270], ink, 2);
                 over(b, art, { enter: i % 2 ? 'write' : 'fly', in: i % 2 ? .7 : .45, leave: i % 2 ? undefined : 'fly', spot: [.5, i % 2 ? .24 : .27], turn: style.tilt ? 0 : .025 * (hash(b.text) % 2 ? 1 : -1) });
             } else if (b.kind === 'star') {
-                cues.push({ at: b.at, name: 'star' });
                 const left = hash(b.text) % 2 === 0, x = left ? .7 : .3;
                 shoot(b, { ...await portrait(b.who, color && c, left), move: { zoom: [1.05, 1.13], dolly: [0, .1], x: left ? [-.02, .02] : [.02, -.02] }, fx: { dust: .8 } });
                 const [name, g] = board(560, 330), [note, k] = board(560, 210), [first, ...last] = b.text.split(' ');
@@ -291,18 +290,15 @@ window.Trailers = (() => {
                 over(b, name, { enter: 'burst', in: .5, spot: [x, .62], size: .54, shine: .8 });
                 if (b.note) over(b, note, { at: b.at + .95, enter: 'write', in: .8, spot: [x, .27], size: .54 });
             } else if (b.kind === 'card') {
-                cues.push({ at: b.at, name: 'card' });
                 shoot(b, { ...still(b), dim: .5 });
                 const q = film.finalQuality || 0;
                 over(b, previewCard(b.text, q >= 82 ? 0 : q >= 62 ? 1 : 2), { at: b.at + .25, enter: 'slam', in: .28, size: .8, turn: -.05, spot: [.5, .5] });
             } else if (b.kind === 'flash') {
-                cues.push({ at: b.at, name: 'hit' });
                 shoot(b, { ...still(b), move: { ...window.FOOTAGE.MOVES.crash, zoom: [1.12, 1.34] } });
                 const [art, g] = board(W, 260);
                 cast(g, b.text, { ...style, caps: true }, [60, 20, 920, 210], ink, 2);
                 over(b, art, { at: b.at + .04, enter: 'slam', in: .14, leave: 'cut', spot: [.5, .2 + .55 * (hash(b.text) % 2)], turn: -.05 });
             } else if (b.kind === 'title') {
-                cues.push({ at: b.at, name: 'title' });
                 shoot(b, { ...still(b), move: { ...b.shot.move, zoom: [1.34, 1.2] }, dim: .42, enter: calm ? ['dissolve', .4] : b.enter });
                 const [top, t] = board(W, 120), [art, g] = board(W, 470), [foot, k] = board(W, 170);
                 if (b.star) line(t, b.star + '  in', script_, 76, W / 2, 84, pale);
@@ -313,7 +309,6 @@ window.Trailers = (() => {
                 if (b.star) over(b, top, { at: b.at + .75, spot: [.5, .87] });
                 over(b, foot, { at: b.at + 1.3, spot: [.5, .13] });
             } else {
-                cues.push({ at: b.at, name: 'end' });
                 shoot(b, { plate: color ? sunburst(blend(c.loud, '#ffffff', .15), blend(c.ground, c.loud, .25)) : sunburst(), move: { zoom: 1.25, roll: [0, .06], aimY: .46 } });
                 const [art, g] = board(W, 300), [note, k] = board(W, 170), [mark, m] = board(W, 90);
                 cast(g, b.text, window.OneSheet.letters({ genre: 'musical' }), [120, 20, 800, 240], ink, 2);
@@ -324,7 +319,7 @@ window.Trailers = (() => {
                 over(b, mark, { at: b.at + 1.1, spot: [.5, .12] });
             }
         }
-        return { shots, supers, cues, color, length: plan.length, cueMarks: true, genre: plan.genre, says: plan.beats.filter(b => b.text).map(b => ({ at: b.at, text: b.text + (b.note ? '. ' + b.note : '') })) };
+        return { shots, supers, cues, color, length: plan.length, cueMarks: true, bed: plan.bed, beat: BEAT, says: plan.beats.filter(b => b.text).map(b => ({ at: b.at, text: b.text + (b.note ? '. ' + b.note : '') })) };
     }
 
     const can = () => !!window.Reel?.can();

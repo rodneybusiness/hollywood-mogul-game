@@ -236,15 +236,16 @@ window.Premiere = (() => {
 
         const stage = await window.Stage.set({ label: 'Premiere of ' + film.title, look: 'premiere', shots: [arrive, carpet, ...seats, last] });
         if (!stage) return;
-        stage.onclose = done;
         const sound = (name, level) => window.AudioSystem?.playSFX?.(name, level);
+        const band = window.AudioSystem?.scene?.('premiere', { volume: 1.5 });
+        let street = sound('crowd', .8), reel;
+        stage.onclose = () => { [band, street, reel].forEach(it => it?.stop(1)); done?.(); };
         const bar = stage.put('stage-bar', '<button type="button" data-rush>Skip to the notices</button>');
         bar.firstChild.onclick = () => stage.rush();
         stage.onescape = () => stage.rushed ? stage.close() : stage.rush();
 
         const card = stage.put('pm-card', `<b>${esc(p.banner)}</b><span>${esc(p.where)} · ${esc(p.date)}</span>${p.order ? `<i>${esc(p.order)}</i>` : ''}`);
         card.setAttribute('aria-live', 'polite');
-        sound('crowd');
         if (stage.live && !stage.calm) for (let i = 0, n = 0; i < board.letters && !stage.rushed; i++) if (i * each >= n) { const beat = n + 1; n += Math.max(each, .07); setTimeout(() => window.Stage.open === stage && !stage.rushed && sound('clack'), beat * 1000); }
         await stage.wait(1 + board.letters * each + 1.3 + (p.order ? 1.6 : 0));
 
@@ -268,15 +269,19 @@ window.Premiere = (() => {
 
         if (!stage.rushed) {
             stage.cut(seats[0], ['dissolve', .9]);
-            sound('projector');
+            band?.stop(.8);
+            street?.stop(.8);
+            reel = sound('projector');
             const word = stage.put('pm-house', `<b>${esc(p.house.time)}</b><span>${esc(p.house.line)}</span>`);
             for (const seat of seats) { stage.cut(seat, ['cut', 0]); await stage.wait(1.15); }
+            reel?.stop(.4);
             sound({ rave: 'ovation', positive: 'applause', mixed: 'claps', negative: 'cough', savage: 'cough' }[p.review]);
             await stage.wait(1);
             word.classList.add('gone');
         }
         stage.cut(last, ['dissolve', .5]);
         bar.remove();
+        [band, street, reel].forEach(it => it?.stop(.8));
         const still = reels.at(-1) && window.FOOTAGE.vault(String(film.genre || 'drama').toLowerCase());
         const photo = window.ArtBank.url(pick(still, film.title + film.id + '/front').key);
         const n = p.paper;

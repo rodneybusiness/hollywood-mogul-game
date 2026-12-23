@@ -62,9 +62,10 @@ window.MainMenu = (function () {
         q('audio').onclick = () => { AudioSystem.toggleMute(); audioLabel(); };
         q('about').onclick = () => {
             const note = q('notice');
-            note.textContent = note.textContent ? '' : 'Hollywood Mogul  ·  rodneybusiness  ·  Studio Edition. Fictional players and pictures in a historical setting. Original generated poster art and a synthesized score. Saves live in this browser.';
+            note.textContent = note.textContent ? '' : 'Hollywood Mogul  ·  rodneybusiness  ·  Studio Edition. Fictional players and pictures in a historical setting. Original generated art. An original score for sampled period instruments. Saves live in this browser.';
         };
         window.LotStage?.gate(true);
+        window.AudioSystem?.playMenuMusic?.();
         overlay.querySelector('button').focus({preventScroll:true});
     }
     function naming() {

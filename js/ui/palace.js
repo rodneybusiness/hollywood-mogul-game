@@ -62,8 +62,15 @@ window.Palace = (() => {
             dialog.style.setProperty('--light', light.toFixed(3));
             if (next < lines.length && lines[next].at <= t) says.textContent = lines[next++].text;
         };
-        reel.oncue = cue => mine.score?.cue(cue.name);
+        const sound = (name, volume) => window.AudioSystem?.playSFX?.(name, volume);
+        reel.oncue = cue => {
+            if (cue.name === 'leader') sound('splice');
+            mine.score?.cue?.(cue);
+        };
         reel.onend = () => {
+            mine.hum?.stop(.9);
+            // The last chord is still in the room.
+            mine.wait = setTimeout(() => mine.score?.stop(1), 2400);
             mine.near = false;
             place();
             dialog.classList.remove('dark');
@@ -80,10 +87,11 @@ window.Palace = (() => {
             dialog.querySelector('[data-again]').hidden = true;
             dialog.querySelector('[data-stop]').textContent = 'Stop the projector';
             clearTimeout(mine.wait);
-            mine.wait = setTimeout(() => {
-                if (room !== mine) return;
-                mine.score = window.AudioSystem?.score?.(order);
-                reel.play();
+            mine.wait = setTimeout(async () => {
+                mine.hum = sound('projector', .55);
+                mine.score = order.bed && await window.AudioSystem?.score?.(order);
+                if (room === mine) reel.play();
+                else mine.score?.stop?.();
             }, 1300);
         };
         dialog.querySelector('[data-again]').onclick = roll;
@@ -92,11 +100,12 @@ window.Palace = (() => {
 
     function close() {
         if (!room) return;
-        const { dialog, reel, wait, score, done } = room;
+        const { dialog, reel, wait, score, hum, done } = room;
         room = null;
         clearTimeout(wait);
         removeEventListener('resize', place);
         score?.stop?.();
+        hum?.stop();
         reel?.destroy();
         dialog.close?.();
         dialog.remove();

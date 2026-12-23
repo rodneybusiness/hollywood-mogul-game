@@ -187,6 +187,11 @@ window.LotStage = (() => {
     }
 
     /* ---------------- What the game tells the lot ---------------- */
+    /** Rain on the lot can be heard in the office. At the gate it is dusk, and the hills are close. */
+    function listen(away) {
+        const night = atGate || section === 'achievements';
+        window.AudioSystem?.weather?.(!lot || away ? null : night ? 'crickets' : lot.now.rain ? 'rain' : null);
+    }
     function show(key) {
         const moved = key !== section || !document.body.dataset.section;
         section = key;
@@ -200,6 +205,7 @@ window.LotStage = (() => {
             lot.shoot(VIEW[key], 1.5);
         }
         hang();
+        listen();
     }
     /** Look at one building, then come back to the open department. */
     function visit(id, stay = 3400) {
@@ -227,6 +233,7 @@ window.LotStage = (() => {
             lot.shoot(VIEW[section], 2.8);
             hang();
         }
+        listen();
     }
     function name(text) {
         clearTimeout(typing);
@@ -250,6 +257,7 @@ window.LotStage = (() => {
             lot?.sync(state());
             lot?.lapse(summary.elapsed > 2 ? 'month' : 'week');
             hang();
+            listen();
         },
         'film:greenlit': ({ film }) => {
             if (!lot) return;
@@ -294,6 +302,7 @@ window.LotStage = (() => {
         },
         set paused(p) {
             if (lot) lot.paused = p;
+            listen(p);
         },
         get view() {
             return lot;

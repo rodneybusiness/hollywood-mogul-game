@@ -34,10 +34,6 @@ window.DashboardUI = (() => {
         document.addEventListener('change', onChange);
         by('btn-next').onclick = step;
         by('audio-settings-toggle').onclick = () => by('audio-settings').classList.toggle('hidden');
-        by('audio-settings').oninput = () => {
-            by('audio-settings').querySelectorAll('input').forEach(i => text(i.id.slice(6)+'-display', i.value+'%'));
-        };
-        by('audio-settings').oninput();
         const on = (event,fn) => cleanups.push(EventBus.on(event,fn));
         on('time:advanced', summary => {
             batch = summary;
