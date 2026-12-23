@@ -332,6 +332,8 @@ window.Honors = (function () {
                     ${cut?.choice ? `<small>From the cutting room · ${escape(cut.artist || cut.role)}</small>
                         <blockquote>“${escape(cut.choice)}”</blockquote>
                         <p>${escape(cut.response)}</p>` : `<p>${escape(f.description || f.status)}</p>`}
+                    ${(f.productionEvents || []).filter(e => e.text && e.type !== f.eventChoice?.title).map(e => `<p><b>${escape(e.type)}</b> · “${escape(e.text)}”</p>`).join('')}
+                    ${f.eventChoice ? `<p><b>${escape(f.eventChoice.title)}</b> · You said, “${escape(f.eventChoice.choice)}” ${escape(f.eventChoice.outcome)}</p>` : ''}
                     ${f.letter?.reply ? `<p><b>${f.letter.kept?'Promise kept':'Studio recut'} · ${escape(f.letter.from)}</b> “${escape(f.letter.reply)}”</p>` : ''}
                     ${prior >= 0 ? '<p>You first backed ' + escape(cut.artist) + ' in the cutting room on ' +
                         link(prior, films[prior].title) + '.</p>' : together >= 0 ?

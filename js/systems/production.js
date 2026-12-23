@@ -356,134 +356,134 @@ window.ProductionSystem = (function() {
         // production must not redraw the offer or reprice it.
         const choice = (text, quality, { weeks = 0, draw = 0, fee = 0 } = {}) =>
             ({ text, quality, weeks, draw, cost: Math.round(fee * cost) });
-        const deck = [];
-        function scene(title, text, choices, genres) {
+        const deck = [], hers = film.leadActors?.[0]?.gender === 'female' ? '-hers' : '';
+        function scene(photo, title, text, choices, genres) {
             if (state.recentIncidents?.includes(title)) return;
-            if (!genres || genres.includes(film.genre)) deck.push({ title, text, choices, genres });
+            if (!genres || genres.includes(film.genre)) deck.push({ photo, title, text, choices, genres });
         }
 
-        scene('Room tone', 'Every time ' + player + ' whispers, you can hear the Number 4 trolley taking the corner.', [
+        scene('trolley', 'Room tone', 'Every time ' + player + ' whispers, you can hear the Number 4 trolley taking the corner.', [
             choice('Pay for a night shoot.', 2, {fee: 1}),
             choice('Move to an empty stage.', 0, {weeks: 1}),
             choice('Let the trolley take the scene.', -4)
         ]);
-        scene('The wrong door', 'In the rushes ' + player + ' enters through the kitchen and comes out of a closet. The set went down last night.', [
+        scene('cat', 'The wrong door', 'In the rushes ' + player + ' enters through the kitchen and comes out of a closet. The set went down last night.', [
             choice('Rebuild the kitchen.', 2, {fee: 1}),
             choice('Wait for a matching set.', 0, {weeks: 1}),
             choice('Cut away to the cat.', -3, {draw: 3})
         ]);
-        scene('A brief shower', 'Rain has taken the roof off Stage Two. Good news from the front office. The roof was rented.', [
+        scene('shower', 'A brief shower', 'Rain has taken the roof off Stage Two. Good news from the front office. The roof was rented.', [
             choice('Rent indoor space across town.', 1, {fee: 1}),
             choice('Wait for repairs.', 0, {weeks: 1}),
             choice('Reframe everything below the waterline.', -4)
         ]);
-        scene('The mirror', 'In fourteen takes, the mirror shows a camera and a very worried man eating a pear.', [
+        scene('mirror', 'The mirror', 'In fourteen takes, the mirror shows a camera and a very worried man eating a pear.', [
             choice('Rebuild the room in reverse.', 3, {fee: 1.25}),
             choice('Borrow a trick mirror.', 0, {weeks: 1}),
             choice('Cut around the pear.', -3)
         ]);
-        scene('More light', chief + ' wants a shaft of morning light on the face of ' + player + '. The sun is in the wrong place.', [
+        scene('arc', 'More light', chief + ' wants a shaft of morning light on the face of ' + player + '. The sun is in the wrong place.', [
             choice('Rent the big arcs.', 2, {fee: 1, draw: 3}),
             choice('Come back at dawn next week.', 3, {weeks: 1}),
             choice('Make it a night scene.', -2)
         ]);
-        scene('The union clock', 'The crew has been waiting on a rewrite for hours. The pages arrive as the last streetcar pulls in.', [
+        scene('clock', 'The union clock', 'The crew has been waiting on a rewrite for hours. The pages arrive as the last streetcar pulls in.', [
             choice('Pay overtime and send taxis.', 2, {fee: .75}),
             choice('Give the crew the night off.', 1, {weeks: 1}),
             choice('Drop the new pages.', -3)
         ]);
-        scene('The missing voice', player + ' has lost their voice. The only person on the lot who sounds like them is your accountant.', [
+        scene('accountant', 'The missing voice', player + ' has lost their voice. The only person on the lot who sounds like them is your accountant.', [
             choice('Book a recording session for next month.', 1, {fee: .5}),
             choice('Rearrange the schedule.', 0, {weeks: 1}),
             choice('Give the accountant a screen credit.', -4, {draw: 5})
         ]);
-        scene('A perfect take', chief + ' got the performance of a lifetime. The lab got a can of unexposed stock.', [
+        scene('blank', 'A perfect take', chief + ' got the performance of a lifetime. The lab got a can of unexposed stock.', [
             choice('Reassemble the cast tonight.', 2, {fee: 1}),
             choice('Wait for the location to reopen.', 1, {weeks: 2}),
             choice('Print the rehearsal.', -4)
         ]);
-        scene('Page forty-six', 'The script clerk keeps a private draft. In hers, the two people arguing over breakfast never mention what happened last night. ' + chief + ' has read it twice.', [
+        scene('clerk', 'Page forty-six', 'The script clerk keeps a private draft. In hers, the two people arguing over breakfast never mention what happened last night. ' + chief + ' has read it twice.', [
             choice('Pay her to rewrite the whole second act.', 5, {fee: 1.5, weeks: 1}),
             choice('Keep the silence. Let the audience work.', 3, {draw: -6}),
             choice('Give the big speech to ' + player + '.', -1, {draw: 4})
         ]);
-        scene('The replacement', 'While ' + player + ' was at lunch, the stand-in made the camera crew cry. Now the star wants to see the footage.', [
+        scene('standin' + hers, 'The replacement', 'While ' + player + ' was at lunch, the stand-in made the camera crew cry. Now the star wants to see the footage.', [
             choice('Show it. Give them a week together.', 4, {weeks: 1}),
             choice('Write the stand-in a part.', 2, {fee: .5}),
             choice('Bury the test and protect the close-up.', -2, {draw: 4})
         ]);
-        scene('A face in the crowd', 'The scene calls for a hundred happy people. One extra keeps looking straight through the camera. ' + chief + ' wants to follow her home.', [
+        scene('crowd', 'A face in the crowd', 'The scene calls for a hundred happy people. One extra keeps looking straight through the camera. ' + chief + ' wants to follow her home.', [
             choice('Build a whole reel around her.', 4, {fee: 1, weeks: 1}),
             choice('Hold on her face after the music stops.', 2, {draw: -4}),
             choice('Use the wide shot in the trailer.', -1, {draw: 3})
         ]);
-        scene('The autograph', 'A fan has brought ' + player + ' a scrapbook of every time the star has died on screen. Your publicity chief would like a copy.', [
+        scene('scrapbook', 'The autograph', 'A fan has brought ' + player + ' a scrapbook of every time the star has died on screen. Your publicity chief would like a copy.', [
             choice('Buy the rights and send it on tour.', 0, {fee: 1, draw: 9}),
             choice('Let the fan interview the star on set.', -1, {draw: 4}),
             choice('Clear the stage and finish a quiet scene.', 1)
         ]);
-        scene('Front row', 'A theater owner in Fresno will book the picture blind if his mother gets a line. She used to play the Palace. She wants four.', [
+        scene('palace-act', 'Front row', 'A theater owner in Fresno will book the picture blind if his mother gets a line. She used to play the Palace. She wants four.', [
             choice('Let her do the old act.', -3, {draw: 9}),
             choice('Give her one line and a proper fee.', 0, {fee: .5, draw: 5}),
             choice('Keep the scene as written.', 1)
         ]);
-        scene('The lunch whistle', 'At noon the stage next door empties into the alley. For ninety seconds your painted street looks like a place people live.', [
+        scene('lunch', 'The lunch whistle', 'At noon the stage next door empties into the alley. For ninety seconds your painted street looks like a place people live.', [
             choice('Hire everyone back to do it again.', 3, {fee: 1}),
             choice('Film one angle at noon every day.', 2, {weeks: 1}),
             choice('Use the four extras on hand.', -2)
         ]);
-        scene('A bad likeness', 'The painter has put twenty years on ' + player + ' in the portrait over the fireplace. The star stares at it and asks for a scene alone with it.', [
+        scene('portrait' + hers, 'A bad likeness', 'The painter has put twenty years on ' + player + ' in the portrait over the fireplace. The star stares at it and asks for a scene alone with it.', [
             choice('Put the camera behind the canvas.', 4, {fee: .75}),
             choice('Let the scene play in one long take.', 2, {draw: -4}),
             choice('Send the portrait to the gossip columns.', -2, {draw: 6})
         ]);
-        scene('One more', 'The crew applauds. ' + chief + ' asks for another take. For the first time all day, ' + player + ' says nothing.', [
+        scene('applause' + hers, 'One more', 'The crew applauds. ' + chief + ' asks for another take. For the first time all day, ' + player + ' says nothing.', [
             choice('Clear the set and give them the night.', 3, {fee: .75}),
             choice('Wrap. Save the applause for the trailer.', 0, {draw: 2}),
             choice('Come back after a week apart.', 4, {weeks: 1})
         ]);
 
-        scene('The eighth bar', 'The orchestra stops eight bars early. You can hear every dancer breathing in time. The choreographer wants a whole number like that.', [
+        scene('stockings', 'The eighth bar', 'The orchestra stops eight bars early. You can hear every dancer breathing in time. The choreographer wants a whole number like that.', [
             choice('Rehearse it in stocking feet.', 5, {weeks: 1, fee: 1}),
             choice('Lose the orchestra for the last chorus.', 3, {draw: -5}),
             choice('Bring back the brass for a big finish.', -1, {draw: 6})
         ], ['musical']);
-        scene('Saddle sore', 'The horse walks back to the saloon every time ' + player + ' rides out of town. The wrangler says it knows where a story ends.', [
+        scene('horse', 'Saddle sore', 'The horse walks back to the saloon every time ' + player + ' rides out of town. The wrangler says it knows where a story ends.', [
             choice('Pay for a double and a fresh horse.', 2, {fee: 1}),
             choice('Give the horse the last laugh.', -2, {draw: 7}),
             choice('Write a reason to come back.', 3, {weeks: 1})
         ], ['western']);
-        scene('The laugh after', 'The crew laughs at the joke. Then ' + player + ' waits for the laugh to stop, and the crew laughs twice as hard.', [
+        scene('laughing', 'The laugh after', 'The crew laughs at the joke. Then ' + player + ' waits for the laugh to stop, and the crew laughs twice as hard.', [
             choice('Keep the pause. Lose the next gag.', 3, {draw: -3}),
             choice('Shoot a dozen variations for a preview.', 4, {fee: 1, weeks: 1}),
             choice('Sell the first laugh in the trailer.', -1, {draw: 6})
         ], ['comedy']);
-        scene('The landing', 'The lovers are meant to kiss. Instead, both pretend to have forgotten something upstairs. The elevator doors close on an empty car.', [
+        scene('elevator', 'The landing', 'The lovers are meant to kiss. Instead, both pretend to have forgotten something upstairs. The elevator doors close on an empty car.', [
             choice('Let the empty car play.', 4, {draw: -7}),
             choice('Build an elevator interior for the kiss.', 1, {fee: 1, draw: 5}),
             choice('Kiss on the stairs. Get the stills.', -2, {draw: 7})
         ], ['romance']);
-        scene('The third shadow', 'Two people cross the room. Three shadows reach the wall. The electrician can explain it. ' + chief + ' has asked him to stop.', [
+        scene('shadow', 'The third shadow', 'Two people cross the room. Three shadows reach the wall. The electrician can explain it. ' + chief + ' has asked him to stop.', [
             choice('Rebuild the lighting plot around it.', 4, {weeks: 1}),
             choice('Hire a second unit to follow the shadow.', 2, {fee: 1, draw: 4}),
             choice('Put the shadow on every lobby card.', -2, {draw: 8})
         ], ['horror', 'mystery', 'noir', 'thriller']);
-        scene('His mother calls', 'Halfway through the big threat, the heavy gets a call from his mother. He takes off his hat before saying hello. The camera was still running.', [
+        scene('mother', 'His mother calls', 'Halfway through the big threat, the heavy gets a call from his mother. He takes off his hat before saying hello. The camera was still running.', [
             choice('Pay her to play herself.', 2, {fee: 1, draw: 4}),
             choice('Keep his half of the conversation.', 3, {draw: -5}),
             choice('Protect the menace. Cut before hello.', -1, {draw: 4})
         ], ['gangster', 'crime', 'noir']);
-        scene('Two cups', 'At breakfast the widow sets down two cups, notices, and silently pours both. The writer spent three weeks on the speech that follows.', [
+        scene('cups', 'Two cups', 'At breakfast the widow sets down two cups, notices, and silently pours both. The writer spent three weeks on the speech that follows.', [
             choice('End on the second cup.', 4, {draw: -6}),
             choice('Give the speech to the son.', 3, {weeks: 1}),
             choice('Save the speech for the trailer.', -1, {draw: 5})
         ], ['drama', 'biography']);
-        scene('The long way home', 'The men in the homecoming scene keep stopping to look at the station clock. An extra who served says he remembers counting every minute of that wait.', [
+        scene('station', 'The long way home', 'The men in the homecoming scene keep stopping to look at the station clock. An extra who served says he remembers counting every minute of that wait.', [
             choice('Shoot a second arrival from the platform.', 3, {fee: 1}),
             choice('Stay on the clock. Let us hear the reunion.', 2, {draw: -4}),
             choice('Bring up the band and wave the flags.', -2, {draw: 6})
         ], ['war']);
-        scene('Landfall', 'The miniature ship sinks beautifully. As it vanishes, a duck the size of a cathedral paddles through the wreckage.', [
+        scene('duck', 'Landfall', 'The miniature ship sinks beautifully. As it vanishes, a duck the size of a cathedral paddles through the wreckage.', [
             choice('Rebuild in a covered tank.', 4, {fee: 1.5}),
             choice('Wait for the model shop to mend the hull.', 1, {weeks: 1}),
             choice('End on the wave. Send the duck to newsreels.', -3, {draw: 7})
@@ -493,47 +493,18 @@ window.ProductionSystem = (function() {
         // general scenes keep the deck live through any twelve-scene run.
         const local = deck.filter(entry => entry.genres);
         const pool = local.length && roll() >= .65 ? local : deck;
-        const { title, text, choices } = pool[Math.floor(roll() * pool.length)];
+        const { photo, title, text, choices } = pool[Math.floor(roll() * pool.length)];
         state.recentIncidents = [...(state.recentIncidents || []), title].slice(-12);
-        film.pendingIncident = { title, text, choices };
+        film.pendingIncident = { photo, title, text, choices };
         presentIncident(film, state);
     }
 
     function presentIncident(film, state) {
-        const issue = film.pendingIncident;
-        const card = document.createElement('div');
-        card.className = 'pkg-incident';
-        function line(tag, text) {
-            const node = document.createElement(tag);
-            node.textContent = text;
-            card.appendChild(node);
-            return node;
-        }
-        line('small', 'From the set  /  ' + film.title);
-        line('h2', issue.title);
-        line('p', issue.text);
-        const buttons = issue.choices.map((option, index) => {
-            const b = line('button', option.text);
-            const detail = document.createElement('span');
-            const signed = n => (n > 0 ? '+' : '−') + Math.abs(n);
-            detail.textContent = [
-                option.cost && money(option.cost),
-                option.weeks && '+' + option.weeks + (option.weeks === 1 ? ' week' : ' weeks'),
-                option.quality && signed(option.quality) + ' quality',
-                option.draw && signed(option.draw) + '% draw'
-            ].filter(Boolean).join(' · ');
-            b.appendChild(detail);
-            b.addEventListener('click', () => resolveEvent(film.id, index));
-            return b;
-        });
-        const note = line('small', '');
-        window.HollywoodMogul.showModal(card, {
-            required: true,
-            onShow() {
-                note.textContent = 'Cash on hand  /  ' + money(state.cash);
-                buttons.forEach((b, i) => b.disabled = issue.choices[i].cost > 0 && state.cash < issue.choices[i].cost);
-            }
-        });
+        const { photo, title, text, choices } = film.pendingIncident;
+        window.Slip.show({
+            photo, title, text, kicker: 'From the set  ·  ' + film.title, slug: state.studioName + '  ·  ' + window.Slip.dated(state.currentDate),
+            choices: choices.map(({ text: say, ...effects }) => ({ say, cost: effects.cost, terms: window.Slip.terms(effects) }))
+        }, index => void resolveEvent(film.id, index));
     }
 
     function resolveEvent(filmId, index) {

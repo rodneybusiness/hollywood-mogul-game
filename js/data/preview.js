@@ -178,12 +178,6 @@ window.PreviewSave = {
         "onBudget": false,
         "productionEvents": [
           {
-            "week": 2,
-            "type": "Director's Vision Too Expensive",
-            "description": "Compromised vision. The scene is adequate, not amazing.",
-            "text": "Scale it down to what's affordable"
-          },
-          {
             "week": 8,
             "type": "A face in the crowd",
             "description": "The scene calls for a hundred happy people. One extra keeps looking straight through the camera. Inez Stone wants to follow her home.",
@@ -223,9 +217,9 @@ window.PreviewSave = {
         "morale": 40,
         "eventChoice": {
           "id": "director_vision_exceeds_budget",
-          "title": "Director's Vision Too Expensive",
-          "choice": "Scale it down to what's affordable",
-          "outcome": "Compromised vision. The scene is adequate, not amazing."
+          "title": "Five hundred extras",
+          "choice": "Fifty extras, moving quickly.",
+          "outcome": "If you look closely, the same man runs past eleven times."
         },
         "shootingProgress": 100
       }
@@ -365,14 +359,7 @@ window.PreviewSave = {
         "completion": 100,
         "onSchedule": true,
         "onBudget": false,
-        "productionEvents": [
-          {
-            "week": 13,
-            "type": "Writer Credit War",
-            "description": "Diplomatic solution. Everyone is moderately happy.",
-            "text": "Pay all three, share credit equally"
-          }
-        ],
+        "productionEvents": [],
         "crisisCount": 0,
         "delayWeeks": 0,
         "startDate": {
@@ -422,9 +409,9 @@ window.PreviewSave = {
         "boxOfficeMultiplier": 0.85,
         "eventChoice": {
           "id": "writer_credit_dispute",
-          "title": "Writer Credit War",
-          "choice": "Pay all three, share credit equally",
-          "outcome": "Diplomatic solution. Everyone is moderately happy."
+          "title": "Written by",
+          "choice": "Credit all three.",
+          "outcome": "The names run in alphabetical order. That took a second meeting."
         },
         "finalQuality": 63,
         "yearReleased": 1933,

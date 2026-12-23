@@ -121,9 +121,8 @@ window.TimelineUI = (function () {
         if (!archiveOnly) {
             for (const crisis of state.crises || []) {
                 if (crisis.year !== year) continue;
-                const choice = crisis.choice ? String(crisis.choice).replace(/_/g, ' ') : null;
-                items.push({ month: crisis.month, title: 'Studio crisis · ' + crisis.title + (crisis.subject ? ' · ' + crisis.subject : ''),
-                    detail: choice ? 'Your call · ' + choice : crisis.resolved ? 'Settled' : 'Pending' });
+                items.push({ month: crisis.month, title: crisis.title + (crisis.subject ? ' · ' + crisis.subject : ''),
+                    detail: crisis.say ? 'You said, “' + crisis.say + '” ' + crisis.outcome : crisis.resolved ? 'Settled' : 'Still on your desk' });
             }
             for (const milestone of state.achievementsUnlocked || []) {
                 if (milestone.gameYear !== year) continue;
