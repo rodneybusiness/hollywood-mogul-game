@@ -93,57 +93,76 @@ window.RivalStudios = (function() {
         }
     };
 
-    // Competition event types
-    const COMPETITION_EVENTS = [
-        {
-            type: 'rival_film_announced',
-            template: '{studio} announces production on "{title}", a {genre} picture',
-            impact: 'awareness',
-            severity: 'info'
-        },
-        {
-            type: 'rival_outbid_script',
-            template: '{studio} outbids you for script "{title}"!',
-            impact: 'lost_opportunity',
-            severity: 'warning'
-        },
-        {
-            type: 'rival_signs_talent',
-            template: '{studio} signs {talent} to exclusive contract',
-            impact: 'talent_unavailable',
-            severity: 'info'
-        },
-        {
-            type: 'rival_release_same_weekend',
-            template: '{studio} releases "{title}" same weekend as your film!',
-            impact: 'box_office_competition',
-            severity: 'warning'
-        },
-        {
-            type: 'rival_critical_success',
-            template: '{studio}\'s "{title}" receives rave reviews from critics',
-            impact: 'reputation',
-            severity: 'info'
-        },
-        {
-            type: 'rival_box_office_hit',
-            template: '{studio}\'s "{title}" breaks box office records!',
-            impact: 'market_share',
-            severity: 'warning'
-        },
-        {
-            type: 'rival_financial_trouble',
-            template: '{studio} facing financial difficulties, scaling back production',
-            impact: 'opportunity',
-            severity: 'success'
-        },
-        {
-            type: 'rival_studio_expansion',
-            template: '{studio} expands production facilities, increasing output',
-            impact: 'increased_competition',
-            severity: 'warning'
-        }
-    ];
+    /** What the trade paper prints about the other studios. S is the studio, T the picture, N the money, P the player. */
+    const WIRE = {
+        start: [
+            '{S} will spend {N} on “{T}.” The script is expected.',
+            '“{T}” starts Monday at {S}. Cost, {N}. Reason given, the stage was free.',
+            '{S} has put {N} behind “{T}.” The star has asked what it’s about.',
+            '{S} is making “{T}” for {N}. Last month the figure was lower and the title was different.',
+            '“{T}” will be shot on the lot at {S} for {N}. The location scouts came home by bus.',
+            '{S} announces “{T}” at {N}. Three writers are on it. Two have met.',
+            '“{T}” goes ahead at {S} with {N} and a borrowed horse.',
+            '{S} gave “{T}” a budget of {N}. The director has asked to see it in writing.',
+            '{S} bought “{T}” for the title and is spending {N} on the rest.',
+            '“{T}” rolls this week at {S}. The {N} includes the lunches.',
+            '{S} says {N} for “{T}.” Its bankers say it more slowly.',
+            '{S} built “{T}” out of last month’s sets. The {N} is for everything else.'
+        ],
+        finish: [
+            '{S} has finished “{T}” and is looking for theaters.',
+            '“{T}” is done at {S}. The star left town before the retakes.',
+            '{S} wrapped “{T}” on a Friday. The crew had been told Wednesday.',
+            '{S} has a finished print of “{T}” and no comment.',
+            '“{T}” now runs eighty minutes. {S} won’t say where the other forty went.',
+            '{S} previewed “{T}” in Glendale and has ordered a new last reel.',
+            '“{T}” is ready at {S}. Exhibitors who want it must also want two others.',
+            '{S} struck the sets of “{T}” an hour after the last shot. Somebody’s coat was in there.',
+            '“{T}” finished nine days late at {S}. The party ran to schedule.',
+            '{S} is holding “{T}” for the right date, which is the day the music is finished.',
+            '{S} has put “{T}” in cans and the cans on a train.',
+            '“{T}” is complete, says {S}. The editor says it is long.'
+        ],
+        hit: [
+            '“{T}” took {N} for {S}. Nobody there remembers arguing against it.',
+            '{S} reports {N} on “{T}.” The sequel was ordered at lunch.',
+            '“{T}” closed at {N}. {S} sent the exhibitors cigars, and the bill for them.',
+            '{N} for “{T}.” The reader at {S} who found the story has been given a window.',
+            'Four men at {S} say “{T}” was their idea. It took {N}.',
+            '“{T}” brought {S} {N}. The star has a new agent. The agent has a new car.',
+            '{S} counted {N} from “{T}” and then counted it again for the photographers.'
+        ],
+        sign: [
+            '{P} will make two for {S}. The announcement ran longer than the contract.',
+            '{S} has {P} for two pictures and the good dressing room.',
+            '{P} has a deal at {S}. The papers were told before the agent was.',
+            '{S} has landed {P} for a pair of pictures. Neither has been written, which {P} called a relief.',
+            '{P} signed for two at {S} and asked who else was in them.',
+            '{S} took {P} to dinner and came home with two pictures. {P} came home with a car.'
+        ],
+        short: [
+            '{S} has closed a stage to save the electricity.',
+            '{S} is late with the payroll. Its commissary now asks for cash.',
+            '{S} has asked its producers to share a secretary.',
+            'The fountain is off at {S}.',
+            '{S} is selling the furniture from its costume pictures. Buyers are asked to overlook the arrows.'
+        ],
+        follow: [
+            '{S} saw “{T}” twice and is making {G} picture of its own.',
+            '{S} is making {G} picture. It has never heard of “{T}.”',
+            '{S} admired “{T}” so much that it has ordered another one from somebody else.',
+            '{S} has {G} picture coming. Its lawyers have been to see “{T}.”'
+        ]
+    };
+
+    /** Dealt in turn, from a different place in each career, so a line comes back only after the others have run. */
+    function wire(gameState, kind, words) {
+        const data = gameState.competitionData || (gameState.competitionData = { industryNews: [] });
+        const told = data.told || (data.told = {}), lines = WIRE[kind];
+        const first = window.GameRNG.hashStr(gameState.runSeed + kind);
+        told[kind] = (told[kind] || 0) + 1;
+        return lines[(first + told[kind]) % lines.length].replace(/\{(\w)\}/g, (_, key) => words[key]);
+    }
 
     // Talent pool for rival studios to sign
     const TALENT_POOL = [
@@ -308,7 +327,7 @@ window.RivalStudios = (function() {
             studio: studio.nickname,
             title: production.title,
             genre: production.genre,
-            message: `${studio.nickname} completes production on "${production.title}", set for release soon`
+            message: wire(gameState, 'finish', { S: studio.nickname, T: production.title })
         });
     }
 
@@ -361,7 +380,7 @@ window.RivalStudios = (function() {
                 studio: studio.nickname,
                 title: film.title,
                 gross: film.boxOfficeGross,
-                message: `${studio.nickname}'s "${film.title}" becomes a box office sensation! Gross: $${film.boxOfficeGross.toLocaleString()}`
+                message: wire(gameState, 'hit', { S: studio.nickname, T: film.title, N: '$' + film.boxOfficeGross.toLocaleString('en-US') })
             });
         } else if (profitMargin < -0.2) {
             studio.stats.boxOfficeFlops += 1;
@@ -481,7 +500,7 @@ window.RivalStudios = (function() {
             title: title,
             genre: genre,
             budget: budget,
-            message: `${studio.nickname} greenlights "${title}", a ${genre} picture with $${budget.toLocaleString()} budget`
+            message: wire(gameState, 'start', { S: studio.nickname, T: title, N: '$' + Math.round(budget / 1000) + ',000' })
         });
 
     }
@@ -553,7 +572,7 @@ window.RivalStudios = (function() {
             type: 'rival_signs_talent',
             studio: studio.nickname,
             talent: talent.name,
-            message: `${studio.nickname} signs ${talent.name} (${talent.type}) to exclusive contract`
+            message: wire(gameState, 'sign', { S: studio.nickname, P: talent.name })
         });
     }
 
@@ -575,7 +594,7 @@ window.RivalStudios = (function() {
         greenlightRivalFilm(studio, gameState, hit.genre);
         addIndustryNews(gameState, {
             type: 'rival_competitive_response', studio: studio.nickname,
-            message: studio.nickname + ' follows “' + hit.title + '” with its own ' + hit.genre + ' picture.'
+            message: wire(gameState, 'follow', { S: studio.nickname, T: hit.title, G: (/^[aeiou]/.test(hit.genre) ? 'an ' : 'a ') + hit.genre.replace('_', ' ') })
         });
     }
 
@@ -602,7 +621,7 @@ window.RivalStudios = (function() {
             addIndustryNews(gameState, {
                 type: 'rival_financial_trouble',
                 studio: studio.nickname,
-                message: `${studio.nickname} facing financial difficulties, scaling back production plans`,
+                message: wire(gameState, 'short', { S: studio.nickname }),
                 severity: 'info'
             });
 
@@ -673,10 +692,6 @@ window.RivalStudios = (function() {
      */
     return {
         init,
-        processWeeklyRivalUpdates,
-
-        // Constants for external use
-        RIVAL_STUDIOS_DATA: RIVAL_STUDIOS,
-        TALENT_POOL: TALENT_POOL
+        processWeeklyRivalUpdates
     };
 })();

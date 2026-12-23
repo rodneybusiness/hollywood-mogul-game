@@ -4,7 +4,7 @@ window.DashboardUI = (() => {
     const by = id => document.getElementById(id);
     const state = () => HollywoodMogul.getGameState();
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&rsquo;'
     })[c]);
     const money = n => Math.round(n || 0).toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0});
     const delta = n => (n > 0 ? '+' : '') + money(n);

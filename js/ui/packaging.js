@@ -3,7 +3,7 @@ window.Packaging = (function () {
     'use strict';
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const money = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US');
     const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
     const unit = n => n === 1 ? 'week' : 'weeks';

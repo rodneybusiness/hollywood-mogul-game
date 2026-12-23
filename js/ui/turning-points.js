@@ -7,7 +7,7 @@
  */
 window.TurningPoints = (() => {
     'use strict';
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const quoted = x => '“' + x.title.replace(/'/g, '’') + '”';
     const others = n => ['', ' and one other', ' and two others', ' and three others', ' and four others'][n] ?? ` and ${n} others`;
     const all = names => names.length > 3 ? names.slice(0, 2).join(', ') + others(names.length - 2) : names.slice(0, -1).join(', ') + ' and ' + names.at(-1);

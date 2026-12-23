@@ -6,7 +6,7 @@
 window.LastScreen = (() => {
     'use strict';
     const by = id => document.getElementById(id);
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const cash = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString();
     const say = n => 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen'.split(' ')[n] || String(n);
     const quoted = f => '“' + f.title.replace(/'/g, '’') + '”';

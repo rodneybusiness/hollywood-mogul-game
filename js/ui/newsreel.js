@@ -363,7 +363,7 @@ window.Newsreel = (() => {
     }
 
     // ---- On the desk -----------------------------------------------------
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const contents = reel => reel.stories.map(x => x.title).join('/');
     let seen = '';
     /** A frame of this month's reel and what else is in the can. */

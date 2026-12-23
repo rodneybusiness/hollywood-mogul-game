@@ -7,7 +7,7 @@
 window.AcademyNight = (() => {
     'use strict';
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const pick = (list, seed) => list[window.GameRNG.hashStr(String(seed)) % list.length];
     const cash = n => '$' + Math.round(n).toLocaleString('en-US');
 

@@ -2,7 +2,7 @@
 window.Faces = (() => {
     'use strict';
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const idOf = who => String(who?.talentId || who?.id || '');
     const pack = id => id.startsWith('lot_') ? 'faces-house' :
         window.TalentRoster?.getDirectorById?.(id) ? 'faces-directors' : 'faces-actors';

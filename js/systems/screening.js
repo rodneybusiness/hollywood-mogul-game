@@ -668,7 +668,7 @@ window.Screening = (function () {
     }
 
     const esc = s => String(s).replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const dollars = n => '$' + n.toLocaleString('en-US');
     const signed = n => n > 0 ? '+' + n : String(n).replace('-', '−');
 

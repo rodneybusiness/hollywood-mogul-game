@@ -5,7 +5,7 @@ window.TalentDesk = (function () {
     const state = () => window.HollywoodMogul.getGameState();
     const by = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const money = n => '$' + n.toLocaleString('en-US');
     const caption = (name, person, type) =>
         '<div class="pkg-head">' + window.Faces.html({ id: person?.id, name }) + '<div><div class="pkg-byline">' + esc(type) +

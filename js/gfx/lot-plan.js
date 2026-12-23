@@ -1223,7 +1223,6 @@ window.LotPlan = (() => {
         const plot = (id, label, x0, x1, z0, z1, kind) =>
             part('plot:' + id, label, { plot: id, dept: 'studio' }, () => {
                 const w = x1 - x0,
-                    d = z1 - z0,
                     cx = (x0 + x1) / 2;
                 m.quad(
                     [x0, 0.05, z1],

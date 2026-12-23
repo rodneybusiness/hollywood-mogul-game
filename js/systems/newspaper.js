@@ -2,7 +2,7 @@
 window.NewspaperSystem = (() => {
     'use strict';
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
-        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&rsquo;'
     })[c]);
     const cash = n => Math.round(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
     const when = d => new Date(d?.date || d).getTime();

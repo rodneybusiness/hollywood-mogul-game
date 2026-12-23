@@ -9,7 +9,7 @@ window.TimelineUI = (function () {
     const last = window.GameConstants.TIME.GAME_END_YEAR - 1;
     const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
     const esc = value => String(value ?? '').replace(/[&<>"']/g,
-        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const dollars = n => Math.round(n).toLocaleString('en-US', {
         style: 'currency', currency: 'USD', maximumFractionDigits: 0
     });

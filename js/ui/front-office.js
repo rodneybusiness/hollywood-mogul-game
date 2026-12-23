@@ -13,7 +13,7 @@ window.FrontOffice = (() => {
     const PHASES = {
         DEVELOPMENT: 'Script', PRE_PRODUCTION: 'Sets', PRINCIPAL_PHOTOGRAPHY: 'Shooting', POST_PRODUCTION: 'Cutting', DISTRIBUTION_PREP: 'Prints'
     };
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const money = n => '$' + Math.round(n || 0).toLocaleString('en-US');
     const brief = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'm' : n >= 1000 ? '$' + Math.round(n / 1000) + 'k' : '$' + Math.round(n);
     const weeks = n => n + (n === 1 ? ' week' : ' weeks');

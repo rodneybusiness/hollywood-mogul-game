@@ -5,7 +5,7 @@
  */
 window.LotModels = (() => {
     'use strict';
-    const { random, cross, sub, norm } = window.GLKit;
+    const { cross, sub, norm } = window.GLKit;
 
     // Surface kinds the lot shader knows how to paint.
     const M = {

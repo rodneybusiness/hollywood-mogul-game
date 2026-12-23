@@ -7,7 +7,7 @@
 window.Premiere = (() => {
     'use strict';
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[c]);
     const hash = s => window.GameRNG.hashStr(String(s));
     const pick = (list, seed) => list[hash(seed) % list.length];
 

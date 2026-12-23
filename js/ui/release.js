@@ -8,7 +8,7 @@ window.ReleaseDesk = (function () {
     const box = window.BoxOfficeSystem;
     const state = () => window.HollywoodMogul.getGameState();
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-        ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
+        ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&rsquo;'})[c]);
     const cash = n => (n < 0 ? '−' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
     const change = n => (n > 0 ? '+' : '') + cash(n);
     const pct = m => (m > 1 ? '+' : '') + Math.round((m - 1) * 100) + '%';

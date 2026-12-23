@@ -9,7 +9,7 @@ window.Honors = (function () {
     const awards = window.AchievementSystem;
     const cash = amount => '$' + Math.round(amount).toLocaleString('en-US');
     const escape = value => String(value ?? '').replace(/[&<>"']/g,
-        char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+        char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&rsquo;' })[char]);
     const count = (n, noun, plural = noun + 's') => escape(n) + ' ' + (n === 1 ? noun : plural);
     let filter = 'all';
     let picked = null;

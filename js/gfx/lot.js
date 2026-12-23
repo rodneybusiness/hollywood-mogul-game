@@ -9,7 +9,7 @@ window.LotView = (() => {
     const K = window.GLKit,
         S = window.LotShaders;
     const { mat, clamp, lerp, smooth, norm, random, hash } = K;
-    const { M, C, Mesh, sedan, truck, redCar, person } = window.LotModels;
+    const { C, Mesh, sedan, truck, redCar, person } = window.LotModels;
     const { PX, SHEET, HILL_SIGN, grown } = window.LotPlan;
     const DAY = 86400000,
         SHADOW = 2048,
