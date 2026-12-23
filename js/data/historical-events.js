@@ -17,7 +17,7 @@ window.HistoricalEvents = (function () {
         // ---- 1933 ----
         { id: 'game_start', year: 1933, month: 1, big: true, place: 'Hollywood', shot: 'aerial',
           title: 'Two Studios Go Into Receivership',
-          text: 'Too many theatres, bought on credit. Somebody has picked this month to open a studio.' },
+          text: 'Too many theaters, bought on credit. Somebody has picked this month to open a studio.' },
         { id: 'march_bank_holiday', year: 1933, month: 3, place: 'Washington', shot: 'capitol',
           title: 'Bank Holiday Closes Every Till',
           text: 'The President shuts every bank in the country for a week. Box offices are taking I.O.U.s.',
@@ -72,7 +72,7 @@ window.HistoricalEvents = (function () {
           effects: { genre_boost: { musical: .2 } } },
         { id: 'becky_sharp_technicolor', year: 1935, month: 6, place: 'New York', shot: 'stage',
           title: 'A Whole Picture in Full Color',
-          text: '“Becky Sharp” goes eighty-four minutes without a grey thing in it. Some of the faces come out pink.',
+          text: '“Becky Sharp” goes eighty-four minutes without a gray thing in it. Some of the faces come out pink.',
           effects: { production_costs: 1.03, genre_boost: { musical: .08 } } },
         { id: 'sag_formation', year: 1935, month: 7, big: true, place: 'Hollywood', shot: 'picketgate',
           title: 'Actors Join the Labor Movement',
@@ -80,7 +80,7 @@ window.HistoricalEvents = (function () {
           effects: { talent_cost_modifier: .1 } },
         { id: 'will_rogers_death', year: 1935, month: 8, grave: true, place: 'Point Barrow, Alaska', shot: 'funeral',
           title: 'Will Rogers Killed in Alaska',
-          text: 'He was flying with Wiley Post. Twelve thousand theatres went dark for two minutes.',
+          text: 'He was flying with Wiley Post. Twelve thousand theaters went dark for two minutes.',
           then: { shot: 'queue', text: 'Two of his pictures have not opened yet.' },
           effects: { genre_boost: { comedy: -.05 } } },
         { id: 'huey_long_assassination', year: 1935, month: 9, grave: true, place: 'Baton Rouge', shot: 'funeral',
@@ -155,7 +155,7 @@ window.HistoricalEvents = (function () {
           text: 'Austria is gone in a weekend. Its actors and directors are on the trains.',
           then: { shot: 'romance2', text: 'Every studio has had cables from Vienna. Most of them ask for work and an affidavit.' } },
         { id: 'box_office_poison', year: 1938, month: 5, place: 'New York', shot: 'stage',
-          title: 'Theatre Owners Name Names',
+          title: 'Theater Owners Name Names',
           text: 'A red-bordered advertisement lists the stars they call poison. Every one of them has a contract.' },
         { id: 'superman_debuts', year: 1938, month: 6, place: 'New York', shot: 'radio',
           title: 'A Strongman for Ten Cents',
@@ -170,7 +170,7 @@ window.HistoricalEvents = (function () {
           effects: { box_office_modifier: .08 } },
         { id: 'paramount_case_filed', year: 1938, month: 7, place: 'Washington', shot: 'court',
           title: 'Washington Sues the Studios',
-          text: 'The government objects to one company making the picture and owning the theatre. Eight object back.' },
+          text: 'The government objects to one company making the picture and owning the theater. Eight object back.' },
         { id: 'war_of_worlds', year: 1938, month: 10, big: true, place: 'Grovers Mill, New Jersey', shot: 'radio',
           title: 'Martians Land in New Jersey',
           text: 'It was a radio play. Orson Welles is twenty-three and says he is terribly sorry.' },
@@ -266,7 +266,7 @@ window.HistoricalEvents = (function () {
           then: { shot: 'bonds', text: 'She had sold two million dollars in war bonds the day before.' } },
         { id: 'wartime_attendance_boom', year: 1942, month: 1, place: 'Detroit', shot: 'homefront',
           title: 'The Swing Shift Goes to the Movies',
-          text: 'The war plants never close, so some theatres have stopped closing. The three o’clock show is full.',
+          text: 'The war plants never close, so some theaters have stopped closing. The three o’clock show is full.',
           effects: { box_office_modifier: .1 } },
         { id: 'japanese_internment', year: 1942, month: 2, grave: true, place: 'San Francisco', shot: 'camp',
           title: 'Japanese Americans Ordered Out',
@@ -443,7 +443,7 @@ window.HistoricalEvents = (function () {
           effects: { box_office_modifier: .04 } },
         { id: 'paramount_decree', year: 1948, month: 5, big: true, place: 'Washington', shot: 'court',
           title: 'Court Breaks Up the Studios',
-          text: 'United States v. Paramount. Whoever makes the pictures will have to give up the theatres.',
+          text: 'United States v. Paramount. Whoever makes the pictures will have to give up the theaters.',
           effects: { vertical_integration_ends: true } },
         { id: 'rko_struggles', year: 1948, month: 5, place: 'Hollywood', shot: 'aerial',
           title: 'Howard Hughes Buys a Studio',
@@ -463,7 +463,7 @@ window.HistoricalEvents = (function () {
         // ---- 1949 ----
         { id: 'consent_decrees_begin', year: 1949, month: 3, place: 'New York', shot: 'court',
           title: 'The Biggest Chain Is Cut Loose',
-          text: 'Paramount agrees to part with its theatres. Every booking will be sold by itself from now on.',
+          text: 'Paramount agrees to part with its theaters. Every booking will be sold by itself from now on.',
           effects: { distribution_cost_modifier: .05 } },
         { id: 'hollywood_ten_jailed', year: 1949, month: 6, grave: true, place: 'Washington', shot: 'court',
           title: 'Two of the Ten Lose Their Appeal',
@@ -482,7 +482,7 @@ window.HistoricalEvents = (function () {
           effects: { production_costs: 1.02, genre_boost: { western: -.05 } } },
         { id: 'golden_age_ends', year: 1949, month: 12, big: true, place: 'Hollywood', shot: 'aerial',
           title: 'The Old Town Closes Its Books',
-          text: 'The theatres are going, the stars are free and the parlor has a screen. Happy New Year.' }
+          text: 'The theaters are going, the stars are free and the parlor has a screen. Happy New Year.' }
     ];
 
     // Lasting multipliers on the books. 'times' carries the multiplier, 'plus' carries the change in it.
@@ -502,7 +502,7 @@ window.HistoricalEvents = (function () {
         war_active: { true: 'Leading men will be drafted', false: 'The leading men come home' },
         huac_active: { true: 'Expect a subpoena' },
         blacklist_active: { true: 'Some artists cannot be hired' },
-        vertical_integration_ends: { true: 'Studio theatres must be sold' }
+        vertical_integration_ends: { true: 'Studio theaters must be sold' }
     };
     const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
@@ -547,7 +547,8 @@ window.HistoricalEvents = (function () {
 
     function triggerEvent(event, s) {
         applyEventEffects(event, s);
-        // The wire and the yearbook carry these. They ask for no decision, so the clock keeps running.
+        // The wire and the yearbook carry these. They ask for no decision, so the clock keeps running,
+        // except for the four that js/ui/turning-points.js stops it for.
         window.HollywoodMogul.addAlert({
             type: 'info',
             message: event.title,
@@ -555,6 +556,7 @@ window.HistoricalEvents = (function () {
             priority: event.big ? 'high' : 'normal'
         });
         (s.historicalEvents ||= []).push({ id: event.id, year: event.year, month: event.month, title: event.title });
+        window.EventBus?.emit?.('history:event', event);
         return event;
     }
 

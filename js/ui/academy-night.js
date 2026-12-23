@@ -12,12 +12,12 @@ window.AcademyNight = (() => {
     const cash = n => '$' + Math.round(n).toLocaleString('en-US');
 
     const PLACE = y => y === 1934 || y === 1940 || y === 1943 ? 'The Ambassador Hotel' : y < 1943 ? 'The Biltmore Hotel' :
-        y < 1947 ? 'Grauman’s Chinese Theatre' : y < 1949 ? 'The Shrine Auditorium' : 'The Academy’s own theatre';
+        y < 1947 ? 'Grauman’s Chinese Theatre' : y < 1949 ? 'The Shrine Auditorium' : 'The Academy’s own theater';
     const NOTE = {
         1941: 'New this year: the names are sealed. The newspapers are not pleased.',
         1942: 'Business suits, by request. There is a war.',
         1943: 'The statuettes are plaster for the duration. So is some of the dinner.',
-        1944: 'No banquet this year. The Academy has taken a theatre, and the uniforms have the good seats.',
+        1944: 'No banquet this year. The Academy has taken a theater, and the uniforms have the good seats.',
         1945: 'Plaster again. The Academy will exchange it for bronze when there is bronze.',
         1946: 'Metal statuettes this year. Everyone is weighing theirs.',
         1947: 'The Shrine seats six thousand. The Academy has fewer friends than that.',

@@ -34,7 +34,7 @@ window.AudioSystem = (() => {
     }).flatMap(([pack, names]) => names.split(' ').map(name => [name, { pack }])));
 
     const getTrackForYear = year => ERA_TRACKS[window.GameConstants.getEraKeyForYear(year)] || 'post_war';
-    /** An era's own two records, then an old favourite, and round again. */
+    /** An era's own two records, then an old favorite, and round again. */
     function pick(track, turn) {
         const own = MUSIC_STYLES[track].records, round = Math.floor(turn / 3);
         const old = ERAS.slice(0, Math.max(0, ERAS.indexOf(track))).flatMap(era => MUSIC_STYLES[era].records).reverse();

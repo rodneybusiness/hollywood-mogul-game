@@ -1008,56 +1008,6 @@ body::after {
 }
 
 /* ================================================================
-   GAME OVER SCREEN
-   ================================================================ */
-
-.game-over {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.95);
-    backdrop-filter: blur(var(--blur-lg));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9000;
-}
-
-.game-over::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(ellipse at center, rgba(247, 201, 107, 0.08) 0%, transparent 50%);
-    animation: gameOverSpotlight 4s ease-in-out infinite;
-}
-
-@keyframes gameOverSpotlight {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 1; }
-}
-
-.game-over-content {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    max-width: 600px;
-    padding: var(--space-12);
-}
-
-#game-over-title {
-    font-family: var(--font-display);
-    font-size: var(--text-5xl);
-    font-weight: var(--font-black);
-    color: var(--color-gold-400);
-    letter-spacing: var(--tracking-widest);
-    text-shadow: var(--glow-gold-lg);
-    margin-bottom: var(--space-8);
-}
-
-/* ================================================================
    NOTIFICATIONS
    ================================================================ */
 

@@ -346,15 +346,6 @@
         font-size: var(--text-base);
     }
 
-    /* Game Over */
-    #game-over-title {
-        font-size: var(--text-3xl);
-    }
-
-    .game-over-content {
-        padding: var(--space-6);
-    }
-
     /* Notifications */
     .notifications-container {
         top: var(--space-3);

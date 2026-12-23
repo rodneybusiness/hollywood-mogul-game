@@ -92,7 +92,7 @@ window.Premiere = (() => {
         'The {G} picture at {R}, “{T},” has a new writer. This makes four.',
         '“{T}” is shooting nights at {R}. The neighbors have written in.'
     ];
-    const WEATHER = ['Fair, 64. Snow at several studios.', 'Fair, 71. Fog in the hills by midnight.', 'Fair, 88. The theatres are cooled.', 'Hot wind, 93. Hold your hat.'];
+    const WEATHER = ['Fair, 64. Snow at several studios.', 'Fair, 71. Fog in the hills by midnight.', 'Fair, 88. The theaters are cooled.', 'Hot wind, 93. Hold your hat.'];
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const day = d => `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;

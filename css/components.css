@@ -1509,50 +1509,6 @@ a:focus-visible,
     font-size: 0.85rem;
 }
 
-/* Era Transition Modal */
-.era-transition-modal {
-    text-align: center;
-    padding: 1rem;
-}
-
-.era-transition-modal h2 {
-    font-family: var(--font-accent, 'Cinzel', serif);
-    color: var(--secondary-gold, #F7C96B);
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
-}
-
-.era-transition-modal h3 {
-    font-size: 1.4rem;
-    margin-bottom: 1rem;
-}
-
-.era-description {
-    font-size: 1.05rem;
-    line-height: 1.6;
-    margin-bottom: 1.5rem;
-    max-width: 500px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.era-scaling-info {
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-}
-
-.era-scaling-info h4 {
-    margin: 0 0 0.5rem 0;
-    color: var(--secondary-gold, #F7C96B);
-}
-
-.era-stat {
-    font-size: 0.9rem;
-    padding: 0.2rem 0;
-}
-
 /* Content Regulation Panel */
 .regulation-status {
     padding: 0.5rem 0;

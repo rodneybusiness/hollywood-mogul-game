@@ -100,7 +100,7 @@ def play(browser, plan):
         raise RuntimeError('Career did not finish within 3,600 steps')
     assert result['seed'] == args.seed and result['cuts'] > 0 and result['bookings'] > 0, result
     page.wait_for_selector('#game-over-screen:not(.hidden)')
-    page.locator('#game-over-screen [data-retrospective]').click()
+    page.locator('#game-over-screen .o-link[data-retrospective]').click()
     page.wait_for_selector('dialog[open]')
     if args.screenshot_dir:
         args.screenshot_dir.mkdir(parents=True, exist_ok=True)

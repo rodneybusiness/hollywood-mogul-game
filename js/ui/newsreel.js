@@ -1,5 +1,5 @@
 /**
- * Pinnacle News, twice a week at better theatres. The reel belongs to a rival,
+ * Pinnacle News, twice a week at better theaters. The reel belongs to a rival,
  * so Pinnacle's own pictures are always triumphs and yours are mentioned. It
  * reads the wire and the books, films what it finds there and decides nothing.
  * issue() is this month's, year() goes with the yearbook, career() is the last.
@@ -127,7 +127,7 @@ window.Newsreel = (() => {
         let stories;
         if (grave) {
             const more = story('', first.then.shot || first.shot, '', first.then.text, { closer: !first.then.shot });
-            stories = [fromWire(first), more, ours(s, true), theirs(s, true)[0] || story('Hollywood', 'queue', 'The Theatres Are Open', 'This reel closes here, without its usual last item.')];
+            stories = [fromWire(first), more, ours(s, true), theirs(s, true)[0] || story('Hollywood', 'queue', 'The Theaters Are Open', 'This reel closes here, without its usual last item.')];
         } else {
             const mine = ours(s), town = theirs(s), kinds = [mine.genre];
             // Across town, somebody making a different kind of picture if there is anybody.

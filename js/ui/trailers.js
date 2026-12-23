@@ -20,9 +20,9 @@ window.Trailers = (() => {
     /** What the last card says depends on where the picture is in its run. */
     function billing(f) {
         const r = f.distribution && window.BoxOfficeSystem?.getSettlement(f);
-        if (!r) return ['Coming soon', 'to this theatre'];
-        if (r.strategy === 'states_rights') return ['At better theatres', 'and some others'];
-        if (f.inTheaters) return r.week >= 3 ? ['Held over', ordinal(r.week) + ' big week'] : ['Now showing', 'at this theatre'];
+        if (!r) return ['Coming soon', 'to this theater'];
+        if (r.strategy === 'states_rights') return ['At better theaters', 'and some others'];
+        if (f.inTheaters) return r.week >= 3 ? ['Held over', ordinal(r.week) + ' big week'] : ['Now showing', 'at this theater'];
         return r.net >= 0 ? ['Brought back', 'by popular request'] : ['Good seats', 'still available'];
     }
 

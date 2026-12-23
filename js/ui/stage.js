@@ -100,7 +100,7 @@ window.Stage = (() => {
 
         await Promise.all([...new Set(shots.map(s => s.pack).filter(Boolean))].map(window.ArtBank.need));
         if (open !== api) return null;
-        const wide = Math.max(.4, node.clientWidth / Math.max(1, node.clientHeight) || 1.6);
+        const wide = Math.max(.4, back.clientWidth / Math.max(1, back.clientHeight) || 1.6);
         if (window.Reel?.can()) {
             const canvas = document.createElement('canvas');
             canvas.setAttribute('aria-hidden', 'true');

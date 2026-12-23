@@ -8,7 +8,7 @@ window.AudioIntegration = (() => {
     const refresh = () => window.AudioSystem.updateMusicForGameState(window.HollywoodMogul?.getGameState?.());
     let rung = 0, off = [];
 
-    /** One bell for a week's takings, however many cheques there were. */
+    /** One bell for a week's takings, however many checks there were. */
     function money({ change } = {}) {
         if (!(change >= 10000 || change <= -25000) || performance.now() - rung < 900) return;
         rung = performance.now();

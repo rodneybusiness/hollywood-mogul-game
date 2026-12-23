@@ -104,10 +104,10 @@ window.PinnacleNews = (() => {
 
     /** Your pictures, once somebody has seen them. */
     const NOTICES = {
-        rave: ['Packs Them In', 'The line went round the block and met itself.', 'A man in Des Moines has seen it nine times and wants a part.', 'Theatres have sold the standing room and are looking at the stairs.', 'The critics ran out of adjectives on Thursday.'],
+        rave: ['Packs Them In', 'The line went round the block and met itself.', 'A man in Des Moines has seen it nine times and wants a part.', 'Theaters have sold the standing room and are looking at the stairs.', 'The critics ran out of adjectives on Thursday.'],
         positive: ['Is Well Liked', 'The notices are kind and the popcorn is gone.', 'Nobody asked for a refund, and two asked for the director.', 'It sends them home happy and a little late.', 'People are telling their friends, who are telling theirs to hurry.'],
         mixed: ['Divides the House', 'Half the audience stayed for the second show, to settle an argument.', 'One couple went in together and came out by separate doors.', 'The balcony liked it. Downstairs is writing to the papers.', 'Those who liked the start have not met those who liked the finish.'],
-        negative: ['Clears the House', 'The critics left early. The audience beat them to the street.', 'The cartoon has been held over.', 'A theatre in Omaha is using it for fire drill.', 'The organist was asked to keep playing until it was finished.']
+        negative: ['Clears the House', 'The critics left early. The audience beat them to the street.', 'The cartoon has been held over.', 'A theater in Omaha is using it for fire drill.', 'The organist was asked to keep playing until it was finished.']
     };
     const YOURS = {
         cutting: ['It ran two hours and ten minutes on Monday. The rest is being swept up.', 'The director would like it longer. The projectionist would like his dinner.', 'Two endings have been shot. The office is taking a vote.',
@@ -137,7 +137,7 @@ window.PinnacleNews = (() => {
         hit: ['This reel was going to mention it further down.', 'The studio is telling people it always knew.', 'Three more like it start on Monday.',
             'This reel has not had time to see it.', 'There is no accounting for it, though the studio has tried.'],
         flop: ['The ushers remember it well.', 'The coming attractions were much admired.', 'It will be missed by its landlord.',
-            'Theatres are keeping the frames.', 'A second opinion is being sought in Canada.'],
+            'Theaters are keeping the frames.', 'A second opinion is being sought in Canada.'],
         plain: ['It goes out as scheduled. The studio has taken no advertisements.', 'It opens on the day it was booked for. There will be no speeches.']
     };
     // Where the camera has to go for each of them.

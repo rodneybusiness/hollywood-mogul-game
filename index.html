@@ -370,9 +370,11 @@
 
     <!-- Game Over Screen -->
     <div id="game-over-screen" class="game-over hidden">
+        <div class="ls-back" aria-hidden="true"></div>
         <div class="game-over-content">
-            <h1 id="game-over-title">THE END</h1>
-            <div id="game-over-message"></div>
+            <p id="game-over-date"></p>
+            <h1 id="game-over-title" tabindex="-1"></h1>
+            <p id="game-over-message"></p>
             <div id="final-stats"></div>
             <div class="o-actions"><button class="o-btn" data-career-reel>Run the last newsreel</button>
             <button class="o-link" data-retrospective>Studio retrospective</button>
@@ -449,6 +451,8 @@
     <script src="js/ui/palace.js"></script>
     <script src="js/data/pinnacle-news.js"></script>
     <script src="js/ui/newsreel.js"></script>
+    <script src="js/ui/turning-points.js"></script>
+    <script src="js/ui/last-screen.js"></script>
     <script src="js/ui/stage.js"></script>
     <script src="js/ui/premiere.js"></script>
     <script src="js/ui/academy-night.js"></script>
