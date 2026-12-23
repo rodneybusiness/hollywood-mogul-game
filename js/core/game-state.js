@@ -168,7 +168,7 @@ window.HollywoodMogul = (function() {
     }
 
     function containDialogFocus(event) {
-        var panel = document.querySelector('#delete-confirm-modal:not(.hidden)') ||
+        var panel = document.querySelector('#save-question:not(.hidden)') ||
             document.querySelector('#save-load-modal:not(.hidden)') ||
             document.querySelector('#modal-overlay:not(.hidden)');
         if (!panel) return;

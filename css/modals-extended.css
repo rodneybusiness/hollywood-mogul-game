@@ -603,11 +603,6 @@ input:checked + .toggle-slider:before {
     margin-bottom: 8px;
 }
 
-.warning-text {
-    color: #ff9800 !important;
-    font-weight: 600;
-}
-
 /* Import/Export Controls */
 .import-export-controls {
     display: grid;
@@ -701,24 +696,6 @@ input:checked + .toggle-slider:before {
     color: #888;
     text-align: center;
     margin: 0;
-}
-
-.keyboard-shortcuts strong {
-    color: #d4af37;
-}
-
-/* Confirm Modal */
-.confirm-modal {
-    max-width: 500px;
-}
-
-.confirm-message {
-    font-family: 'Lato', sans-serif;
-    font-size: 1.1rem;
-    color: #e8e8e8;
-    text-align: center;
-    padding: 20px;
-    line-height: 1.6;
 }
 
 /* Responsive */

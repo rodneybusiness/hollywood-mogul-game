@@ -1,14 +1,16 @@
 /* The studio vault and the decision slips share ink, type and ruled stock. */
-#save-load-modal,#delete-confirm-modal {
+#save-load-modal,#save-question {
     padding: 12px;
     background: rgba(7,20,16,.86);
     backdrop-filter: blur(5px);
+    z-index: 11000;
 }
+#save-question {z-index:11001}
 #save-load-modal .modal-content::before,#save-load-modal .modal-content::after,
-#delete-confirm-modal .modal-content::before,#delete-confirm-modal .modal-content::after,
+#save-question .modal-content::before,#save-question .modal-content::after,
 #save-load-modal::before,#save-load-modal::after,
-#delete-confirm-modal::before,#delete-confirm-modal::after {display:none}
-#save-load-modal .save-load-modal, #delete-confirm-modal .confirm-modal {
+#save-question::before,#save-question::after {display:none}
+#save-load-modal .save-load-modal, #save-question .modal-content {
     position: relative;
     box-sizing: border-box;
     width: min(810px,100%);
@@ -25,9 +27,9 @@
     font: 16px/1.45 Lato,sans-serif;
     box-shadow: 0 20px 60px #070e0c88;
 }
-#delete-confirm-modal .confirm-modal {width:min(480px,100%)}
+#save-question .modal-content {width:min(480px,100%)}
 #save-load-modal :is(.modal-header,.slot-header,.modal-footer),
-#delete-confirm-modal :is(.modal-header,.modal-actions) {
+#save-question .modal-actions {
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -38,7 +40,7 @@
     padding:0;
     flex-wrap:wrap;
 }
-#save-load-modal .modal-body, #delete-confirm-modal .modal-body {padding:0;overflow:visible;max-height:none}
+#save-load-modal .modal-body {padding:0;overflow:visible;max-height:none}
 #save-load-modal .modal-footer {margin:14px 0 0}
 #save-load-modal .modal-close {
     color:#132821;
@@ -49,7 +51,7 @@
     font:28px/1 Lato,sans-serif;
     position:static;
 }
-#save-load-modal :is(h2,h3,h4), #delete-confirm-modal h2 {
+#save-load-modal :is(h2,h3,h4), #save-question h2 {
     margin:0;
     text-shadow:none;
     color:#132821;
@@ -57,7 +59,7 @@
     font:900 clamp(1.4rem,4vw,2.1rem)/1.2 "Playfair Display", Georgia, serif;
 }
 #save-load-modal h3,#save-load-modal h4 {font-size:1.1rem;margin-bottom:8px}
-#save-load-modal :is(.option-description,.ironman-info p,.storage-text,.keyboard-shortcuts,.slot-info,.empty-slot-text,.slot-date),#delete-confirm-modal p {
+#save-load-modal :is(.option-description,.ironman-info p,.storage-text,.keyboard-shortcuts,.slot-info,.empty-slot-text,.slot-date),#save-question p {
     font:14px/1.45 Lato,sans-serif;
     color:#47574f;
     text-transform:none;
@@ -66,7 +68,9 @@
     opacity:1;
 }
 #save-load-modal .keyboard-shortcuts {font-size:12px}
-#save-load-modal .option-description,#delete-confirm-modal p {margin-bottom:12px}
+#save-load-modal .option-description {margin-bottom:12px}
+#save-question h2 {margin-bottom:9px}
+#save-question p {margin-bottom:20px}
 #save-load-modal .save-tabs {flex-direction:row;gap:0;border:1px solid #132821;margin:0 0 16px}
 #save-load-modal .save-tab {
     color:#132821;
@@ -116,7 +120,7 @@
 }
 #save-load-modal .slot-select {background:#fffcf0;color:#132821;border:1px solid #857e68;border-radius:0;font-size:16px;margin:5px 0 12px}
 #save-load-modal label {color:#132821}
-#save-load-modal .action-btn,#delete-confirm-modal .action-btn {
+#save-load-modal .action-btn,#save-question .action-btn {
     border-radius:1px;
     min-height:43px;
     padding:12px 16px;
@@ -127,11 +131,11 @@
     border:1px solid #132821;
     box-shadow:none;
 }
-#save-load-modal .danger,#delete-confirm-modal .danger {background:#ae3927;color:white;border-color:#ae3927}
-#save-load-modal :focus-visible,#delete-confirm-modal :focus-visible {outline:3px solid #ae3927;outline-offset:2px}
-#save-load-modal .action-btn:hover,#delete-confirm-modal .action-btn:hover {background:#344e43;border-color:#344e43}
+#save-load-modal .danger,#save-question .danger {background:#ae3927;color:white;border-color:#ae3927}
+#save-load-modal :focus-visible,#save-question :focus-visible {outline:3px solid #ae3927;outline-offset:2px}
+#save-load-modal .action-btn:hover,#save-question .action-btn:hover {background:#344e43;border-color:#344e43}
 #save-load-modal .storage-info {background:none;padding:0;border:0}
-#save-load-modal .ironman-info .warning-text {color:#943423}
+#save-load-modal .ironman-info .warning-text {color:#943423;font-weight:600}
 #save-load-modal .toggle-switch:focus-within {outline:3px solid #ae3927;outline-offset:2px}
 #save-load-modal .storage-fill {background:#ae3927}
 #save-load-modal .storage-bar {background:#d4c7a9;height:5px}

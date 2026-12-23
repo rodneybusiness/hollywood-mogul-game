@@ -60,9 +60,10 @@ window.MainMenu = (function () {
         const audioLabel = () => q('audio').textContent = AudioSystem.isMuted() ? 'Sound off' : 'Sound on';
         audioLabel();
         q('audio').onclick = () => { AudioSystem.toggleMute(); audioLabel(); };
+        const note = q('notice');
+        if (!SaveLoadSystem.checkStorageAvailability().available) note.textContent = 'This browser won’t keep saves for this page. You can play, but closing the tab closes the studio.';
         q('about').onclick = () => {
-            const note = q('notice');
-            note.textContent = note.textContent ? '' : 'Hollywood Mogul  ·  rodneybusiness  ·  Studio Edition. Fictional players and pictures in a historical setting. Original generated art. An original score for sampled period instruments. Saves live in this browser.';
+            note.textContent = /^Hollywood/.test(note.textContent) ? '' : 'Hollywood Mogul  ·  rodneybusiness  ·  Studio Edition. Fictional players and pictures in a historical setting. Original generated art. An original score for sampled period instruments. Saves live in this browser.';
         };
         window.LotStage?.gate(true);
         window.AudioSystem?.playMenuMusic?.();

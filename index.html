@@ -296,18 +296,14 @@
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
-<div id="delete-confirm-modal" class="modal-overlay hidden" role="alertdialog" aria-modal="true">
-    <div class="modal-content confirm-modal">
-        <div class="modal-header">
-            <h2>CONFIRM DELETE</h2>
-        </div>
-        <div class="modal-body">
-            <p id="delete-confirm-message" class="confirm-message"></p>
-        </div>
+<!-- One question before a saved studio is lost -->
+<div id="save-question" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="save-question-title" aria-describedby="save-question-text">
+    <div class="modal-content">
+        <h2 id="save-question-title"></h2>
+        <p id="save-question-text"></p>
         <div class="modal-actions">
-            <button id="btn-confirm-delete" class="action-btn danger">DELETE</button>
-            <button id="btn-cancel-delete" class="action-btn secondary">CANCEL</button>
+            <button type="button" id="save-question-yes" class="action-btn danger"></button>
+            <button type="button" id="save-question-no" class="action-btn">Go back</button>
         </div>
     </div>
 </div>

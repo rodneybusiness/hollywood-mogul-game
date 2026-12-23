@@ -43,6 +43,10 @@
 - Several choices that used to be free now cost what they say. Opening without
   a seal takes 25 percent off the draw. Keeping an accused writer takes 10.
 - A news item no longer moves the dice for everything after it.
+- Replacing or deleting a saved studio is asked in the game's own window. The
+  browser's box is refused inside an embedded page, and the save was then
+  dropped without a word. A browser that won't store anything is reported on
+  the title page.
 
 ### Removed
 - Six scripts the page never loaded, about 6,700 lines of unused style and

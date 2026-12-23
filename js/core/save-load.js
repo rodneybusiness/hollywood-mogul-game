@@ -171,6 +171,7 @@ window.SaveLoadSystem = (function() {
 
         } catch (error) {
             console.error('Auto-save failed:', error);
+            showAutoSaveIndicator('Auto-Save Failed');
             autoSaveInProgress = false;
             return false;
         }
@@ -540,6 +541,7 @@ window.SaveLoadSystem = (function() {
                 quotaExceeded: quota,
                 message: quota ?
                     'Save failed: browser storage is full. Your previous save is intact — delete or export old saves to free space.' :
+                    finalError.name === 'SecurityError' ? 'This browser won’t keep saves for this page.' :
                     'Save failed: ' + finalError.message
             };
         }
